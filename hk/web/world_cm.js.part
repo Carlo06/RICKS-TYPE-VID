@@ -1,0 +1,156 @@
+// ---------- world ----------
+const DECK = 0;
+const world = new THREE.Group(); scene.add(world);
+const texR = (c, rx_, ry_) => { const t = P.tex(c, 1, 1); t.repeat.set(rx_, ry_); return t; };
+M.cobble = toon({ map: texR(P3.cobble(), 120, 120) });
+M.timber = [0, 1, 2, 3].map((i) => toon({ map: P.tex(P4.timber(i + 1, ['#efe3c8', '#f2d9b0', '#e6e0d0', '#f0e8d8'][i], ['#4a3020', '#5a3a24', '#3a2a1e', '#6a4428'][i])) }));
+M.plasterIn = toon({ map: P.tex(P4.plasterWall(2, [34, 38, 74])) });
+M.floor = toon({ map: texR(P.planks(31), 3, 3), color: '#d8b48a' });
+M.shelf = toon({ map: P.tex(P.planks(5)), color: '#a87a52' });
+M.glassCols = ['#4a8a6a', '#3a5f9a', '#9a4a3a', '#c9a040', '#6a4a8a', '#4a7a8a', '#8a6a3a'].map((c) => toon({ color: c }));
+M.lid = toon({ color: '#5a3a24' }); M.cork = toon({ color: '#b08a5a' });
+M.velvet = toon({ color: '#8a1e2a' }); M.goldM = toon({ color: '#d9a845' }); M.brass = toon({ color: '#c09040' });
+M.bone = toon({ color: '#f2ead8' }); M.candle = toon({ color: '#f4eedc' }); M.flame = new THREE.MeshBasicMaterial({ color: '#ffd060' });
+M.sand = toon({ map: texR(P4.sand(), 60, 60) }); M.stoneB = toon({ map: P.tex(P4.stoneBlock()) }); M.pyr = toon({ color: '#e0c080' });
+M.damask = toon({ map: texR(P4.damask(), 6, 3) }); M.curtain = toon({ color: '#6a1420' });
+M.tileW = toon({ map: texR(P4.tiles(6), 4, 4) }); M.labWall = toon({ color: '#e8eef4' }); M.bench = toon({ color: '#d8dee6' });
+M.homeWall = toon({ color: '#f2dcc0' }); M.homeFloor = toon({ map: texR(P4.tiles(7, '#e8d8c0', '#c8b498', 6), 3, 3) }); M.fridge = toon({ color: '#f4f6f8' });
+M.white = toon({ color: '#eef1f4' }); M.dark = toon({ color: '#2b2d36' }); M.redGlass = toon({ color: '#d22a2a' });
+const flameGlowTex = P.tex(P.radial('255,190,90', 0.9));
+const glows = [];
+const candleAt = (x, y, z, parent, s = 1) => { add(new THREE.CylinderGeometry(0.05 * s, 0.05 * s, 0.3 * s, 10), M.candle, x, y + 0.15 * s, z, parent, { cast: false }); const fl = add(new THREE.SphereGeometry(0.035 * s, 8, 6), M.flame, x, y + 0.34 * s, z, parent, { cast: false }); fl.scale.y = 1.8; fl.userData.ndSkip = true;
+  const gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: flameGlowTex, color: '#ffc070', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.7 })); gl.position.set(x, y + 0.36 * s, z); gl.scale.set(0.7 * s, 0.7 * s, 1); parent.add(gl); glows.push(gl); };
+const jar = (x, y, z, parent, h = 0.4, r_ = 0.14, mat = M.glassCols[0]) => { add(new THREE.CylinderGeometry(r_, r_ * 0.9, h, 14), mat, x, y + h / 2, z, parent); add(new THREE.CylinderGeometry(r_ * 0.75, r_ * 0.75, 0.06, 14), M.lid, x, y + h + 0.03, z, parent, { cast: false }); };
+// --- outside ground + town square ---
+const townG = new THREE.Group(); world.add(townG);
+const ground = add(new THREE.PlaneGeometry(400, 400), M.cobble, 0, 0, 20, townG, { cast: false }); ground.rotation.x = -Math.PI / 2;
+const grass = add(new THREE.PlaneGeometry(3000, 3000), M.hill, 0, -0.05, 0, world, { cast: false }); grass.rotation.x = -Math.PI / 2;
+const halfTimber = (x, z, w, d, h, rot, i) => { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = rot; townG.add(g);
+  add(tbox(w, h * 0.45, d, 3), M.stone, 0, h * 0.225, 0, g); add(tbox(w + 0.4, h * 0.55, d + 0.4, 3.2), M.timber[i % 4], 0, h * 0.45 + h * 0.275, 0, g);
+  const rf = add(new THREE.ConeGeometry(Math.hypot(w, d) / 2 + 0.8, 3.6, 4), toon({ color: ['#a8402a', '#7a3a2a', '#5a4a3a', '#9a5a3a'][i % 4] }), 0, h + 1.8, 0, g); rf.rotation.y = Math.PI / 4; rf.scale.set(w / Math.hypot(w, d) * 1.414, 1, d / Math.hypot(w, d) * 1.414);
+  add(box(1.2, 2.2, 0.12), M.door, 0, 1.1, d / 2 + 0.05, g, { cast: false });
+  for (const s of [-1, 1]) { add(box(0.9, 1.1, 0.1), M.window, s * w * 0.3, 1.7, d / 2 + 0.05, g, { cast: false }); add(box(0.9, 1.1, 0.1), M.window, s * w * 0.3, h * 0.72, d / 2 + 0.25, g, { cast: false }); }
+  return g; };
+{ const r = P.rng(5); let i = 0;
+  for (const [x, z, rot] of [[-12, 14, Math.PI / 2], [-12, 22, Math.PI / 2], [-12, 30, Math.PI / 2], [12, 14, -Math.PI / 2], [12, 22, -Math.PI / 2], [12, 30, -Math.PI / 2], [-6, 37, Math.PI], [6, 37, Math.PI], [-9, 5.5, 0], [9, 5.5, 0]])
+    halfTimber(x, z, 7 + r() * 1.5, 7, 8 + r() * 3, rot, i++); }
+// church tower
+{ const g = new THREE.Group(); g.position.set(0, 0, 46); townG.add(g); add(tbox(6, 18, 6, 3), M.stone, 0, 9, 0, g); const sp = add(new THREE.ConeGeometry(4.4, 9, 4), toon({ color: '#4a5a6a' }), 0, 22.5, 0, g); sp.rotation.y = Math.PI / 4;
+  add(new THREE.CircleGeometry(1.2, 24), M.white, 0, 14, -3.05, g, { cast: false }).rotation.y = Math.PI; }
+// fountain
+{ const g = new THREE.Group(); g.position.set(0, 0, 20); townG.add(g); add(new THREE.CylinderGeometry(2.4, 2.6, 0.7, 24), M.stone, 0, 0.35, 0, g); add(new THREE.CylinderGeometry(2.1, 2.1, 0.05, 24), toon({ color: '#4a8ab8' }), 0, 0.62, 0, g, { cast: false }); add(new THREE.CylinderGeometry(0.25, 0.35, 2.2, 10), M.stone, 0, 1.1, 0, g); add(new THREE.CylinderGeometry(0.9, 0.3, 0.4, 16), M.stone, 0, 2.2, 0, g); }
+// far hills
+{ const rt = P.rng(45); for (let i = 0; i < 16; i++) { const a = rt() * Math.PI * 2, d = 240 + rt() * 160; const h = add(new THREE.SphereGeometry(50 + rt() * 50, 20, 10), i % 2 ? M.hill : M.hillFar, Math.cos(a) * d, -14, Math.sin(a) * d, world, { cast: false }); h.scale.y = 0.4 + rt() * 0.3; } }
+// --- the apothecary (interior + facade) ---
+const shopG = new THREE.Group(); world.add(shopG);
+{ const fl = add(new THREE.PlaneGeometry(10, 8), M.floor, 0, 0.012, 0, shopG, { cast: false }); fl.rotation.x = -Math.PI / 2;
+  add(box(10.4, 0.2, 8.4), M.beamDark, 0, 4.3, 0, shopG);
+  for (let x = -4; x <= 4; x += 2) add(box(0.25, 0.3, 8), M.beamDark, x, 4.1, 0, shopG);
+  add(box(10, 4.2, 0.25), M.plasterIn, 0, 2.1, -4.1, shopG); for (const s of [-1, 1]) add(box(0.25, 4.2, 8.4), M.plasterIn, s * 5.1, 2.1, 0, shopG);
+  // front wall with door gap (x -0.8..0.8, h 2.5); outside face half-timbered
+  for (const s of [-1, 1]) { add(box(4.2, 4.2, 0.25), M.plasterIn, s * 2.9, 2.1, 4.0, shopG); add(box(4.3, 4.6, 0.12), M.timber[0], s * 2.95, 2.3, 4.2, shopG); }
+  add(box(1.6, 1.7, 0.25), M.plasterIn, 0, 3.35, 4.0, shopG); add(box(1.7, 2.1, 0.12), M.timber[0], 0, 3.55, 4.2, shopG);
+  add(box(10.6, 3.2, 8.8), toon({ color: '#9a4a32' }), 0, 6.2, 0, shopG); const rf = add(new THREE.ConeGeometry(7.2, 3.2, 4), toon({ color: '#a8402a' }), 0, 9.4, 0, shopG); rf.rotation.y = Math.PI / 4; rf.scale.set(1.0, 1, 0.8);
+  // door (open, swung inside)
+  const dr = add(box(1.5, 2.45, 0.08), M.door, 0, 1.23, 0, shopG); dr.position.set(-0.75 + 0.04, 1.23, 3.85 - 0.7); dr.rotation.y = Math.PI / 2;
+  // hanging sign outside
+  const sg = add(new THREE.PlaneGeometry(1.8, 0.7), new THREE.MeshToonMaterial({ gradientMap: grad, map: P.tex(P4.sign(['APOTHECARY'], { font: 'bold 120px Georgia, serif' })), side: THREE.DoubleSide }), 1.9, 3.2, 5.0, shopG, { cast: false }); sg.rotation.y = Math.PI / 2;
+  add(box(0.08, 0.08, 1.3), M.dark, 1.9, 3.6, 4.65, shopG);
+  // window in right wall
+  add(box(0.1, 1.4, 1.8), new THREE.MeshBasicMaterial({ color: '#cfe4ff' }), 4.96, 2.3, 1.2, shopG, { cast: false });
+  // back wall shelves full of jars
+  const r = P.rng(77);
+  for (let k = 0; k < 4; k++) { const y = 0.9 + k * 0.8; add(box(9, 0.08, 0.5), M.shelf, 0, y, -3.75, shopG);
+    for (let x = -4.2; x < 4.3; x += 0.38 + r() * 0.12) { const h = 0.25 + r() * 0.25; jar(x, y + 0.04, -3.72, shopG, h, 0.1 + r() * 0.05, M.glassCols[(r() * 7) | 0]); } }
+  // side shelves left
+  for (let k = 0; k < 3; k++) { const y = 1.2 + k * 0.8; add(box(0.5, 0.08, 3), M.shelf, -4.75, y, 1.8, shopG); for (let z = 0.5; z < 3.2; z += 0.42) jar(-4.75, y + 0.04, z, shopG, 0.28 + r() * 0.2, 0.11, M.glassCols[(r() * 7) | 0]); }
+  // counter
+  add(tbox(6.4, 1.0, 0.9, 1), toon({ map: P.tex(P.planks(33)), color: '#9a6a44' }), 0.6, 0.5, -1.2, shopG); add(box(6.6, 0.08, 1.0), M.wood, 0.6, 1.04, -1.2, shopG);
+  // scales on the counter
+  { const sc = new THREE.Group(); sc.position.set(-1.6, 1.08, -1.25); shopG.add(sc); add(new THREE.CylinderGeometry(0.02, 0.02, 0.6, 6), M.brass, 0, 0.3, 0, sc); add(box(0.7, 0.02, 0.02), M.brass, 0, 0.6, 0, sc);
+    for (const s of [-1, 1]) add(new THREE.CylinderGeometry(0.12, 0.08, 0.04, 14), M.brass, s * 0.33, 0.32, 0, sc); }
+  // hanging herbs
+  for (let i = 0; i < 7; i++) { const x = -3.8 + i * 1.3; add(new THREE.ConeGeometry(0.16, 0.5, 6), toon({ color: ['#6a8a3a', '#8a7a3a', '#5a7a4a'][i % 3] }), x, 3.6, 2.2, shopG).rotation.x = Math.PI; }
+  // candle chandelier + counter candles
+  { const ch = new THREE.Group(); ch.position.set(0.5, 3.2, 0.6); shopG.add(ch); add(new THREE.TorusGeometry(0.6, 0.04, 6, 24), M.iron, 0, 0, 0, ch).rotation.x = Math.PI / 2; add(new THREE.CylinderGeometry(0.01, 0.01, 1.0, 4), M.iron, 0, 0.5, 0, ch);
+    for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; candleAt(Math.cos(a) * 0.6, 0.02, Math.sin(a) * 0.6, ch, 0.8); } }
+  candleAt(3.2, 1.08, -1.0, shopG); candleAt(-2.6, 1.08, -1.0, shopG);
+  // study corner: lectern + book + anatomy scroll on the left wall
+  const lec = new THREE.Group(); lec.position.set(-3.6, 0, -2.2); shopG.add(lec); add(box(0.3, 1.1, 0.3), M.wood, 0, 0.55, 0, lec); const top = add(box(0.8, 0.06, 0.6), M.wood, 0, 1.15, 0, lec); top.rotation.x = 0.3;
+  const book = add(box(0.7, 0.08, 0.5), toon({ color: '#f2e6c8' }), 0, 1.22, 0.02, lec); book.rotation.x = 0.3; add(box(0.74, 0.04, 0.54), toon({ color: '#7a2a2a' }), 0, 1.17, 0.0, lec).rotation.x = 0.3;
+  const sc = add(new THREE.PlaneGeometry(1.4, 2.1), toon({ map: P.tex(P4.anatomy()) }), -4.95, 2.3, -1.6, shopG, { cast: false }); sc.rotation.y = Math.PI / 2;
+  add(new THREE.CylinderGeometry(0.05, 0.05, 1.6, 8), M.wood, -4.93, 3.38, -1.6, shopG).rotation.x = Math.PI / 2;
+}
+// the precious MUMIA jar on a velvet cushion (pivot so it can turn)
+const mumiaJar = new THREE.Group(); world.add(mumiaJar);
+{ add(box(0.5, 0.12, 0.5), M.velvet, 0, 0.06, 0, mumiaJar); for (const [x, z] of [[-0.25, -0.25], [0.25, -0.25], [-0.25, 0.25], [0.25, 0.25]]) add(new THREE.SphereGeometry(0.035, 8, 6), M.goldM, x, 0.12, z, mumiaJar);
+  const jg = new THREE.Group(); jg.position.y = 0.12; mumiaJar.add(jg); mumiaJar.userData.jg = jg;
+  add(new THREE.CylinderGeometry(0.17, 0.15, 0.42, 20), toon({ color: '#5a3a2a' }), 0, 0.21, 0, jg); add(new THREE.CylinderGeometry(0.19, 0.19, 0.05, 20), M.goldM, 0, 0.45, 0, jg); add(new THREE.SphereGeometry(0.06, 10, 8), M.goldM, 0, 0.5, 0, jg);
+  const lb = add(new THREE.CylinderGeometry(0.175, 0.175, 0.2, 20, 1, true, -0.75, 1.5), toon({ map: P.tex(P4.label('MUMIA', { skull: true })), side: THREE.DoubleSide }), 0, 0.22, 0, jg, { cast: false }); lb.rotation.y = 0; }
+// cartoon skull (for the mortar) + mortar & pestle
+const skullG = new THREE.Group(); world.add(skullG);
+{ const c = add(new THREE.SphereGeometry(0.16, 20, 14), M.bone, 0, 0.17, 0, skullG); c.scale.set(1, 0.95, 1.05); add(box(0.2, 0.08, 0.16), M.bone, 0, 0.04, 0.04, skullG);
+  for (const s of [-1, 1]) add(new THREE.SphereGeometry(0.045, 10, 8), M.dark, s * 0.065, 0.17, 0.135, skullG, { cast: false }); add(new THREE.ConeGeometry(0.02, 0.04, 3), M.dark, 0, 0.11, 0.15, skullG, { cast: false }).rotation.x = Math.PI; }
+const mortar = new THREE.Group(); world.add(mortar);
+{ add(new THREE.CylinderGeometry(0.28, 0.2, 0.3, 20, 1, true), M.stone, 0, 0.15, 0, mortar); add(new THREE.CylinderGeometry(0.2, 0.2, 0.04, 20), M.stone, 0, 0.02, 0, mortar);
+  const powder = add(new THREE.CylinderGeometry(0.26, 0.2, 0.1, 20), M.bone, 0, 0.12, 0, mortar, { cast: false }); mortar.userData.powder = powder;
+  const pe = new THREE.Group(); pe.position.set(0, 0.2, 0); mortar.add(pe); add(new THREE.CylinderGeometry(0.035, 0.05, 0.45, 10), M.stone, 0, 0.18, 0, pe); mortar.userData.pe = pe; }
+// red vial prop on stands etc are drawn on cards.
+// --- palace parlour ---
+const palG = new THREE.Group(); palG.position.set(...PL.PAL); world.add(palG);
+{ const fl = add(new THREE.PlaneGeometry(14, 12), toon({ map: texR(P4.tiles(9, '#e8e0d0', '#3a3a44', 8), 2, 2) }), 0, 0.012, 0, palG, { cast: false }); fl.rotation.x = -Math.PI / 2;
+  add(box(14, 6, 0.3), M.damask, 0, 3, -5, palG); for (const s of [-1, 1]) add(box(0.3, 6, 12), M.damask, s * 7, 3, 1, palG); add(box(14.4, 0.4, 12.4), M.goldM, 0, 6, 0, palG);
+  add(new THREE.PlaneGeometry(1.6, 2.1), toon({ map: P.tex(P4.portrait()) }), 0, 3.2, -4.84, palG, { cast: false });
+  for (const s of [-1, 1]) { const cu = add(box(1.4, 5.6, 0.2), M.curtain, s * 3.4, 2.8, -4.75, palG); add(box(1.6, 3.0, 0.08), new THREE.MeshBasicMaterial({ color: '#ffe8b8' }), s * 3.4, 3.2, -4.84, palG, { cast: false }); }
+  add(new THREE.CylinderGeometry(1.1, 1.1, 0.08, 28), toon({ color: '#f4f0e6' }), 0, 0.95, -1.4, palG); add(new THREE.CylinderGeometry(0.12, 0.25, 0.92, 12), M.goldM, 0, 0.46, -1.4, palG);
+  { const tp = new THREE.Group(); tp.position.set(0.3, 0.99, -1.5); palG.add(tp); add(new THREE.SphereGeometry(0.16, 14, 10), M.white, 0, 0.14, 0, tp); add(new THREE.CylinderGeometry(0.03, 0.05, 0.2, 8), M.white, 0.2, 0.18, 0, tp).rotation.z = -1.0; }
+  const ch = new THREE.Group(); ch.position.set(0, 4.6, 0); palG.add(ch); add(new THREE.TorusGeometry(1.0, 0.05, 6, 28), M.goldM, 0, 0, 0, ch).rotation.x = Math.PI / 2;
+  for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; candleAt(Math.cos(a), 0.03, Math.sin(a), ch, 0.9); }
+  for (const x of [-3, 3]) candleAt(x * 0.3, 0.99, -1.0, palG, 0.9);
+}
+// --- Egyptian desert ---
+const egG = new THREE.Group(); egG.position.set(...PL.EG); world.add(egG);
+{ const fl = add(new THREE.PlaneGeometry(1200, 1200), M.sand, 0, 0.02, 0, egG, { cast: false }); fl.rotation.x = -Math.PI / 2;
+  for (const [x, z, s] of [[-40, -120, 60], [30, -170, 80], [110, -150, 45]]) { const p = add(new THREE.ConeGeometry(s * 0.75, s, 4), M.pyr, x, s / 2, z, egG, { cast: false }); p.rotation.y = Math.PI / 4; }
+  const rt = P.rng(9); for (let i = 0; i < 14; i++) { const d = add(new THREE.SphereGeometry(20 + rt() * 30, 20, 10), M.sand, (rt() - 0.5) * 500, -12, -60 - rt() * 300, egG, { cast: false }); d.scale.y = 0.4; }
+  // tomb entrance
+  add(tbox(8, 4, 3, 2), M.stoneB, 0, 2, -6, egG); add(box(2.0, 2.8, 0.1), M.window, 0, 1.4, -4.45, egG, { cast: false }); add(tbox(9, 0.8, 3.4, 2), M.stoneB, 0, 4.2, -6, egG);
+  // crates
+  for (const [x, z, r_] of [[3.4, -2.2, 0.2], [4.4, -1.6, -0.3], [3.9, -1.9, 0.1]]) { const c = add(tbox(0.9, 0.7, 0.7, 1), toon({ map: P.tex(P.planks(41)), color: '#c9a070' }), x, 0.37, z, egG); c.rotation.y = r_; }
+  add(tbox(0.9, 0.7, 0.7, 1), toon({ map: P.tex(P.planks(41)), color: '#c9a070' }), 3.9, 1.07, -1.9, egG);
+  const lab_ = add(new THREE.PlaneGeometry(0.7, 0.45), toon({ map: P.tex(P4.label('MUMIA', { bg: '#e8c88a', fg: '#5a2a1a' })) }), 3.9, 1.1, -1.53, egG, { cast: false });
+}
+const sarc = new THREE.Group(); sarc.position.set(PL.EG[0] - 1.2, 0, -1.8); world.add(sarc);
+{ add(tbox(0.95, 0.6, 2.3, 1), toon({ color: '#c9a040' }), 0, 0.3, 0, sarc); add(box(0.8, 0.05, 2.15), M.dark, 0, 0.6, 0, sarc, { cast: false });
+  const lid = new THREE.Group(); lid.position.set(0.48, 0.62, 0); sarc.add(lid); const lm = add(box(0.98, 0.12, 2.34), toon({ map: P.tex(P4.sarcophagus()) }), -0.48, 0.06, 0, lid); lm.rotation.y = 0; sarc.userData.lid = lid; sarc.rotation.y = 0.25; }
+// --- modern lab ---
+const labG2 = new THREE.Group(); labG2.position.set(...PL.LAB); world.add(labG2);
+{ const fl = add(new THREE.PlaneGeometry(14, 12), M.tileW, 0, 0.012, 0, labG2, { cast: false }); fl.rotation.x = -Math.PI / 2;
+  add(box(14, 5, 0.3), M.labWall, 0, 2.5, -4, labG2); for (const s of [-1, 1]) add(box(0.3, 5, 12), M.labWall, s * 7, 2.5, 2, labG2);
+  add(tbox(6, 0.95, 1.1, 1), M.bench, 0, 0.47, -2.2, labG2); add(box(6.2, 0.06, 1.2), M.dark, 0, 0.97, -2.2, labG2);
+  const mi = new THREE.Group(); mi.position.set(-1.2, 1.0, -2.2); labG2.add(mi); add(box(0.4, 0.06, 0.4), M.dark, 0, 0.03, 0, mi); add(box(0.08, 0.5, 0.08), M.white, 0, 0.3, -0.12, mi); const tb = add(new THREE.CylinderGeometry(0.05, 0.05, 0.35, 10), M.white, 0, 0.5, 0, mi); tb.rotation.x = 0.4;
+  for (let i = 0; i < 4; i++) { const b = add(new THREE.CylinderGeometry(0.08, 0.1, 0.25, 12), toon({ color: ['#7fd0ff', '#9fe08a', '#ffb0d0', '#ffe08a'][i] }), 0.6 + i * 0.3, 1.12, -2.3, labG2); }
+  add(new THREE.PlaneGeometry(3, 1.6), new THREE.MeshBasicMaterial({ map: P.tex(P2.dataMonitor(4)) }), 0, 2.8, -3.83, labG2, { cast: false });
+}
+const labJar = mumiaJar.clone(); world.add(labJar);
+// --- modern kitchen ---
+const homeG = new THREE.Group(); homeG.position.set(...PL.HOME); world.add(homeG);
+{ const fl = add(new THREE.PlaneGeometry(12, 10), M.homeFloor, 0, 0.012, 0, homeG, { cast: false }); fl.rotation.x = -Math.PI / 2;
+  add(box(12, 4, 0.3), M.homeWall, 0, 2, -3.6, homeG); for (const s of [-1, 1]) add(box(0.3, 4, 10), M.homeWall, s * 6, 2, 1, homeG);
+  add(tbox(5, 0.95, 0.8, 1), toon({ color: '#5a8fc2' }), 0.5, 0.47, -3.0, homeG); add(box(5.1, 0.06, 0.85), M.white, 0.5, 0.97, -3.0, homeG);
+  add(tbox(1.1, 2.2, 0.8, 1), M.fridge, -2.9, 1.1, -3.0, homeG); add(box(0.04, 0.5, 0.04), M.dark, -2.45, 1.5, -2.58, homeG);
+  add(box(1.8, 1.2, 0.08), new THREE.MeshBasicMaterial({ color: '#bfe2ff' }), 1.2, 2.2, -3.42, homeG, { cast: false }); add(box(2.0, 1.4, 0.06), M.white, 1.2, 2.2, -3.46, homeG, { cast: false });
+  const bt = add(new THREE.CylinderGeometry(0.07, 0.07, 0.25, 12), toon({ color: '#d85a8a' }), 1.6, 1.12, -2.8, homeG); add(new THREE.CylinderGeometry(0.04, 0.04, 0.06, 10), M.white, 1.6, 1.28, -2.8, homeG);
+  add(box(0.7, 0.04, 0.5), toon({ color: '#ffd27a' }), -0.2, 1.0, -2.85, homeG);
+}
+// clouds: painted billboards far away (no fog, no ink) -- day only
+const clouds = [];
+{ const r = P.rng(90);
+  for (let i = 0; i < 14; i++) {
+    const c = document.createElement('canvas'); c.width = 600; c.height = 400; const pen = new T.Pen(c.getContext('2d')); pen.ol = 0;
+    pen.g.translate(300, 200); pen.g.scale(1.4, 1.2); pen.g.translate(-300, -200); T.fxCloud(pen, i + 1);
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 0.667), new THREE.MeshBasicMaterial({ map: P.tex(c), transparent: true, fog: false, depthWrite: false }));
+    const a = r() * Math.PI * 2, d = 650 + r() * 250; m.position.set(Math.cos(a) * d, 120 + r() * 160, Math.sin(a) * d); m.scale.setScalar(160 + r() * 140);
+    m.userData.ndSkip = true; m.renderOrder = -1; scene.add(m); clouds.push(m);
+  } }
+

@@ -1,0 +1,70 @@
+# Reference style study (7 reference shorts, studied frame by frame)
+
+## Characters & facial expressions
+- Bean-head characters with a white face and a thick black outline (about 1.5% of frame width). Bodies are capsule-shaped with stick limbs. Hats and costumes do the identifying: chef hat, bicorne, bowler, pith helmet, Pickelhaube, cowboy hat with goggles.
+- Faces are big in frame. Most shots are medium or close-up, and the face is often 25–45% of frame width. A character is often half-cropped at the frame edge.
+- The expression kit is entirely line-drawn and changes per beat (every 1–2 s):
+  - Brows: angled V for anger, flat for deadpan, one raised for a smirk, and tilted up at the inner end for worry.
+  - Eyes:
+    - dots for neutral
+    - big round O eyes with dot pupils for shock
+    - closed ^ ^ arcs for happy
+    - half-lidded lines for bored or smug
+    - one eye squinting
+    - spiral or red eyes for dazed
+  - Mouths: small o, a downturned frown arc, a wide D grin with a teeth grid, a gritted-teeth rectangle, and a big open yell (dark inside, with tongue).
+  - Extras: a blue sweat drop, white steam puffs from the head, purple or red face fill for rage, pink blush, a moustache that moves with the mouth, and speed lines behind a panicked character.
+  - Combined, these sell every line: deadpan plus flat brows for irony, a grin with closed eyes for "boss is happy", O-eyes with sweat for panic.
+- Poses: leaning, pointing, arms up, sitting with legs crossed, peeking around doors. Heads tilt about 10–15°.
+
+## Colour & light
+- Very saturated, and each scene has a deliberate palette: golden-hour orange against deep blue, purple and blue nights with warm amber practical lights, candy reds and golds for royal interiors, lime and teal for offices.
+- Bloom on every light source. Volumetric god rays, lens flare and sun glare. A warm key light with a cool fill, plus rim light on characters.
+- Night is never black. It is blue or violet with an orange window or lantern glow and moonlight.
+
+## Background design quality
+- These are dense dioramas. Every surface has pattern or texture: tufted throne fabric with studs, patterned carpets, wood grain, brick, stone, tiled ceilings and snow-capped fences.
+- Many storytelling props with readable text: signs such as "DON'T HIT THIS TREE", "DAYS SINCE LAST CRASH 0" and "FIRST LINE IN GETS IT ALL!", plus labels, plaques and newspapers.
+- Depth layers: a foreground prop (often blurred), the mid-ground character, and a detailed far background such as a city, mountains or a skyline. Wide-angle lens; DOF blur on the foreground and background.
+- Life in the background: smoke, snow, rain streaks, dust, birds, flags, people in windows and lit windows at night.
+- Interiors have lamps hanging in shot, windows with a bright exterior, and shelves full of objects.
+
+## Camera
+- Wide-angle with strong perspective. Low angles looking up at big objects. Top-down and overhead shots. POV shots (through a windshield or through a window). Extreme close-ups on objects (a coin, a bowl, a lock). Dutch tilts.
+- The camera never stops. Every shot has a push-in, a dolly, an orbit or a crane move, and some are fast swoops (an 8-frame dive from a medium shot to an object close-up).
+
+## Shot speed / transitions
+- A new setup every 1.8–3 s (median about 2.2 s); 25–35 setups per minute.
+- Hard cuts on word beats, fast camera fly-throughs between setups, whip and motion-blur transitions, and a few dissolves or double exposures.
+
+## Captions
+- One word at a time, sometimes 2–3 short words ("now the", "the emperor,", "into the stump.").
+- White heavy sans (like Inter Black or Montserrat ExtraBold) with a thin black outline (about 2 px at 576 wide, so about 4 px at 1080) and a soft drop shadow.
+- Small: cap height is about 2.4% of frame height, so a font size of about 64 at 1080×1920. Centred horizontally at about 70% of frame height (y ≈ 1355).
+- No pop animation, no colour highlight. The word switches on the exact voice onset and stays until the next word. Punctuation is kept.
+
+## How this is applied in our pipeline (default for every video from Hinterkaifeck on)
+- **Captions:** `tools/make_subs.py` is the reference style: Inter Black 76, white, 5 px outline and soft shadow, pos(540,1355), no pop, no highlight, original case and punctuation. Fast short words are grouped. The old big yellow style is kept as `make_subs_pop.py`.
+- **Grade** (main.js ink pass):
+  - per-light `sat` of 1.1–1.3, plus a `bloom` value per light
+  - a clamp followed by a 25% S-curve
+  - vignette about 0.16–0.34
+- **Palettes:**
+  - day: blue sky with warm sun
+  - dusk and morning: golden against deep blue
+  - night: blue or violet with warm windows (never black)
+  - interiors: amber lamps; attic/moonlight: blue with a lift
+- **Expressions:** change on every beat. FACE presets: panic, terror, glare, happy, sly, plus the existing ones. romanFront opts: `sweat`, `lines` (shock lines; phase quantised every 3 frames), `steam`, `blush`, `skin` (rage tint).
+- **Cameras:**
+  - a new setup about every 1.8–2.2 s (two keys on consecutive frames make a hard cut)
+  - every camera key defaults to `easeOut`, so moves burst in and settle
+  - wide fov 54–64 for low angles, plus close-ups, top-down shots, ECUs and POV
+- **Sets:** props with readable text, such as signs, calendars, newspaper mastheads and plaques. Dense textures, foreground objects, and lights that glow.
+- **Audio:** a quiet swish on each hard cut.
+
+## Retention rules (from the user's review of Hinterkaifeck v2)
+- **Hook (0–3 s):** open cold on the most gripping image of the story, matched to the first line: a face, a threat, a mystery (e.g. glowing eyes hiding in the dark). Never open on an establishing aerial.
+- **No dead zones:** never more than about 1.5 s without a character or a story-driving prop on screen. Landscape-only shots are allowed once (the single "where" reveal), and short.
+- **Don't zoom.** Keep the fov constant within a setup and use gentle moves (trucks, slow dollies, orbits), not punch-ins. Mostly medium and close shot sizes. Wides only for the one location reveal, the night house and the ending.
+- Each context line gets a visual that says it: date → a calendar close-up, "a family" → the family on screen, "noticing things" → a worried face plus the threat in the background.
+- The threat or villain recurs as a visual motif (here, the shade figure with glowing eyes) through the setup scenes.

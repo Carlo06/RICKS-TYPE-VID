@@ -1,0 +1,9 @@
+<!doctype html><html><body style="margin:0;background:#8fb4dc"><canvas id="c" width="1800" height="2000"></canvas>
+<script type="module">
+import * as T from './toon.js';
+const c=document.getElementById('c'),g=c.getContext('2d');
+const list=[['stephen',{expr:'yell',L:'point',R:'staff'}],['corpse',{expr:'dead',L:'hang',R:'hang'}],['formosus',{expr:'smile',L:'wave',R:'hang',wv:1}],['deacon',{expr:'nervous',L:'scroll',R:'scroll',sweat:true}],['cardinal1',{expr:'angry',L:'cross',R:'cross'}],['cardinal2',{expr:'shock',L:'cheek',R:'cheek'}],
+['bishop',{expr:'stern',L:'hang',R:'point'}],['monk1',{expr:'smile',L:'hang',R:'hang'}],['digger1',{expr:'focused',L:'shovel',R:'shovel',dig:0.5}],['corpseShroud',{expr:'dead'}],['corpseBare',{expr:'dead',L:'hang'}],['stephenJail',{expr:'worried',L:'hang',R:'hang'}]];
+list.forEach(([k,o],i)=>{const cv=document.createElement('canvas');cv.width=600;cv.height=1000;const p=new T.Pen(cv.getContext('2d'));T.romanFront(p,k,{seed:3+i,...o});g.drawImage(cv,(i%6)*300,Math.floor(i/6)*500+0,300,500);});
+window.ready=true;
+</script></body></html>

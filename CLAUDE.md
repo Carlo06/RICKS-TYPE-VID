@@ -1,0 +1,14 @@
+# Shorts pipeline notes
+- Standing style for ALL videos: follow tools/REF_STYLE.md (studied from the user's 7 reference shorts):
+  - bright saturated grade with bloom
+  - expressive faces that change per beat (sweat, shock lines, steam, blush)
+  - dense sets with readable text props
+  - close, low and wide camera angles with constant motion
+  - a new setup every about 2 s; hook on the most gripping image; no empty-landscape stretches; no zoom punch-ins (see Retention rules)
+  - reference captions from tools/make_subs.py
+- Standing rules:
+  - Voice at 1.2x (atempo); music about -22 dB under the voice with ducking; SFX peaks no more than 0.5x the voice peak.
+  - The music cuts before the twist and a sting plays. Vary the lighting between scenes. Master to -14 LUFS.
+  - Run QA, and send progress contact sheets during production.
+  - Always deliver a subtitled version and a clean version.
+  - Report the exact time from receipt to delivery.

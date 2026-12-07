@@ -1,0 +1,12 @@
+# renders and media stay out of the repo
+frames/
+stills/
+out/
+logs/
+node_modules
+*.mp4
+*.mp3
+*.wav
+*.jpg
+*.png
+START_*

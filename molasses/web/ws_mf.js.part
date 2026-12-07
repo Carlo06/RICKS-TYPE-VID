@@ -1,0 +1,34 @@
+function worldState(Wd, f, L) {
+  const night = !!L.night;
+  for (const w of windows) w.material = night && w.userData.lit ? M.winLit : M.window;
+  for (const l of lamps) { l.bulb.material = night ? M.bulb : M.bulbOff; l.gl.visible = night; }
+  for (const c of clouds) c.visible = !night && (L.clouds !== false);
+  // tank
+  const tk = Wd.tank || {}; tankG.visible = tk.hide !== true;
+  const wob = tk.wobble || 0; tankG.scale.set(1 + wob, 1, 1 + wob);
+  const burst = tk.burst || 0;
+  panels.forEach((pv, i) => { const d = pv.userData; const front = Math.cos(d.tc - 0.15); const k = front > 0.55 ? burst * (0.9 + 0.5 * ((i * 0.37) % 1)) : front > 0.2 ? burst * 0.25 : 0; pv.quaternion.setFromAxisAngle(d.axis, Math.min(1.45, k * 1.35)); });
+  tankRoof.position.y = PL.TH - burst * 5; tankRoof.rotation.set(burst * 0.18, 0, burst * 0.1);
+  streaks.forEach((s) => { const k = clamp01(((tk.streak || 0) * 1.4 - s.userData.d * 0.4)); s.visible = k > 0.01; s.scale.y = Math.max(0.01, k); s.userData.tip.scale.set(1, 1.4 / Math.max(0.05, k), 0.5); });
+  paintBand.visible = (tk.paint || 0) > 0.001; if (paintBand.visible) { const h = PL.TH * tk.paint; paintBand.scale.y = h; paintBand.position.y = h / 2; }
+  // rivets flying out of the seam
+  rivets.forEach((m, i) => { m.visible = false; if (Wd.rivets == null) return; const t = (f - Wd.rivets - (i % 10) * 1.2) / 30; if (t < 0) return;
+    const a = (i * 0.618 % 1 - 0.5) * 1.2, y0 = 2 + (i * 0.37 % 1) * 9, r = PL.TR + 0.1; const out = new THREE.Vector3(Math.sin(a), 0, Math.cos(a));
+    const v = 9 + (i % 5) * 2; m.visible = true; m.position.set(PL.TANK[0] + out.x * (r + v * t), y0 + 4 * t - 4.9 * t * t, PL.TANK[2] + out.z * (r + v * t)); if (m.position.y < 0.1) m.position.y = 0.1; });
+  // elevated railway bend
+  const sag = (Wd.el && Wd.el.sag) || 0;
+  elSpans.forEach((sp) => { const x = sp.userData.x, b = Math.exp(-((x + 2) / 7) ** 2); sp.position.y = PL.EL_Y - sag * 2.8 * b; sp.position.z = PL.EL_Z + sag * 1.6 * b; sp.rotation.set(sag * 0.35 * b, 0, sag * 0.5 * Math.sign(x + 2) * b * Math.abs(x + 2) / 6); });
+  elCols.forEach((c) => { const x = c.userData.x, b = Math.exp(-((x + 2) / 7) ** 2); c.rotation.set(sag * 0.55 * b, 0, sag * 0.12 * Math.sign(x + 2) * b); });
+  // shoved house
+  const sh = (Wd.house && Wd.house.shove) || 0; houseBody.position.set(sh * 4.5, sh * 0.3, sh * 1.5); houseBody.rotation.set(0, -sh * 0.12, -sh * 0.16);
+  // wave
+  waveG.visible = !!Wd.wave; waveBlobs.forEach((b) => (b.visible = false));
+  if (Wd.wave) { const w = Wd.wave; waveG.position.set(w.x, 0, w.z || 0); waveG.scale.set(w.h, w.h, 1); waveG.rotation.y = w.rot || 0;
+    waveG.userData.lip.position.x = 0.32 + 0.05 * Math.sin(f * 0.3); waveG.userData.lip.position.y = 0.94 + 0.03 * Math.sin(f * 0.21);
+    waveBlobs.forEach((b, i) => { const R_ = b.userData.r, ph = ((f * 0.045 + R_[0]) % 1); b.visible = true; const loc = new THREE.Vector3(0.45 + ph * 0.5, 0.15 + Math.sin(ph * Math.PI) * 0.75 * R_[1] + 0.2, (R_[2] - 0.5) * 13); loc.x *= w.h; loc.y *= w.h;
+      loc.applyAxisAngle(new THREE.Vector3(0, 1, 0), w.rot || 0); b.position.set(w.x + loc.x, loc.y, (w.z || 0) + loc.z); b.scale.setScalar((0.25 + 0.4 * R_[1]) * w.h * 0.12 * (1 - ph * 0.6)); }); }
+  flood.visible = Wd.flood != null; if (flood.visible) flood.position.y = Wd.flood;
+  molInside.visible = false;
+  capG.visible = !!Wd.cap; if (Wd.cap) { capG.position.set(...Wd.cap); capG.rotation.set(Math.sin(f * 0.05) * 0.08, f * 0.004, Math.cos(f * 0.04) * 0.06); }
+}
+const clamp01 = (x) => Math.max(0, Math.min(1, x));

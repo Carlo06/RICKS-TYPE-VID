@@ -1,0 +1,296 @@
+{
+ "duration": 69.381224,
+ "frames30": 2081,
+ "source": "silence-align (cost 2.22)",
+ "segments": [
+  [
+   0.0,
+   3.55898
+  ],
+  [
+   4.06222,
+   4.83805
+  ],
+  [
+   5.31202,
+   7.4632
+  ],
+  [
+   8.16653,
+   9.73041
+  ],
+  [
+   10.0174,
+   12.5531
+  ],
+  [
+   12.8038,
+   14.5156
+  ],
+  [
+   15.0321,
+   19.2019
+  ],
+  [
+   19.7271,
+   21.3149
+  ],
+  [
+   21.9174,
+   23.1602
+  ],
+  [
+   23.6931,
+   24.1058
+  ],
+  [
+   24.3438,
+   27.0931
+  ],
+  [
+   27.5842,
+   29.1821
+  ],
+  [
+   29.4039,
+   30.081
+  ],
+  [
+   30.6959,
+   33.1344
+  ],
+  [
+   33.64,
+   34.6871
+  ],
+  [
+   34.9561,
+   37.1051
+  ],
+  [
+   37.7717,
+   38.6869
+  ],
+  [
+   38.8773,
+   40.1518
+  ],
+  [
+   40.6295,
+   41.1052
+  ],
+  [
+   41.3969,
+   43.2358
+  ],
+  [
+   43.7282,
+   45.5405
+  ],
+  [
+   45.871,
+   47.9631
+  ],
+  [
+   48.4992,
+   49.9213
+  ],
+  [
+   50.0582,
+   50.9168
+  ],
+  [
+   51.2862,
+   52.2843
+  ],
+  [
+   52.558,
+   54.5735
+  ],
+  [
+   55.0768,
+   55.393
+  ],
+  [
+   55.6216,
+   58.6332
+  ],
+  [
+   58.9455,
+   61.4852
+  ],
+  [
+   61.9895,
+   63.4073
+  ],
+  [
+   63.9255,
+   64.8396
+  ],
+  [
+   65.2245,
+   66.629
+  ],
+  [
+   66.9644,
+   69.381224
+  ]
+ ],
+ "phrases": [
+  {
+   "text": "Someone may have been hiding on a family's farm before murdering everyone inside.",
+   "s": 0.0,
+   "e": 3.559
+  },
+  {
+   "text": "And the strangest part?",
+   "s": 4.062,
+   "e": 4.838
+  },
+  {
+   "text": "The family had already noticed something was wrong.",
+   "s": 5.312,
+   "e": 7.463
+  },
+  {
+   "text": "You see, in March 1922,",
+   "s": 8.167,
+   "e": 9.73
+  },
+  {
+   "text": "a family living on an isolated farm in Bavaria,",
+   "s": 10.017,
+   "e": 12.553
+  },
+  {
+   "text": "Germany, began noticing disturbing things.",
+   "s": 12.804,
+   "e": 14.516
+  },
+  {
+   "text": "Andreas Gruber discovered footprints in the snow leading from the nearby forest toward his property.",
+   "s": 15.032,
+   "e": 19.202
+  },
+  {
+   "text": "But there were no footprints leading back.",
+   "s": 19.727,
+   "e": 21.315
+  },
+  {
+   "text": "Then came the footsteps.",
+   "s": 21.917,
+   "e": 23.16
+  },
+  {
+   "text": "At night,",
+   "s": 23.693,
+   "e": 24.106
+  },
+  {
+   "text": "the family reportedly heard someone walking above them in the attic.",
+   "s": 24.344,
+   "e": 27.093
+  },
+  {
+   "text": "Andreas even went upstairs with a light,",
+   "s": 27.584,
+   "e": 29.182
+  },
+  {
+   "text": "but found nobody.",
+   "s": 29.404,
+   "e": 30.081
+  },
+  {
+   "text": "They also discovered a newspaper nobody remembered buying.",
+   "s": 30.696,
+   "e": 33.134
+  },
+  {
+   "text": "And despite these warnings,",
+   "s": 33.64,
+   "e": 34.687
+  },
+  {
+   "text": "Andreas refused to ask the authorities for help.",
+   "s": 34.956,
+   "e": 37.105
+  },
+  {
+   "text": "On March 31,",
+   "s": 37.772,
+   "e": 38.687
+  },
+  {
+   "text": "a new maid arrived at the farm.",
+   "s": 38.877,
+   "e": 40.152
+  },
+  {
+   "text": "That night,",
+   "s": 40.63,
+   "e": 41.105
+  },
+  {
+   "text": "all six people living there were murdered.",
+   "s": 41.397,
+   "e": 43.236
+  },
+  {
+   "text": "But when their bodies were discovered four days later,",
+   "s": 43.728,
+   "e": 45.541
+  },
+  {
+   "text": "investigators noticed something even more disturbing.",
+   "s": 45.871,
+   "e": 47.963
+  },
+  {
+   "text": "The farm appeared to have been used after the murders.",
+   "s": 48.499,
+   "e": 50.917
+  },
+  {
+   "text": "The animals had been fed,",
+   "s": 51.286,
+   "e": 52.284
+  },
+  {
+   "text": "and signs suggested someone had remained there.",
+   "s": 52.558,
+   "e": 54.574
+  },
+  {
+   "text": "Then investigators discovered a small loft with impressions in the straw,",
+   "s": 55.077,
+   "e": 58.633
+  },
+  {
+   "text": "and a rope that could have allowed someone to climb in and out.",
+   "s": 58.946,
+   "e": 61.485
+  },
+  {
+   "text": "Was someone secretly hiding there?",
+   "s": 61.989,
+   "e": 63.407
+  },
+  {
+   "text": "Nobody ever proved it.",
+   "s": 63.925,
+   "e": 64.84
+  },
+  {
+   "text": "The killer was never identified,",
+   "s": 65.225,
+   "e": 66.629
+  },
+  {
+   "text": "and the Hinterkaifeck murders remain unsolved.",
+   "s": 66.964,
+   "e": 69.381
+  }
+ ]
+}

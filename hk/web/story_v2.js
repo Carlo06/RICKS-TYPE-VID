@@ -1,0 +1,247 @@
+// Shot plan for "Hinterkaifeck" — timed to voice.mp3 (1.2x, 69.38 s, 30 fps, 2082 frames).
+import { camFromKeys, idle, blinkAt, q, M as E, ramp, lerp, clamp, walk } from './motion.js';
+import { FARM, ROOM, ATTIC, BARN, MEM } from './places.js';
+export const FPS = 30, TOTAL = 2082, DECK = 0;
+const off = (o) => (x, y, z) => [o[0] + x, o[1] + y, o[2] + z];
+const fm = off(FARM), rm = off(ROOM), at = off(ATTIC), bn = off(BARN), mm = off(MEM);
+
+export const SHOTS = [
+  { id: 'open', a: 0, b: 120, light: 'dusk' },
+  { id: 'family', a: 121, b: 242, light: 'lamp' },
+  { id: 'bavaria', a: 243, b: 449, light: 'day' },
+  { id: 'prints', a: 450, b: 590, light: 'morning' },
+  { id: 'noback', a: 591, b: 657, light: 'morning' },
+  { id: 'footsteps', a: 658, b: 709, light: 'lamp' },
+  { id: 'attic', a: 710, b: 827, light: 'attic' },
+  { id: 'climb', a: 828, b: 882, light: 'atticL' },
+  { id: 'nobody', a: 883, b: 922, light: 'atticL' },
+  { id: 'paper', a: 923, b: 1010, light: 'inday' },
+  { id: 'refuse', a: 1011, b: 1134, light: 'day' },
+  { id: 'maid', a: 1135, b: 1220, light: 'overcast' },
+  { id: 'lampout', a: 1221, b: 1250, light: 'lamp' },
+  { id: 'night', a: 1251, b: 1312, light: 'night' },
+  { id: 'later', a: 1313, b: 1374, light: 'gray' },
+  { id: 'inv', a: 1375, b: 1453, light: 'gray' },
+  { id: 'active', a: 1454, b: 1538, light: 'barn' },
+  { id: 'stayed', a: 1539, b: 1651, light: 'inday' },
+  { id: 'loft', a: 1652, b: 1767, light: 'atticL' },
+  { id: 'rope', a: 1768, b: 1858, light: 'atticL' },
+  { id: 'question', a: 1859, b: 1904, light: 'attic' },
+  { id: 'yard', a: 1905, b: 1955, light: 'night' },
+  { id: 'end', a: 1956, b: 2081, light: 'spring' },
+];
+export const shotAt = (f) => SHOTS.find((s) => f >= s.a && f <= s.b) || SHOTS[SHOTS.length - 1];
+
+// ---------- lights ----------
+const IN = { clouds: false, skyTop: '#1a1410', skyHor: '#1a1410' };
+export const LIGHTS = {
+  dusk: { az: 250, el: 6, sky: '#a8a0e0', ground: '#5a5a90', hemi: 1.15, sun: '#ffa070', sunI: 1.2, fog: '#8a7ab8', fogNear: 90, fogFar: 1300, skyTop: '#1e2c78', skyHor: '#ff9a6a', sunDisc: '#ffd0a0', sunSize: 0.005, sat: 1.3, gain: '#fff0f0', vig: 0.26, shadowExt: 40, candles: false, bloom: 1.0 },
+  day: { az: 160, el: 30, sky: '#c8dcff', ground: '#8a90b0', hemi: 1.3, sun: '#fff2dc', sunI: 1.35, fog: '#b4cdf0', fogNear: 140, fogFar: 1500, skyTop: '#2f6fd8', skyHor: '#d4e8ff', sat: 1.25, vig: 0.16, shadowExt: 40, candles: false, bloom: 0.7 },
+  overcast: { az: 230, el: 14, sky: '#d0d8ff', ground: '#8a80a0', hemi: 1.2, sun: '#ffcf96', sunI: 1.6, fog: '#d4c8e0', fogNear: 100, fogFar: 1100, skyTop: '#3a6ad0', skyHor: '#ffd2a8', sat: 1.3, vig: 0.18, shadowExt: 40, candles: false, bloom: 1.0 },
+  morning: { az: 120, el: 12, sky: '#c4d4ff', ground: '#7a7ca8', hemi: 1.2, sun: '#ffc890', sunI: 1.8, fog: '#c8c8ec', fogNear: 70, fogFar: 1000, skyTop: '#3462c0', skyHor: '#ffcfa0', sat: 1.3, vig: 0.18, shadowExt: 30, candles: false, bloom: 1.0 },
+  night: { night: true, az: 200, el: 40, sky: '#7a74f0', ground: '#2a2858', hemi: 1.25, sun: '#9fb0ff', sunI: 1.0, fog: '#1a1648', fogNear: 40, fogFar: 600, skyTop: '#0a0830', skyHor: '#3a2e78', stars: 1, sunDisc: '#f0f0ff', sunSize: 0.003, sat: 1.3, gain: '#e8e6ff', vig: 0.34, shadowExt: 40, candles: false, bloom: 1.3 },
+  gray: { az: 190, el: 24, sky: '#b4c8f0', ground: '#6a7298', hemi: 1.2, sun: '#f0f4ff', sunI: 0.9, fog: '#a8bce0', fogNear: 60, fogFar: 900, skyTop: '#4a68b0', skyHor: '#c8d8f4', sat: 1.12, vig: 0.24, shadowExt: 40, candles: false, bloom: 0.6 },
+  lamp: { ...IN, az: 40, el: 55, sky: '#ffb060', ground: '#4a2418', hemi: 1.0, sun: '#ffa850', sunI: 1.0, fog: '#2a1408', fogNear: 8, fogFar: 30, sat: 1.25, gain: '#fff0d8', vig: 0.34, candleGlow: 1.2, shadowExt: 8, bloom: 1.2 },
+  inday: { ...IN, az: 250, el: 30, sky: '#e0e8ff', ground: '#6a4a3a', hemi: 1.3, sun: '#ffe2b8', sunI: 1.0, fog: '#3a3430', fogNear: 10, fogFar: 40, sat: 1.18, gain: '#fff8f0', vig: 0.24, candleGlow: 0.0, shadowExt: 8, bloom: 0.9 },
+  attic: { ...IN, lift: '#0c0c22', az: 30, el: 60, sky: '#6a7cff', ground: '#3a3060', hemi: 1.4, sun: '#8aa4ff', sunI: 0.7, fog: '#0a0a24', fogNear: 6, fogFar: 26, sat: 1.3, gain: '#e4e6ff', vig: 0.3, candleGlow: 1.2, beamOp: 0.22, shadowExt: 10, bloom: 1.3 },
+  atticL: { ...IN, lift: '#140c08', az: 30, el: 60, sky: '#ffb060', ground: '#4a2a20', hemi: 1.35, sun: '#ffb070', sunI: 0.6, fog: '#1a0c18', fogNear: 6, fogFar: 26, sat: 1.28, gain: '#fff0e0', vig: 0.3, candleGlow: 1.3, beamOp: 0.1, shadowExt: 10, bloom: 1.3 },
+  barn: { ...IN, az: 200, el: 35, sky: '#d8e4ff', ground: '#5a3a2a', hemi: 1.2, sun: '#ffd8a0', sunI: 0.8, fog: '#2a2622', fogNear: 10, fogFar: 40, sat: 1.2, gain: '#fff4e8', vig: 0.28, candleGlow: 1.0, shadowExt: 12, bloom: 1.1 },
+  spring: { az: 230, el: 14, sky: '#c8e0ff', ground: '#6a8a48', hemi: 1.3, sun: '#ffd49a', sunI: 1.7, fog: '#d0e0e8', fogNear: 80, fogFar: 700, skyTop: '#2f6ad8', skyHor: '#ffe0b0', sat: 1.32, vig: 0.2, shadowExt: 30, candles: false, bloom: 1.0 },
+};
+export const lightFor = (S, f) => {
+  const L = { ...LIGHTS[S.light] };
+  if (S.id === 'lampout') { const k = ramp(f, 1232, 1246); L.hemi = lerp(1.0, 0.45, k); L.sunI = lerp(1.0, 0.2, k); L.candleGlow = lerp(1.2, 0, k); L.vig = lerp(0.34, 0.6, k); L.sky = k > 0.5 ? '#6a6aff' : L.sky; }
+  if (S.id === 'footsteps') { const k = ramp(f, 682, 700); L.hemi = lerp(0.9, 1.6, k); L.sunI = lerp(1.0, 1.4, k); L.lift = k > 0 ? '#1a1008' : undefined; }
+  if (S.id === 'end') { const k = ramp(f, 2050, 2081); L.vig = lerp(0.2, 0.5, k); }
+  return L;
+};
+
+// ---------- cameras ----------
+const C = {
+  open: [{ f: 0, pos: fm(70, 95, 190), look: fm(-4, 2, 0), fov: 56 }, { f: 58, pos: fm(20, 26, 62), look: fm(-4.5, 4, 4), fov: 52, path: [fm(40, 50, 110)] },
+    { f: 59, pos: fm(-7.5, 0.45, 14.5), look: fm(-4.8, 4.4, 5), fov: 64 }, { f: 120, pos: fm(-5.3, 2.4, 9.0), look: fm(-4.8, 4.15, 5), fov: 46 }],
+  family: [{ f: 121, pos: rm(1.4, 1.75, 2.0), look: rm(-2.0, 1.0, -2.1), fov: 58 }, { f: 178, pos: rm(0.4, 1.45, 0.2), look: rm(-1.9, 1.1, -2.2), fov: 50 },
+    { f: 179, pos: rm(0.0, 1.2, 0.5), look: rm(-0.8, 1.38, -1.9), fov: 50 }, { f: 242, pos: rm(-0.3, 1.28, -0.1), look: rm(-0.8, 1.38, -1.9), fov: 46 }],
+  bavaria: [{ f: 243, pos: fm(420, 90, 700), look: fm(300, 20, 400), fov: 58 }, { f: 312, pos: fm(320, 70, 470), look: fm(160, 10, 200), fov: 56 },
+    { f: 313, pos: fm(170, 34, 270), look: fm(-3, 4, 0), fov: 60 }, { f: 380, pos: fm(80, 16, 130), look: fm(-3, 4, 0), fov: 56 },
+    { f: 381, pos: fm(15, 0.9, 36), look: fm(-3, 4.5, 4), fov: 60 }, { f: 449, pos: fm(9.5, 1.4, 27.5), look: fm(-3.5, 4.2, 4), fov: 54 }],
+  prints: [{ f: 450, pos: fm(-59.6, 0.45, -17.4), look: fm(-49, 0.0, -11.2), fov: 60 }, { f: 515, pos: fm(-43.5, 0.42, -8.2), look: fm(-35, 0.0, -3.4), fov: 58 },
+    { f: 516, pos: fm(-29.8, 0.7, 0.7), look: fm(-28.2, 1.6, 3.2), fov: 58 }, { f: 590, pos: fm(-29.0, 1.0, 1.7), look: fm(-28.2, 1.55, 3.2), fov: 50 }],
+  noback: [{ f: 591, pos: fm(-19.5, 5.5, 10), look: fm(-28, 0.3, -0.5), fov: 56 }, { f: 657, pos: fm(-17, 17, 15), look: fm(-38, 0, -9), fov: 60 }],
+  footsteps: [{ f: 658, pos: rm(0.8, 1.25, 1.2), look: rm(-2.1, 1.25, -2.1), fov: 56 }, { f: 680, pos: rm(0.5, 1.3, 0.8), look: rm(-1.6, 1.6, -1.6), fov: 52 }, { f: 709, pos: rm(0.4, 1.0, 2.6), look: rm(-0.6, 2.6, 1.6), fov: 60 }],
+  attic: [{ f: 710, pos: at(-0.4, 0.35, 6.6), look: at(-0.2, 0.3, 2), fov: 62 }, { f: 768, pos: at(-0.35, 0.5, 1.4), look: at(-0.1, 0.35, -3), fov: 60 },
+    { f: 769, pos: at(1.3, 2.2, -0.6), look: at(-0.4, 0.2, -5.5), fov: 58 }, { f: 827, pos: at(0.7, 1.9, -2.6), look: at(-0.6, 0.3, -6.6), fov: 54 }],
+  climb: [{ f: 828, pos: at(0.9, 1.75, 2.35), look: at(0.9, 0.2, 4.5), fov: 56 }, { f: 882, pos: at(0.9, 1.55, 2.75), look: at(0.9, 1.0, 4.5), fov: 48 }],
+  nobody: [{ f: 883, pos: at(-1.4, 1.6, 2.6), look: at(0.4, 1.4, 0.8), fov: 50 }, { f: 922, pos: at(0.3, 1.55, -0.6), look: at(0.4, 1.5, 0.8), fov: 34 }],
+  paper: [{ f: 923, pos: rm(-1.9, 1.35, -1.55), look: rm(-1.95, 0.82, -1.9), fov: 44 }, { f: 958, pos: rm(-1.95, 1.18, -1.66), look: rm(-1.95, 0.82, -1.9), fov: 38 },
+    { f: 959, pos: rm(0.6, 1.0, 0.8), look: rm(-1.0, 1.4, -1.6), fov: 56 }, { f: 1010, pos: rm(-0.1, 1.12, 0.0), look: rm(-1.0, 1.4, -1.6), fov: 50 }],
+  refuse: [{ f: 1011, pos: fm(1.4, 1.75, 14.6), look: fm(-1.7, 1.5, 12.6), fov: 52 }, { f: 1070, pos: fm(0.7, 1.7, 13.9), look: fm(-1.8, 1.55, 12.6), fov: 46 },
+    { f: 1071, pos: fm(-1.6, 0.9, 15.0), look: fm(-0.1, 1.65, 12.4), fov: 54 }, { f: 1100, pos: fm(-1.3, 1.0, 14.5), look: fm(-0.2, 1.65, 12.4), fov: 50 }, { f: 1134, pos: fm(1.0, 3.0, 19), look: fm(-3.6, 1.6, 7.5), fov: 56 }],
+  maid: [{ f: 1135, pos: fm(13, 4.0, 48), look: fm(3, 1.6, 26), fov: 54 }, { f: 1180, pos: fm(10, 2.6, 38), look: fm(1, 1.5, 24), fov: 52 },
+    { f: 1181, pos: fm(-0.4, 1.3, 18.6), look: fm(-1.9, 1.55, 14.8), fov: 52 }, { f: 1220, pos: fm(-0.9, 1.4, 17.4), look: fm(-1.9, 1.55, 14.8), fov: 46 }],
+  lampout: [{ f: 1221, pos: rm(0.4, 1.5, 0.6), look: rm(-2.1, 1.4, -1.9), fov: 52 }, { f: 1250, pos: rm(0.0, 1.45, 0.0), look: rm(-2.1, 1.45, -1.9), fov: 46 }],
+  night: [{ f: 1251, pos: fm(30, 8, 52), look: fm(-1, 4, 2), fov: 52 }, { f: 1281, pos: fm(25, 6.5, 44), look: fm(-1, 3.8, 2), fov: 50 },
+    { f: 1282, pos: fm(-1.5, 0.5, 15.5), look: fm(-4.2, 4.2, 5), fov: 62 }, { f: 1312, pos: fm(-2.4, 0.9, 13.2), look: fm(-4.4, 4.2, 5), fov: 56 }],
+  later: [{ f: 1313, pos: fm(46, 22, 80), look: fm(0, 3, 10), fov: 54 }, { f: 1374, pos: fm(9, 2.2, 31), look: fm(-1, 1.8, 16), fov: 50 }],
+  inv: [{ f: 1375, pos: fm(-7.4, 0.6, 15.0), look: fm(-4.2, 2.1, 9.4), fov: 58 }, { f: 1412, pos: fm(-6.8, 0.75, 13.8), look: fm(-4.2, 2.0, 9.4), fov: 54 },
+    { f: 1413, pos: fm(-4.3, 1.6, 11.9), look: fm(-5.6, 1.6, 9.4), fov: 46 }, { f: 1453, pos: fm(-4.7, 1.62, 11.2), look: fm(-5.6, 1.62, 9.4), fov: 42 }],
+  active: [{ f: 1454, pos: bn(-2.4, 1.5, 6.2), look: bn(1.8, 1.0, 0.0), fov: 58 }, { f: 1495, pos: bn(-2.2, 1.5, 5.3), look: bn(2.0, 1.0, -1.2), fov: 52 },
+    { f: 1496, pos: bn(-0.6, 1.25, -1.5), look: bn(0.6, 1.55, -3.4), fov: 52 }, { f: 1538, pos: bn(-0.2, 1.35, -2.1), look: bn(0.6, 1.55, -3.4), fov: 46 }],
+  stayed: [{ f: 1539, pos: rm(-0.8, 2.0, -0.5), look: rm(-2.0, 0.8, -1.95), fov: 54 }, { f: 1589, pos: rm(-1.15, 1.7, -0.95), look: rm(-2.0, 0.8, -1.95), fov: 50 },
+    { f: 1590, pos: rm(1.8, 0.8, 2.6), look: rm(-0.6, 1.5, -1.6), fov: 58 }, { f: 1651, pos: rm(1.2, 1.0, 1.6), look: rm(-0.4, 1.5, -1.4), fov: 52 }],
+  loft: [{ f: 1652, pos: at(0.3, 1.1, -3.0), look: at(-1.6, 0.6, -6.2), fov: 56 }, { f: 1711, pos: at(-0.5, 1.0, -4.0), look: at(-2.0, 0.4, -6.4), fov: 52 },
+    { f: 1712, pos: at(-0.55, 0.85, -4.75), look: at(-1.2, 0.8, -6.2), fov: 50 }, { f: 1740, pos: at(-0.7, 0.85, -5.0), look: at(-1.2, 0.8, -6.2), fov: 44 },
+    { f: 1741, pos: at(-0.5, 2.2, -4.9), look: at(-2.3, 0.0, -6.6), fov: 56 }, { f: 1767, pos: at(-0.9, 1.9, -5.4), look: at(-2.3, 0.0, -6.6), fov: 50 }],
+  rope: [{ f: 1768, pos: at(1.2, 0.5, 4.6), look: at(1.85, 2.3, 6.6), fov: 60 }, { f: 1812, pos: at(1.25, 0.8, 5.0), look: at(1.9, 1.8, 6.65), fov: 54 },
+    { f: 1813, pos: at(1.3, 1.45, 5.5), look: at(0.45, 1.5, 7.45), fov: 50 }, { f: 1858, pos: at(1.1, 1.45, 6.0), look: at(0.45, 1.5, 7.45), fov: 46 }],
+  question: [{ f: 1859, pos: at(-1.5, 1.3, 2.5), look: at(1.6, 2.1, -2.0), fov: 56 }, { f: 1904, pos: at(0.9, 2.0, -1.4), look: at(2.1, 2.3, -2.0), fov: 40 }],
+  yard: [{ f: 1905, pos: fm(3.5, 1.2, 18.5), look: fm(-3, 4.6, 4), fov: 58 }, { f: 1955, pos: fm(2.6, 1.3, 16.4), look: fm(-3, 4.8, 4), fov: 54 }],
+  end: [{ f: 1956, pos: mm(0.3, 1.2, 2.6), look: mm(0, 1.2, 0), fov: 50 }, { f: 2081, pos: mm(6, 9, 38), look: mm(-2, 3, -40), fov: 58, ease: 'smooth' }],
+};
+for (const [k, v] of Object.entries(C)) if (k !== 'end') for (const key of v) key.ease = key.ease || 'easeOut';
+const KICKS = [{ f: 1282, a: 0.03 }, { f: 1454, a: 0.04 }, { f: 1727, a: 0.02 }];
+export const camAt = (f) => {
+  const S = shotAt(f);
+  let c;
+  if (S.id === 'nobody') { const a = lerp(2.6, 4.9, E.smooth(ramp(f, 883, 922))), r = lerp(2.6, 1.7, E.smooth(ramp(f, 883, 922)));
+    c = { pos: at(0.4 + Math.cos(a) * r, lerp(1.7, 1.55, ramp(f, 883, 922)), 0.8 + Math.sin(a) * r), look: at(0.4, 1.45, 0.8), fov: lerp(48, 38, ramp(f, 883, 922)) }; }
+  else c = camFromKeys(C[S.id], f, { kicks: KICKS });
+  let fl = 0; const flashAt = (a, n, k) => { if (f >= a && f < a + n) fl = Math.max(fl, k * (1 - (f - a) / n)); };
+  flashAt(1454, 3, 0.3); c.flash = fl;
+  return c;
+};
+
+// ---------- lens ----------
+const dist = (a, c) => Math.hypot(a[0] - c[0], a[1] - c[1], a[2] - c[2]);
+export const dofAt = (f) => {
+  const S = shotAt(f), Cm = camAt(f);
+  const fo = (p, k = 8) => ({ focus: dist(Cm.pos, p), cinf: k });
+  switch (S.id) {
+    case 'family': return f < 179 ? fo(rm(-0.8, 1.2, -1.9), 7) : fo(rm(-0.8, 1.4, -1.9), 9);
+    case 'footsteps': return fo(rm(-1.6, 1.3, -2.5), 6);
+    case 'climb': return fo(at(0.9, 0.8, 4.5), 7);
+    case 'nobody': return fo(at(0.4, 1.4, 0.8), 8);
+    case 'paper': return f < 959 ? fo(rm(-1.95, 0.82, -1.9), 10) : fo(rm(-1.0, 1.4, -1.55), 8);
+    case 'refuse': return f < 1071 ? fo(fm(-1.8, 1.5, 12.6), 7) : f < 1100 ? fo(fm(-0.1, 1.6, 12.4), 7) : fo(fm(-0.7, 1.4, 12.4), 4);
+    case 'lampout': return fo(rm(-2.1, 1.4, -1.9), 6);
+    case 'inv': return f < 1413 ? fo(fm(-4.2, 1.6, 9.5), 5) : fo(fm(-5.6, 1.6, 9.4), 8);
+    case 'active': return f < 1496 ? fo(Cm.look, 5) : fo(bn(0.6, 1.5, -3.4), 8);
+    case 'stayed': return f < 1590 ? { focus: 10, cinf: 0 } : fo(rm(-0.4, 1.4, -1.4), 6);
+    case 'loft': return f >= 1712 && f < 1741 ? fo(at(-1.2, 0.8, -6.2), 7) : fo(at(-2.3, 0.3, -6.5), 8);
+    case 'rope': return f < 1813 ? fo(at(1.9, 1.6, 6.7), 6) : fo(at(0.45, 1.5, 7.5), 8);
+    case 'question': return fo(at(2.1, 2.3, -2.0), 6);
+    case 'end': return fo(mm(0, 1.1, 0), f < 1990 ? 8 : 2);
+    case 'maid': return f >= 1181 ? fo(fm(-1.9, 1.5, 14.8), 7) : { focus: 10, cinf: 0 };
+    case 'prints': return f >= 516 ? fo(fm(-28.2, 1.5, 3.2), 7) : fo(Cm.look, 6);
+  }
+  return { focus: 10, cinf: 0 };
+};
+
+// ---------- world state ----------
+const ALL = 14;
+export const worldAt = (f) => {
+  const S = shotAt(f), W = {}, id = S.id;
+  const ext = ['open', 'bavaria', 'prints', 'noback', 'refuse', 'maid', 'night', 'later', 'inv', 'yard'].includes(id);
+  if (ext) { W.smoke = id === 'night' || id === 'yard' || id === 'later' || id === 'inv' ? 0 : 1; W.lit = 0; }
+  switch (id) {
+    case 'open': W.lit = 6; W.sil = { x: 0.28 * Math.sin(f * 0.035) }; W.snow = 0.8; break;
+    case 'bavaria': W.snow = 0.6; W.snowSize = 0.09; break;
+    case 'prints': case 'noback': W.prints = true; break;
+    case 'refuse': W.prints = false; break;
+    case 'maid': W.smoke = 1; break;
+    case 'night': W.lit = Math.max(0, Math.round(lerp(9, 0, ramp(f, 1253, 1280)))); W.upLit = f < 1266; W.snow = 0.5; if (f >= 1278 && f < 1300) W.shade = { pos: fm(lerp(3.5, 8.5, ramp(f, 1278, 1300)), 0, 5.6), s: 1.9, op: 0.55 * Math.sin(Math.PI * ramp(f, 1278, 1300)) }; break;
+    case 'later': case 'inv': W.upLit = false; W.snow = 0.25; break;
+    case 'yard': W.upLit = false; W.snow = 0.3; if (f >= 1918 && f < 1945) W.shade = { pos: fm(lerp(-9, 0, ramp(f, 1916, 1948)), 0.0, 7.6), s: 2.0, op: 0.8 * Math.sin(Math.PI * ramp(f, 1916, 1948)) }; break;
+    case 'family': W.news = false; break;
+    case 'footsteps': W.ceil = { x: lerp(-2.6, 0.2, ramp(f, 662, 705)), op: 0.55 }; break;
+    case 'attic': W.hatch = 0.5; break;
+    case 'climb': W.hatch = 0.8; W.lantern = at(1.05, lerp(-1.6, 0.0, E.smooth(ramp(f, 832, 878))) + 1.85, 4.45); break;
+    case 'nobody': W.hatch = 0.5; W.lantern = at(0.62, 2.0, 0.8); break;
+    case 'paper': W.roomDay = true; W.news = f < 959; W.fire = true; break;
+    case 'lampout': W.glowMul = 1 - ramp(f, 1232, 1246); break;
+    case 'stayed': W.roomDay = true; W.dishes = true; break;
+    case 'active': break;
+    case 'loft': W.rope = true; W.lantern = at(-3.55, 2.05, -5.2); break;
+    case 'rope': W.rope = true; W.lantern = at(0.62, 2.05, 7.45); break;
+    case 'question': W.rope = true; break;
+    case 'end': W.ghost = { op: 0.5 * Math.sin(Math.PI * ramp(f, 1995, 2060)), pos: mm(-6, 9.5, -90) }; break;
+  }
+  return W;
+};
+
+// ---------- actors (2D cards) ----------
+const R = (T, who, o, pos, extra = {}) => ({ key: who + JSON.stringify(o), draw: (p) => T.romanFront(p, who, o), x: pos[0], y: pos[1], z: pos[2], ...extra });
+const life = (f, seed, o) => { const I = idle(f, seed); return { seed, blink: blinkAt(f, seed), tilt: q(I.tilt, 1), bob: q(I.bob, 3), ...o, headTilt: q(I.headTilt + (o.headTilt || 0), 1) }; };
+const SEAT = -0.27;
+const TINT = { dusk: '#ffe0d8', lamp: '#ffdcb0', inday: '#fff6ee', attic: '#c0c8ff', atticL: '#ffd8b0', barn: '#fff0e4', gray: '#e8eeff', night: '#b4baff', overcast: '#ffecd8', day: '#ffffff', morning: '#ffead8', spring: '#fff8f0' };
+export const actorsAt = (f, T) => {
+  const S = shotAt(f), out = [], id = S.id, tint = TINT[S.light] || '#ffffff';
+  const A = (who, seed, o, pos, ex = {}) => out.push(R(T, who, life(f, seed, o), pos, { tint, ...ex }));
+  const fam = (exprs, looks = {}) => { // seated family at the table
+    A('cazilia', 21, { expr: exprs[0], L: 'cross', R: 'cross', look: looks.c ?? 0.3, headTilt: looks.ht ?? 0 }, rm(-2.65, SEAT, -2.95));
+    A('viktoria', 22, { expr: exprs[1], L: 'hang', R: 'hang', look: looks.v ?? 0.4, headTilt: looks.ht ?? 0 }, rm(-1.8, SEAT, -2.95));
+    A('josef', 23, { expr: exprs[2], L: 'hang', R: 'hang', look: 0.3 }, rm(-1.25, 0.2, -2.98), { s: 0.55 });
+    A('girl', 24, { expr: exprs[3], L: 'hang', R: 'hang', look: looks.g ?? 0.6, headTilt: looks.ht ?? 0 }, rm(-3.42, SEAT + 0.06, -2.1), { s: 0.82 }); };
+  switch (id) {
+    case 'family': { const notice = f > 196;
+      fam(['smile_closed', 'smile', 'happy', notice ? 'nervous' : 'smile'], { c: 0.5, v: notice ? -0.6 : 0.6 });
+      A('andreas', 11, { expr: f < 179 ? 'smile' : notice ? (f < 214 ? 'panic' : 'glare') : 'neutral', L: 'hang', R: 'hang', look: notice ? -0.85 : -0.2, facing: notice ? -0.4 : 0, headTilt: notice ? -8 : 0, sweat: notice, lines: notice && f < 214 ? Math.floor(f / 3) * 1.2 : 0 }, rm(-0.78, SEAT, -1.9)); break; }
+    case 'prints': { const k = ramp(f, 540, 590);
+      A('andreasCoat', 12, { expr: f < 548 ? 'curious' : f < 566 ? 'panic' : 'worried', L: 'hang', R: f < 548 ? 'hang' : 'point', tilt: q(lerp(10, 4, k), 1), look: -0.5, headTilt: f < 548 ? 6 : -6, sweat: f >= 548, lines: f >= 548 && f < 566 ? Math.floor(f / 3) * 1.2 : 0 }, fm(-28.2, 0, 3.2)); break; }
+    case 'noback': A('andreasCoat', 12, { expr: 'worried', L: 'hang', R: 'hang', look: -0.8, facing: -0.5, sweat: true }, fm(-23.4, 0, 3.6)); break;
+    case 'footsteps': { const up = f > 668;
+      fam(up ? ['terror', 'panic', 'curious', 'terror'] : ['worried', 'worried', 'curious', 'nervous'], { ht: up ? -8 : 0, v: up ? 0.6 : 0.2 });
+      A('andreas', 11, { expr: up ? 'panic' : 'worried', L: 'hang', R: 'hang', look: 0.2, headTilt: up ? -12 : 0, sweat: up, lines: up ? Math.floor(f / 3) * 1.2 : 0 }, rm(-0.78, SEAT, -1.9)); break; }
+    case 'climb': { const y = lerp(-1.6, 0.0, E.smooth(ramp(f, 832, 878))), k = walk(f, 832, 0.8);
+      A('andreas', 11, { expr: 'focused', L: 'hang', R: 'lantern', look: 0, step: f < 872 ? q(k.phase, 2) : 0 }, at(0.9, y, 4.55), { blob: f > 868 }); break; }
+    case 'nobody': A('andreas', 11, { sweat: f >= 905, expr: f < 905 ? 'worried' : 'panic', L: 'hang', R: 'lantern', look: f < 905 ? (Math.sin(f * 0.15) > 0 ? -0.7 : 0.7) : 0.5 }, at(0.4, 0, 0.8)); break;
+    case 'paper': if (f >= 959) {
+      A('andreas', 11, { expr: f < 985 ? 'curious' : 'glare', L: 'paper', R: 'paper', look: f < 985 ? 0 : -0.6, headTilt: f < 985 ? 3 : -6 }, rm(-1.0, 0, -1.55));
+      A('viktoria', 22, { expr: 'worried', L: 'hang', R: 'hang', look: 0.7, sweat: true }, rm(-1.85, 0, -2.85)); A('cazilia', 21, { expr: 'nervous', L: 'cross', R: 'cross', look: 0.6 }, rm(-2.6, SEAT, -2.95)); } break;
+    case 'refuse': { const walkOff = f > 1092, k = walk(f, 1092, 1.1), d = walkOff ? Math.min(1, (f - 1092) / 42) : 0;
+      A('neighbor', 31, { expr: f < 1060 ? 'worried' : f < 1100 ? 'panic' : 'stern', sweat: f >= 1060, L: f < 1050 ? 'point' : 'present', R: 'hang', look: 0.6, facing: 0.4 }, fm(-1.8, 0, 12.6));
+      A('andreasCoat', 12, { expr: f < 1092 ? 'glare' : 'stubborn', steam: f >= 1071 && f < 1100 ? Math.floor(f / 2) * 0.24 : 0, L: 'hang', R: f < 1092 && f > 1040 ? 'no' : 'hang', wv: f * 0.5, headTilt: f > 1040 && f < 1090 ? 9 * Math.sin(f * 0.45) : 0, look: -0.5, facing: -0.3, step: walkOff ? q(k.phase, 2) : 0 },
+        fm(lerp(0.0, -4.4, d), 0, lerp(12.4, 6.6, d))); break; }
+    case 'maid': { const t = ramp(f, 1135, 1200), x = lerp(window_roadX(40) - 0.6, -2.4, t), z = lerp(38, 14.5, t), k = walk(f, 1135, 1.2), stop = f > 1200;
+      A('maria', 41, { expr: 'happy', blush: true, L: 'hang', R: 'bag', step: stop ? 0 : q(k.phase, 2), look: -0.4 }, fm(x, 0, z));
+      A('sister', 42, { expr: 'smile_closed', blush: true, L: stop ? 'wave' : 'hang', R: 'hang', wv: f * 0.4, step: stop ? 0 : q(k.phase + 0.5, 2), look: 0.3 }, fm(x + 1.1, 0, z + 0.7));
+      A('andreas', 11, { expr: 'neutral', L: 'hang', R: 'hang', look: 0.6 }, fm(-5.6, 0, 6.3)); A('viktoria', 22, { expr: 'smile_closed', L: f > 1190 ? 'wave' : 'hang', R: 'hang', wv: f * 0.4, look: 0.6 }, fm(-4.0, 0, 6.4)); break; }
+    case 'lampout': fam(['neutral', 'neutral', 'snore', 'dazed'], { v: 0.2 }); A('andreas', 11, { expr: 'neutral', L: 'hang', R: 'hang', look: -0.3 }, rm(-0.78, SEAT, -1.9)); break;
+    case 'later': { const k = walk(f, 1313, 1.2), t = ramp(f, 1313, 1374);
+      A('farmer2', 51, { expr: 'worried', L: 'hang', R: 'hang', step: q(k.phase, 2), look: -0.3 }, fm(lerp(4, 0.2, t), 0, lerp(34, 19, t)));
+      A('neighbor', 31, { expr: 'worried', L: 'hang', R: 'hang', step: q(k.phase + 0.5, 2) }, fm(lerp(2.5, -1.2, t), 0, lerp(32.5, 18, t)));
+      A('farmer3', 52, { expr: 'nervous', L: 'hang', R: 'hang', step: q(k.phase + 0.25, 2), look: 0.3 }, fm(lerp(5.5, 1.6, t), 0, lerp(33, 18.4, t))); break; }
+    case 'inv':
+      A('gendarme', 61, { expr: 'stern', L: 'hang', R: 'hang', look: -0.3 }, fm(-3.2, 0, 10.2)); A('detective', 62, { expr: f < 1413 ? 'focused' : f < 1432 ? 'squint' : 'sly', L: 'clip', R: 'clip', look: f < 1432 ? -0.5 : 0.4, headTilt: f < 1432 ? 0 : 6 }, fm(-5.6, 0, 9.4));
+      A('neighbor', 31, { expr: 'worried', L: 'cross', R: 'cross', look: 0.5 }, fm(-0.4, 0, 13.2)); break;
+    case 'active': A('gendarme', 61, { expr: f < 1496 ? 'curious' : 'panic', sweat: f >= 1496, lines: f >= 1496 && f < 1520 ? Math.floor(f / 3) * 1.2 : 0, L: 'lanternLow', R: 'hang', look: 0.8 }, bn(0.6, 0, -3.4)); break;
+    case 'stayed': if (f >= 1590) { A('detective', 62, { expr: f < 1620 ? 'focused' : 'worried', L: 'clip', R: 'clip', look: -0.4, sweat: f >= 1620 }, rm(-0.4, 0, -1.4)); A('gendarme', 61, { expr: 'squint', L: 'hang', R: 'point', look: 0.8 }, rm(2.2, 0, 0.6)); } break;
+    case 'loft': A('detective', 62, { expr: f < 1720 ? 'focused' : 'panic', sweat: f >= 1720, lines: f >= 1720 ? Math.floor(f / 3) * 1.2 : 0, L: 'point', R: 'hang', tilt: 12, look: -0.6 }, at(-1.2, -0.42, -6.2));
+      A('gendarme', 61, { expr: 'worried', L: 'lantern', R: 'hang', look: -0.4 }, at(-3.2, 0, -5.2)); break;
+    case 'rope': A('gendarme', 61, { expr: f < 1813 ? 'curious' : 'terror', sweat: f >= 1813, L: 'lantern', R: 'hang', look: 0.7 }, at(0.4, 0, 7.5)); break;
+  }
+  return out;
+};
+const window_roadX = (z) => Math.sin(z * 0.008) * 30 + z * 0.12;
+
+// ---------- 2D effects ----------
+const FX = (key, draw, pos, s, extra = {}) => ({ key, draw, x: pos[0], y: pos[1], z: pos[2], s, blob: false, shadow: false, order: 5, ...extra });
+const crow = (p, t) => { const g = p.g, w = Math.sin(t * Math.PI * 2); g.save(); g.fillStyle = '#16141a'; g.beginPath(); g.ellipse(300, 500, 46, 18, 0, 0, 7); g.fill(); g.beginPath(); g.arc(348, 492, 14, 0, 7); g.fill();
+  g.beginPath(); g.moveTo(360, 490); g.lineTo(384, 496); g.lineTo(360, 500); g.fill(); g.beginPath(); g.moveTo(256, 500); g.lineTo(226, 486); g.lineTo(230, 514); g.fill();
+  for (const s of [-1, 1]) { g.beginPath(); g.moveTo(290, 496); g.quadraticCurveTo(300 + s * 40, 496 - 90 * w, 240 + s * 10, 496 - 120 * w); g.lineTo(320, 500); g.fill(); } g.restore(); };
+export const fxAt = (f, T) => {
+  const S = shotAt(f), out = [], id = S.id;
+  const crows = (cx, cy, cz, n, rad, s, seed = 1) => { for (let i = 0; i < n; i++) { const a = f * 0.012 * (i % 2 ? 1 : -1) + i * 2.1 + seed, t = q(((f * 0.12 + i * 0.37) % 1), 3);
+    out.push(FX('crow' + t, (p) => crow(p, t), [cx + Math.cos(a) * rad * (0.7 + 0.1 * i), cy + 4 * Math.sin(f * 0.02 + i), cz + Math.sin(a) * rad], s, { flip: Math.sin(a) > 0, order: 6 })); } };
+  if (id === 'open') crows(fm(-5, 26, -6)[0], 26, -6, 5, 18, 1.2);
+  if (id === 'bavaria') crows(30, 40, 30, 6, 40, 2.4, 3);
+  if (id === 'maid' || id === 'later') crows(0, 18, -10, 4, 14, 1.0, 5);
+  if (id === 'footsteps') for (let i = 0; i < 3; i++) { const a = 668 + i * 12; if (f >= a && f < a + 18) { const t = q((f - a) / 18, 2), x = lerp(-2.4, 0, (a - 662) / 43);
+    out.push(FX('dd' + i + t, (p) => T.fxDust(p, t, '#d8c8a8'), rm(x, 2.25 - t * 0.6, -1.2 + i * 0.3), 0.35)); } }
+  if (id === 'attic') for (let i = 0; i < 9; i++) { const a = 716 + i * 12; if (f >= a && f < a + 16) { const t = q((f - a) / 16, 2);
+    out.push(FX('st' + i + t, (p) => T.fxDust(p, t, '#b8b0a0'), at(i % 2 ? 0.25 : -0.05, 0.02, lerp(1.6, -5.6, i / 8)), 0.13, { alpha: 0.55 })); } }
+  if (id === 'active') for (let i = 0; i < 4; i++) { const t = q(((f * 0.02) + i / 4) % 1, 2); out.push(FX('hay' + i + t, (p) => T.fxDust(p, t, '#d8c07a'), bn(4.2, 0.7 + t * 0.4, -6 + i * 3.2), 0.25)); }
+  if (id === 'stayed') { const t = q(((f * 0.02)) % 1, 2); out.push(FX('stm' + t, (p) => T.fxDust(p, t, '#e8e8ec'), rm(3.6, 1.0 + t * 0.4, 0.2), 0.3, { alpha: 0.6 })); }
+  if (false) for (let i = 0; i < 5; i++) { const t = ((f * 0.006) + i / 5) % 1; out.push(FX('leaf' + i + q(t, 2), (p) => T.fxDust(p, q(t, 2), '#b8c890'), mm(-4 + t * 12, 0.6 + Math.sin(t * 9 + i) * 0.5, -1 + i * 0.8), 0.12, { alpha: 0.7 })); }
+  return out;
+};

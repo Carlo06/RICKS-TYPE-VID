@@ -1,0 +1,260 @@
+{
+ "duration": 58.044082,
+ "frames30": 1741,
+ "source": "silence-align (cost 2.18)",
+ "segments": [
+  [
+   0.0,
+   2.01608
+  ],
+  [
+   2.3188,
+   4.51846
+  ],
+  [
+   4.95755,
+   6.54533
+  ],
+  [
+   6.82245,
+   9.46043
+  ],
+  [
+   9.88989,
+   10.7625
+  ],
+  [
+   10.963,
+   11.5233
+  ],
+  [
+   11.7421,
+   13.6023
+  ],
+  [
+   14.1687,
+   15.8141
+  ],
+  [
+   16.0683,
+   17.2218
+  ],
+  [
+   17.7922,
+   20.3891
+  ],
+  [
+   20.6327,
+   21.7201
+  ],
+  [
+   21.893,
+   22.8421
+  ],
+  [
+   23.4263,
+   24.3977
+  ],
+  [
+   24.8441,
+   26.4266
+  ],
+  [
+   26.6552,
+   28.1708
+  ],
+  [
+   28.7363,
+   29.1805
+  ],
+  [
+   29.3353,
+   32.244
+  ],
+  [
+   32.5973,
+   33.9582
+  ],
+  [
+   34.0795,
+   35.0718
+  ],
+  [
+   35.7733,
+   37.2832
+  ],
+  [
+   37.7045,
+   39.0392
+  ],
+  [
+   39.2345,
+   40.2625
+  ],
+  [
+   40.4943,
+   43.411
+  ],
+  [
+   43.8954,
+   45.9156
+  ],
+  [
+   46.411,
+   48.143
+  ],
+  [
+   48.5861,
+   51.4869
+  ],
+  [
+   52.017,
+   54.3376
+  ],
+  [
+   54.6645,
+   56.4263
+  ],
+  [
+   56.5859,
+   57.7957
+  ]
+ ],
+ "phrases": [
+  {
+   "text": "A pope once put a dead man on trial, and somehow,",
+   "s": 0.0,
+   "e": 2.016
+  },
+  {
+   "text": "the dead man was the one who got punished.",
+   "s": 2.319,
+   "e": 4.518
+  },
+  {
+   "text": "You see, in the year 897,",
+   "s": 4.958,
+   "e": 6.545
+  },
+  {
+   "text": "the Catholic Church was caught in a fierce political power struggle.",
+   "s": 6.822,
+   "e": 9.46
+  },
+  {
+   "text": "And one former pope,",
+   "s": 9.89,
+   "e": 10.762
+  },
+  {
+   "text": "Formosus,",
+   "s": 10.963,
+   "e": 11.523
+  },
+  {
+   "text": "had made some powerful enemies before he died.",
+   "s": 11.742,
+   "e": 13.602
+  },
+  {
+   "text": "His successor, Pope Stephen VI,",
+   "s": 14.169,
+   "e": 15.814
+  },
+  {
+   "text": "apparently wasn't finished with him.",
+   "s": 16.068,
+   "e": 17.222
+  },
+  {
+   "text": "So Stephen ordered Formosus's body dug out of its grave,",
+   "s": 17.792,
+   "e": 20.389
+  },
+  {
+   "text": "dressed in papal robes,",
+   "s": 20.633,
+   "e": 21.72
+  },
+  {
+   "text": "and brought into a courtroom.",
+   "s": 21.893,
+   "e": 22.842
+  },
+  {
+   "text": "But it gets even stranger.",
+   "s": 23.426,
+   "e": 24.398
+  },
+  {
+   "text": "The corpse was placed on a throne,",
+   "s": 24.844,
+   "e": 26.427
+  },
+  {
+   "text": "and a deacon was assigned to defend him.",
+   "s": 26.655,
+   "e": 28.171
+  },
+  {
+   "text": "Meanwhile,",
+   "s": 28.736,
+   "e": 29.18
+  },
+  {
+   "text": "the living pope accused the dead pope of breaking church rules. And naturally,",
+   "s": 29.335,
+   "e": 32.244
+  },
+  {
+   "text": "the defendant said absolutely nothing.",
+   "s": 32.597,
+   "e": 35.072
+  },
+  {
+   "text": "The court declared Formosus guilty.",
+   "s": 35.773,
+   "e": 37.283
+  },
+  {
+   "text": "His papal decisions were cancelled,",
+   "s": 37.705,
+   "e": 39.039
+  },
+  {
+   "text": "his robes were removed,",
+   "s": 39.234,
+   "e": 40.263
+  },
+  {
+   "text": "and three fingers from his right hand were reportedly cut off.",
+   "s": 40.494,
+   "e": 43.411
+  },
+  {
+   "text": "His body was eventually thrown into the Tiber River.",
+   "s": 43.895,
+   "e": 45.916
+  },
+  {
+   "text": "But the bizarre punishment backfired.",
+   "s": 46.411,
+   "e": 48.143
+  },
+  {
+   "text": "Stephen VI was later imprisoned and died in captivity.",
+   "s": 48.586,
+   "e": 51.487
+  },
+  {
+   "text": "The whole incident became known as the Cadaver Synod,",
+   "s": 52.017,
+   "e": 54.338
+  },
+  {
+   "text": "proving that medieval church politics could get unbelievably messy.",
+   "s": 54.664,
+   "e": 57.796
+  }
+ ]
+}

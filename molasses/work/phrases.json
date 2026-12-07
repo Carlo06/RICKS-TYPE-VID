@@ -1,0 +1,310 @@
+{
+ "duration": 64.522449,
+ "frames30": 1936,
+ "source": "silence-align (cost 2.48)",
+ "segments": [
+  [
+   0.0,
+   1.17079
+  ],
+  [
+   1.38891,
+   2.85043
+  ],
+  [
+   3.38973,
+   4.89454
+  ],
+  [
+   5.48442,
+   6.62825
+  ],
+  [
+   6.8161,
+   7.3041
+  ],
+  [
+   7.8198,
+   9.92204
+  ],
+  [
+   10.1225,
+   12.6182
+  ],
+  [
+   13.1634,
+   14.0597
+  ],
+  [
+   14.3108,
+   16.0404
+  ],
+  [
+   16.5957,
+   17.8818
+  ],
+  [
+   18.3734,
+   20.7449
+  ],
+  [
+   21.1982,
+   23.0776
+  ],
+  [
+   23.2399,
+   24.9452
+  ],
+  [
+   25.4682,
+   26.3524
+  ],
+  [
+   26.788,
+   27.6343
+  ],
+  [
+   28.1858,
+   28.5523
+  ],
+  [
+   28.6934,
+   30.8002
+  ],
+  [
+   31.0731,
+   33.5335
+  ],
+  [
+   33.911,
+   35.9725
+  ],
+  [
+   36.1242,
+   38.5561
+  ],
+  [
+   38.9551,
+   40.5723
+  ],
+  [
+   40.8732,
+   42.7006
+  ],
+  [
+   43.2515,
+   44.858
+  ],
+  [
+   45.386,
+   46.3647
+  ],
+  [
+   46.5775,
+   48.1039
+  ],
+  [
+   48.3524,
+   50.6278
+  ],
+  [
+   51.1288,
+   52.0922
+  ],
+  [
+   52.5835,
+   54.4753
+  ],
+  [
+   54.6534,
+   56.2935
+  ],
+  [
+   56.7179,
+   58.9582
+  ],
+  [
+   59.465,
+   60.8242
+  ],
+  [
+   61.3693,
+   62.3814
+  ],
+  [
+   62.92,
+   63.1985
+  ],
+  [
+   63.3385,
+   64.3089
+  ]
+ ],
+ "phrases": [
+  {
+   "text": "In nineteen nineteen,",
+   "s": 0.0,
+   "e": 1.171
+  },
+  {
+   "text": "a tidal wave hit Boston.",
+   "s": 1.389,
+   "e": 2.85
+  },
+  {
+   "text": "A tidal wave of syrup.",
+   "s": 3.39,
+   "e": 4.895
+  },
+  {
+   "text": "It began in the North End,",
+   "s": 5.484,
+   "e": 6.628
+  },
+  {
+   "text": "by the harbor.",
+   "s": 6.816,
+   "e": 7.304
+  },
+  {
+   "text": "A steel tank stood five stories tall,",
+   "s": 7.82,
+   "e": 9.922
+  },
+  {
+   "text": "filled with over two million gallons of molasses.",
+   "s": 10.123,
+   "e": 12.618
+  },
+  {
+   "text": "Every time they filled it,",
+   "s": 13.163,
+   "e": 14.06
+  },
+  {
+   "text": "the tank groaned like an old ship.",
+   "s": 14.311,
+   "e": 16.04
+  },
+  {
+   "text": "Then it started leaking.",
+   "s": 16.596,
+   "e": 17.882
+  },
+  {
+   "text": "Sticky brown streaks ran down its sides.",
+   "s": 18.373,
+   "e": 20.745
+  },
+  {
+   "text": "Kids showed up with cups to catch the drips,",
+   "s": 21.198,
+   "e": 23.078
+  },
+  {
+   "text": "like the sky was handing out free candy.",
+   "s": 23.24,
+   "e": 24.945
+  },
+  {
+   "text": "Neighbors complained.",
+   "s": 25.468,
+   "e": 26.352
+  },
+  {
+   "text": "The company shrugged.",
+   "s": 26.788,
+   "e": 27.634
+  },
+  {
+   "text": "Then,",
+   "s": 28.186,
+   "e": 28.552
+  },
+  {
+   "text": "on one oddly warm January day,",
+   "s": 28.693,
+   "e": 30.8
+  },
+  {
+   "text": "the rivets popped like buttons after Thanksgiving dinner.",
+   "s": 31.073,
+   "e": 33.533
+  },
+  {
+   "text": "A brown wall, two stories high,",
+   "s": 33.911,
+   "e": 35.972
+  },
+  {
+   "text": "rolled down the street faster than anyone could run.",
+   "s": 36.124,
+   "e": 38.556
+  },
+  {
+   "text": "It bent the steel of a railway.",
+   "s": 38.955,
+   "e": 40.572
+  },
+  {
+   "text": "It shoved a building off its foundation.",
+   "s": 40.873,
+   "e": 42.701
+  },
+  {
+   "text": "Twenty-one people never made it home.",
+   "s": 43.252,
+   "e": 44.858
+  },
+  {
+   "text": "And as the air cooled,",
+   "s": 45.386,
+   "e": 46.365
+  },
+  {
+   "text": "the syrup thickened like glue,",
+   "s": 46.578,
+   "e": 48.104
+  },
+  {
+   "text": "and rescuers waded through it up to their waists.",
+   "s": 48.352,
+   "e": 50.628
+  },
+  {
+   "text": "So what went wrong?",
+   "s": 51.129,
+   "e": 52.092
+  },
+  {
+   "text": "You see, the tank was built too thin,",
+   "s": 52.584,
+   "e": 54.475
+  },
+  {
+   "text": "and nobody ever properly tested it.",
+   "s": 54.653,
+   "e": 56.294
+  },
+  {
+   "text": "It was like a balloon blown up one breath too many.",
+   "s": 56.718,
+   "e": 58.958
+  },
+  {
+   "text": "The company knew about the leaks.",
+   "s": 59.465,
+   "e": 60.824
+  },
+  {
+   "text": "But they didn't fix them.",
+   "s": 61.369,
+   "e": 62.381
+  },
+  {
+   "text": "They just painted the tank brown.",
+   "s": 62.92,
+   "e": 64.309
+  }
+ ]
+}

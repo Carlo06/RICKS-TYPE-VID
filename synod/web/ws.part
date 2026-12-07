@@ -1,0 +1,51 @@
+const V3 = (a) => new THREE.Vector3(...a);
+function placeSky(obj, o) { // o.ndc = [x,y] screen position, o.s = radius in metres at 600 m
+  const v = new THREE.Vector3(o.ndc[0], o.ndc[1], 0.5).unproject(camera).sub(camera.position).normalize();
+  obj.position.copy(camera.position).addScaledVector(v, o.d || 600); obj.scale.setScalar(o.s);
+}
+function worldState(Wd, f, L) {
+  const sets = Wd.sets || ['town'];
+  townG.visible = sets.includes('town'); hillG.visible = sets.includes('hill') || sets.includes('town'); pressG.visible = sets.includes('press'); labG.visible = sets.includes('lab'); spaceG.visible = sets.includes('space');
+  const night = !!L.night;
+  for (const w of windows) w.material = night && w.userData.lit && !(Wd.lightsOff && (w.id % 3 === 0)) ? M.winLit : M.window;
+  for (const l of lamps) { l.bulb.material = night ? M.bulb : M.bulbOff; l.gl.visible = night; }
+  for (const c of clouds) c.visible = !night && !sets.includes('space') && (L.clouds !== false);
+  skyU.spin.value = Wd.spin || 0;
+  pressFlags.forEach((fg, i) => { const pa = fg.geometry.attributes.position, base = fg.userData.flag; for (let k = 0; k < pa.count; k++) { const x = base[k * 3]; pa.setZ(k, Math.sin(f * 0.15 + x * 3 + i) * 0.06 * (x + 0.7)); } pa.needsUpdate = true; });
+  // moon 1
+  const m1 = Wd.m1; moon1.visible = moon1Halo.visible = !!m1;
+  if (m1) { if (m1.ndc) placeSky(moon1, m1); else { moon1.position.set(...m1.pos); moon1.scale.setScalar(m1.s); } moon1Halo.position.copy(moon1.position); moon1Halo.scale.setScalar(moon1.scale.x * 4.2); moon1Halo.material.opacity = m1.halo ?? 0.55; }
+  // moon 2
+  const m2 = Wd.m2; moon2.visible = !!m2;
+  if (m2) {
+    if (m2.ndc) { placeSky(moon2, m2); moon2.quaternion.identity(); moon2.lookAt(camera.position); }
+    else { moon2.position.set(...m2.pos); moon2.scale.setScalar(m2.s); moon2.rotation.set(...(m2.rot || [0, 0, 0])); }
+    const open = m2.open || 0;
+    plates.forEach((p) => { const d = p.userData; p.position.copy(d.c).multiplyScalar(open * (0.5 + 0.3 * d.r)); p.quaternion.setFromAxisAngle(d.ax, -open * (0.3 + 0.35 * d.r)); });
+    plateMat.emissiveIntensity = m2.crack || 0; plateMat.userData.baseGlow.value = m2.base ?? 0.5; plateIn.emissiveIntensity = open > 0 ? 1.2 : 0;
+    innerLight.intensity = open * 14; eyeRig.visible = open > 0.001;
+    m2Glow.material.opacity = m2.glow || 0; m2Halo.material.opacity = m2.halo ?? 0.35;
+    eyeRig.rotation.set(0, 0, 0);
+    if (m2.eye) eyeRig.rotation.set(m2.eye[0], m2.eye[1], 0, 'YXZ');
+    if (m2.look) { moon2.updateMatrixWorld(true); const t = m2.look === 'cam' ? camera.position.clone() : V3(m2.look); eyeRig.lookAt(moon2.worldToLocal(t)); }
+    const pd = m2.pupil ?? 1; pupil.scale.set(pd, 1, pd);
+  }
+  // telescope
+  scope.visible = !!Wd.scope;
+  if (Wd.scope) { const sc = Wd.scope; scope.position.set(...sc.pos); scope.rotation.set(0, sc.yaw, 0); scopeTube.rotation.set(-sc.pitch + (sc.wobble || 0), 0, (sc.wobble || 0) * 0.6, 'YXZ'); }
+  // satellite + beams
+  sat.visible = !!Wd.sat; satFlash.material.opacity = 0;
+  if (Wd.sat) { sat.position.set(...Wd.sat.pos); if (Wd.sat.look) sat.lookAt(V3(Wd.sat.look)); else sat.rotation.set(...(Wd.sat.rot || [0, 0, 0])); satFlash.material.opacity = Wd.sat.flash || 0; }
+  beam.visible = !!Wd.beam;
+  if (Wd.beam) { const a = V3(Wd.beam.from), b = V3(Wd.beam.to), d = b.clone().sub(a); beam.position.copy(a).addScaledVector(d, 0.5); beam.scale.set(Wd.beam.r || 1.4, d.length(), Wd.beam.r || 1.4); beam.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), d.normalize()); }
+  trail.visible = !!Wd.trail;
+  if (Wd.trail) { trail.geometry.setFromPoints(Wd.trail.map((p) => V3(p))); trail.computeLineDistances(); }
+  obsBeams.forEach((b) => (b.visible = false));
+  if (Wd.obsBeams) { earthG.updateMatrixWorld(true); const R = P.rng(4); obsBeams.forEach((b, i) => {
+    const lat = 0.15 + R() * 0.9, lon = R() * 2.2 - 1.1, p = new THREE.Vector3(Math.cos(lat) * Math.sin(lon), Math.sin(lat), Math.cos(lat) * Math.cos(lon)).multiplyScalar(10.05);
+    const wp = earthMesh.localToWorld(p), tg = V3(Wd.obsBeams.target), k = Math.min(1, Math.max(0, Wd.obsBeams.k * 2.2 - i * 0.16)); if (k <= 0.01) return;
+    const end = wp.clone().lerp(tg, k), d = end.clone().sub(wp); b.visible = true; b.position.copy(wp).addScaledVector(d, 0.5); b.scale.set(0.09, d.length(), 0.09); b.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); }); }
+  earthG.rotation.y = Wd.earthRot || 0; earthClouds.rotation.y = (Wd.earthRot || 0) * 0.3;
+  earthG.position.set(...(Wd.earthPos || [0, 0, 0])); earthG.visible = Wd.earth !== false;
+  waterU.t.value = f / 30;
+}

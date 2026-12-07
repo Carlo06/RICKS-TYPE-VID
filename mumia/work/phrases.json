@@ -1,0 +1,233 @@
+{
+ "duration": 63.973878,
+ "frames30": 1919,
+ "source": "silence-align (cost 0.93)",
+ "segments": [
+  [
+   0.0,
+   2.37782
+  ],
+  [
+   2.52297,
+   6.9251
+  ],
+  [
+   7.49358,
+   8.65451
+  ],
+  [
+   8.97145,
+   10.8217
+  ],
+  [
+   10.9624,
+   13.3978
+  ],
+  [
+   13.7581,
+   15.4248
+  ],
+  [
+   15.9599,
+   16.47
+  ],
+  [
+   16.6684,
+   22.6006
+  ],
+  [
+   22.9622,
+   24.7842
+  ],
+  [
+   25.0687,
+   28.5245
+  ],
+  [
+   28.8584,
+   31.3923
+  ],
+  [
+   31.7029,
+   33.8209
+  ],
+  [
+   34.0344,
+   35.2427
+  ],
+  [
+   35.6357,
+   36.9176
+  ],
+  [
+   37.2005,
+   40.2518
+  ],
+  [
+   40.6208,
+   42.9417
+  ],
+  [
+   43.2043,
+   46.1002
+  ],
+  [
+   46.4831,
+   49.3044
+  ],
+  [
+   49.6813,
+   50.6931
+  ],
+  [
+   50.8745,
+   51.7108
+  ],
+  [
+   52.0255,
+   53.1686
+  ],
+  [
+   53.4555,
+   55.9193
+  ],
+  [
+   56.3474,
+   56.6257
+  ],
+  [
+   56.8554,
+   58.7047
+  ],
+  [
+   58.9448,
+   59.3942
+  ],
+  [
+   59.7025,
+   63.7454
+  ]
+ ],
+ "phrases": [
+  {
+   "text": "Imagine walking into a pharmacy centuries ago and discovering that one of its most valuable medicines was made from a dead human body.",
+   "s": 0.0,
+   "e": 6.925
+  },
+  {
+   "text": "This wasn't a horror story.",
+   "s": 7.494,
+   "e": 8.655
+  },
+  {
+   "text": "It was a real medical practice in Europe,",
+   "s": 8.971,
+   "e": 10.822
+  },
+  {
+   "text": "especially during the Renaissance and early modern period.",
+   "s": 10.962,
+   "e": 13.398
+  },
+  {
+   "text": "But why did people believe it worked?",
+   "s": 13.758,
+   "e": 15.425
+  },
+  {
+   "text": "Back then,",
+   "s": 15.96,
+   "e": 16.47
+  },
+  {
+   "text": "doctors followed ancient medical theories and believed different parts of the human body could transfer healing properties to another person.",
+   "s": 16.668,
+   "e": 22.601
+  },
+  {
+   "text": "Blood was associated with vitality,",
+   "s": 22.962,
+   "e": 24.784
+  },
+  {
+   "text": "while powdered skull and human remains were prescribed for certain illnesses.",
+   "s": 25.069,
+   "e": 28.524
+  },
+  {
+   "text": "One especially popular ingredient was called mumia,",
+   "s": 28.858,
+   "e": 31.392
+  },
+  {
+   "text": "a powder made from preserved human remains,",
+   "s": 31.703,
+   "e": 33.821
+  },
+  {
+   "text": "often Egyptian mummies.",
+   "s": 34.034,
+   "e": 35.243
+  },
+  {
+   "text": "And here's the strangest part:",
+   "s": 35.636,
+   "e": 36.918
+  },
+  {
+   "text": "even respected physicians and wealthy people used these remedies.",
+   "s": 37.2,
+   "e": 40.252
+  },
+  {
+   "text": "Some believed human blood could restore vitality,",
+   "s": 40.621,
+   "e": 42.942
+  },
+  {
+   "text": "while powdered skull was prescribed for conditions such as epilepsy.",
+   "s": 43.204,
+   "e": 46.1
+  },
+  {
+   "text": "But these treatments weren't supported by modern scientific evidence.",
+   "s": 46.483,
+   "e": 49.304
+  },
+  {
+   "text": "By the eighteenth century,",
+   "s": 49.681,
+   "e": 50.693
+  },
+  {
+   "text": "criticism grew,",
+   "s": 50.874,
+   "e": 51.711
+  },
+  {
+   "text": "medical ideas changed,",
+   "s": 52.026,
+   "e": 53.169
+  },
+  {
+   "text": "and corpse-based remedies gradually lost popularity.",
+   "s": 53.456,
+   "e": 55.919
+  },
+  {
+   "text": "So the next time you complain about bitter medicine,",
+   "s": 56.347,
+   "e": 58.705
+  },
+  {
+   "text": "remember:",
+   "s": 58.945,
+   "e": 59.394
+  },
+  {
+   "text": "centuries ago, some people were literally swallowing powdered human remains.",
+   "s": 59.703,
+   "e": 63.745
+  }
+ ]
+}
