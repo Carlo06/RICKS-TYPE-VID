@@ -78,3 +78,12 @@
   - Every character and animal is a 2D ink card (people, cows and so on). No 3D-modelled creatures.
 - **Evidence scenes must show exactly what the narration names**, big and readable. For example: a body-shaped hollow pressed into a straw bed, shifted roof tiles with daylight through the gap, the rope. No unrelated props in those shots.
 - **Export:** always 1080×1920. The chat preview shows a downscaled copy, so check with ffprobe and say so.
+
+## Hook checklist (every video, first 3 seconds)
+- **Frame 1 is already moving and talking.** Trim any silence before the voice so it starts on frame 0. No fade-in, logo, title card or establishing pause.
+- **Open on the most gripping image** that matches the first line: the place, the evidence or the face of the story. It must be factual, with no invented threats. The camera is already in motion.
+- **Hook text on screen** from 0 to about 2.5 s: at most 6 words, big, in the top third, apart from the captions, posing the story's question (e.g. "Someone was hiding in their attic"). Captions run as usual from frame 0.
+- **Fast first cuts:** the first cut comes by 1.5–2 s, with 2–3 setups in the first 3 s.
+- **Sound from frame 0:** a low hit or riser plus ambience under the first word. Music is ducked but present.
+- **Check the script's first line before production.** If it doesn't open on the mystery or the stakes, suggest a stronger first line to the user before they record. If the voiceover is already recorded, build the hook around its first line.
+- **QA:** make a contact sheet of the first 3 s at 6 fps and check the hook reads with the sound off.
