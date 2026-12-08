@@ -68,3 +68,13 @@
 - **Don't zoom.** Keep the fov constant within a setup and use gentle moves (trucks, slow dollies, orbits), not punch-ins. Mostly medium and close shot sizes. Wides only for the one location reveal, the night house and the ending.
 - Each context line gets a visual that says it: date → a calendar close-up, "a family" → the family on screen, "noticing things" → a worried face plus the threat in the background.
 - The threat or villain recurs as a visual motif (here, the shade figure with glowing eyes) through the setup scenes.
+
+## Rules from the user's review of Hinterkaifeck v3 (override anything above that conflicts)
+- **Stay factual on true stories.** No supernatural or invented threats: no glowing eyes, ghosts or shadow figures. Only show what the record supports. For a "someone was hiding" story, imply the presence through evidence (footprints, sounds, dust, an empty hiding place), never by showing a figure.
+- **Hook for a true crime:** the real location, e.g. the farmhouse at night with one lit window and a slow push toward it.
+- **One consistent look: cinematic 3D environments with simple 2D cartoon characters.**
+  - Environments use smooth physically lit materials (`MeshStandardMaterial`), not 2-step toon shading. No black ink outlines on the world (`inkK = 0`). Moderate saturation (sat about 1.05–1.2), atmospheric fog, faint film grain, real light sources (lantern point lights, a daylight spot through a gap).
+  - No toy-like geometry: no lollipop trees, stacked smooth cones, cartoon flat clouds or cone mountains. Use jagged spruce tiers with tint variation, soft blurred clouds and ridge-line mountains with a snowline.
+  - Every character and animal is a 2D ink card (people, cows and so on). No 3D-modelled creatures.
+- **Evidence scenes must show exactly what the narration names**, big and readable. For example: a body-shaped hollow pressed into a straw bed, shifted roof tiles with daylight through the gap, the rope. No unrelated props in those shots.
+- **Export:** always 1080×1920. The chat preview shows a downscaled copy, so check with ffprobe and say so.

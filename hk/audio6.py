@@ -218,7 +218,7 @@ def blowout():
 for a_, b_ in [(0, 121), (243, 450), (450, 658), (1011, 1221), (1251, 1453), (1905, 1956)]: place(sfx, wind(F(b_) - F(a_)), F(a_), 0.35)
 place(sfx, wind(DUR - F(1956)), F(1956), 0.15)
 # crows
-for t0 in [0.8, 1.3, 2.9]: place(sfx, caw(), t0, 0.35)
+pass  # night hook: no crows
 for t0 in [F(290), F(300), F(380)]: place(sfx, caw(), t0, 0.25)
 for t0 in [F(1150), F(1330), F(1342)]: place(sfx, caw(), t0, 0.25)
 # silhouette reveal: low hit
@@ -280,7 +280,7 @@ music *= mus_g
 env_v = filt(np.abs(voice), hi=4); env_v = np.clip(env_v / (vr + 1e-9), 0, 1)
 music *= (1 - 0.35 * env_v)
 # reference-style transition swishes on the new hard cuts
-for fc in [56, 179, 301, 354, 397, 488, 548, 769, 959, 1071, 1181, 1413, 1496, 1590, 1712, 1741, 1813]: place(sfx, swish(), F(fc) - 0.08, 0.22)
+for fc in [56, 179, 301, 354, 397, 488, 548, 769, 959, 1071, 1181, 1413, 1496, 1590, 1706, 1727, 1813]: place(sfx, swish(), F(fc) - 0.08, 0.22)
 sfx_g = (vp * 0.5) / (np.abs(sfx).max() + 1e-9)      # SFX peaks capped at 0.5x the voice peak
 sfx *= sfx_g
 mix = voice + music + sfx
