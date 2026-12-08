@@ -1,0 +1,305 @@
+{
+ "duration": 63.843265,
+ "frames30": 1915,
+ "source": "silence-align (cost 6.38)",
+ "segments": [
+  [
+   0.0,
+   0.33322
+  ],
+  [
+   0.455374,
+   3.01855
+  ],
+  [
+   3.46349,
+   6.82757
+  ],
+  [
+   7.21927,
+   9.43673
+  ],
+  [
+   9.63406,
+   10.2976
+  ],
+  [
+   10.4885,
+   11.819
+  ],
+  [
+   12.2399,
+   13.6196
+  ],
+  [
+   13.7617,
+   15.7063
+  ],
+  [
+   16.156,
+   17.6482
+  ],
+  [
+   18.0335,
+   18.6354
+  ],
+  [
+   18.8064,
+   20.1593
+  ],
+  [
+   20.282,
+   21.0205
+  ],
+  [
+   21.3668,
+   23.1269
+  ],
+  [
+   23.3783,
+   23.7002
+  ],
+  [
+   23.8218,
+   24.4278
+  ],
+  [
+   24.83,
+   25.4007
+  ],
+  [
+   25.5271,
+   25.8983
+  ],
+  [
+   26.1415,
+   28.1377
+  ],
+  [
+   28.2949,
+   29.2643
+  ],
+  [
+   29.3919,
+   30.1159
+  ],
+  [
+   30.5316,
+   34.2347
+  ],
+  [
+   34.4288,
+   36.9643
+  ],
+  [
+   37.3752,
+   38.9938
+  ],
+  [
+   39.3534,
+   40.9086
+  ],
+  [
+   41.1212,
+   42.861
+  ],
+  [
+   43.0718,
+   44.3333
+  ],
+  [
+   44.6784,
+   44.9267
+  ],
+  [
+   45.1107,
+   45.7939
+  ],
+  [
+   46.0425,
+   47.3351
+  ],
+  [
+   47.4564,
+   48.0846
+  ],
+  [
+   48.3683,
+   49.531
+  ],
+  [
+   49.7316,
+   50.7729
+  ],
+  [
+   50.9691,
+   52.2776
+  ],
+  [
+   52.6113,
+   56.6483
+  ],
+  [
+   56.9804,
+   57.2771
+  ],
+  [
+   57.4198,
+   59.7307
+  ],
+  [
+   60.1533,
+   60.4055
+  ],
+  [
+   60.5298,
+   61.4735
+  ],
+  [
+   61.6215,
+   63.5331
+  ]
+ ],
+ "phrases": [
+  {
+   "text": "what if everyone on earth jumped at the exact same time..?",
+   "s": 0.0,
+   "e": 3.019
+  },
+  {
+   "text": "Billions of people could jump at once, and the Earth would barely even notice.",
+   "s": 3.463,
+   "e": 6.828
+  },
+  {
+   "text": "Imagine every person on the planet crouching down,",
+   "s": 7.219,
+   "e": 9.437
+  },
+  {
+   "text": "counting to three,",
+   "s": 9.634,
+   "e": 10.298
+  },
+  {
+   "text": "and launching themselves into the air.",
+   "s": 10.489,
+   "e": 11.819
+  },
+  {
+   "text": "For one ridiculous moment,",
+   "s": 12.24,
+   "e": 13.62
+  },
+  {
+   "text": "the entire human population would be floating.",
+   "s": 13.762,
+   "e": 15.706
+  },
+  {
+   "text": "But here\u2019s where physics gets interesting.",
+   "s": 16.156,
+   "e": 17.648
+  },
+  {
+   "text": "When you jump,",
+   "s": 18.034,
+   "e": 18.635
+  },
+  {
+   "text": "you actually push the Earth in the opposite direction.",
+   "s": 18.806,
+   "e": 21.02
+  },
+  {
+   "text": "So if billions of people jumped together,",
+   "s": 21.367,
+   "e": 23.127
+  },
+  {
+   "text": "wouldn\u2019t that push our planet?",
+   "s": 23.378,
+   "e": 24.428
+  },
+  {
+   "text": "Technically,",
+   "s": 24.83,
+   "e": 25.401
+  },
+  {
+   "text": "yes.",
+   "s": 25.527,
+   "e": 25.898
+  },
+  {
+   "text": "But Earth is so unbelievably massive that the movement would be ridiculously tiny.",
+   "s": 26.142,
+   "e": 30.116
+  },
+  {
+   "text": "Even if we gathered everyone into one place and made them jump about 30 centimeters,",
+   "s": 30.532,
+   "e": 34.235
+  },
+  {
+   "text": "Earth would move only around a tiny fraction of an atom.",
+   "s": 34.429,
+   "e": 36.964
+  },
+  {
+   "text": "And that\u2019s actually the exaggerated version.",
+   "s": 37.375,
+   "e": 38.994
+  },
+  {
+   "text": "Because people are spread across the planet,",
+   "s": 39.353,
+   "e": 40.909
+  },
+  {
+   "text": "their pushes would happen in different directions,",
+   "s": 41.121,
+   "e": 42.861
+  },
+  {
+   "text": "canceling much of the movement out.",
+   "s": 43.072,
+   "e": 44.333
+  },
+  {
+   "text": "Then everyone lands.",
+   "s": 44.678,
+   "e": 45.794
+  },
+  {
+   "text": "And the tiny movement Earth made gets reversed.",
+   "s": 46.042,
+   "e": 48.085
+  },
+  {
+   "text": "No planet-sized earthquake.",
+   "s": 48.368,
+   "e": 49.531
+  },
+  {
+   "text": "No change in Earth\u2019s orbit.",
+   "s": 49.732,
+   "e": 50.773
+  },
+  {
+   "text": "No sudden shorter days.",
+   "s": 50.969,
+   "e": 52.278
+  },
+  {
+   "text": "The biggest problem would probably be billions of people trying to jump at exactly the same time.",
+   "s": 52.611,
+   "e": 59.731
+  },
+  {
+   "text": "So humanity could finally work together on one mission\u2026  And our greatest achievement would be making Earth move less than an atom.",
+   "s": 60.153,
+   "e": 63.533
+  }
+ ]
+}
