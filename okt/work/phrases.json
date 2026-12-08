@@ -1,0 +1,254 @@
+{
+ "duration": 59.689796,
+ "frames30": 1791,
+ "source": "silence-align (cost 3.12)",
+ "segments": [
+  [
+   0.0,
+   2.02254
+  ],
+  [
+   2.21943,
+   5.54454
+  ],
+  [
+   5.9639,
+   7.70544
+  ],
+  [
+   8.09932,
+   8.86605
+  ],
+  [
+   9.02469,
+   11.5768
+  ],
+  [
+   11.862,
+   14.0498
+  ],
+  [
+   14.3035,
+   16.7993
+  ],
+  [
+   17.1065,
+   18.7313
+  ],
+  [
+   18.8743,
+   20.9262
+  ],
+  [
+   21.3238,
+   22.3559
+  ],
+  [
+   22.7008,
+   23.6728
+  ],
+  [
+   23.9868,
+   27.552
+  ],
+  [
+   27.9279,
+   29.2311
+  ],
+  [
+   29.3665,
+   29.7478
+  ],
+  [
+   30.0397,
+   31.9701
+  ],
+  [
+   32.1814,
+   33.7101
+  ],
+  [
+   34.0387,
+   35.0977
+  ],
+  [
+   35.3107,
+   36.1085
+  ],
+  [
+   36.515,
+   39.5631
+  ],
+  [
+   39.9123,
+   40.6809
+  ],
+  [
+   40.9186,
+   43.3238
+  ],
+  [
+   43.7082,
+   44.4887
+  ],
+  [
+   44.7819,
+   45.5122
+  ],
+  [
+   45.6669,
+   49.621
+  ],
+  [
+   49.9249,
+   50.8605
+  ],
+  [
+   51.2019,
+   51.37
+  ],
+  [
+   51.5471,
+   53.5569
+  ],
+  [
+   53.7546,
+   54.0987
+  ],
+  [
+   54.3527,
+   57.3917
+  ],
+  [
+   57.6075,
+   59.689796
+  ]
+ ],
+ "phrases": [
+  {
+   "text": "Imagine throwing a wedding party so good that an entire city keeps celebrating it for over 200 years.",
+   "s": 0.0,
+   "e": 5.545
+  },
+  {
+   "text": "That's basically how Oktoberfest started.",
+   "s": 5.964,
+   "e": 7.705
+  },
+  {
+   "text": "In 1810,",
+   "s": 8.099,
+   "e": 8.866
+  },
+  {
+   "text": "Bavaria's Crown Prince Ludwig married Princess Therese.",
+   "s": 9.025,
+   "e": 11.577
+  },
+  {
+   "text": "And instead of keeping the celebration inside a palace,",
+   "s": 11.862,
+   "e": 14.05
+  },
+  {
+   "text": "Munich organized several days of public festivities.",
+   "s": 14.303,
+   "e": 16.799
+  },
+  {
+   "text": "But the grand finale wasn't a concert,",
+   "s": 17.107,
+   "e": 18.731
+  },
+  {
+   "text": "a fireworks show, or a massive beer tent.",
+   "s": 18.874,
+   "e": 20.926
+  },
+  {
+   "text": "It was a HORSE RACE.",
+   "s": 21.324,
+   "e": 22.356
+  },
+  {
+   "text": "On October 17,",
+   "s": 22.701,
+   "e": 23.673
+  },
+  {
+   "text": "thousands gathered outside Munich to watch horses race in honor of the royal couple.",
+   "s": 23.987,
+   "e": 27.552
+  },
+  {
+   "text": "The meadow was named after the bride,",
+   "s": 27.928,
+   "e": 29.231
+  },
+  {
+   "text": "Therese.",
+   "s": 29.366,
+   "e": 29.748
+  },
+  {
+   "text": "And people enjoyed the celebration so much that they wanted it again the following year.",
+   "s": 30.04,
+   "e": 33.71
+  },
+  {
+   "text": "So in 1811,",
+   "s": 34.039,
+   "e": 35.098
+  },
+  {
+   "text": "the festival returned,",
+   "s": 35.311,
+   "e": 36.108
+  },
+  {
+   "text": "this time with an agricultural exhibition celebrating Bavarian farming.",
+   "s": 36.515,
+   "e": 39.563
+  },
+  {
+   "text": "And just like that,",
+   "s": 39.912,
+   "e": 40.681
+  },
+  {
+   "text": "a royal wedding celebration became an annual tradition.",
+   "s": 40.919,
+   "e": 43.324
+  },
+  {
+   "text": "But here's the funny part:",
+   "s": 43.708,
+   "e": 44.489
+  },
+  {
+   "text": "the original event didn't even have the giant beer tents and amusement rides we associate with Oktoberfest today.",
+   "s": 44.782,
+   "e": 49.621
+  },
+  {
+   "text": "Those came much later.",
+   "s": 49.925,
+   "e": 50.861
+  },
+  {
+   "text": "So the next time someone says they're going to Oktoberfest,",
+   "s": 51.202,
+   "e": 53.557
+  },
+  {
+   "text": "remember:",
+   "s": 53.755,
+   "e": 54.099
+  },
+  {
+   "text": "they're attending a festival that began because two royals got married and people really liked watching horses run.",
+   "s": 54.353,
+   "e": 59.69
+  }
+ ]
+}
