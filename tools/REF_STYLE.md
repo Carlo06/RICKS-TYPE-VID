@@ -87,3 +87,8 @@
 - **Sound from frame 0:** a low hit or riser plus ambience under the first word. Music is ducked but present.
 - **Check the script's first line before production.** If it doesn't open on the mystery or the stakes, suggest a stronger first line to the user before they record. If the voiceover is already recorded, build the hook around its first line.
 - **QA:** make a contact sheet of the first 3 s at 6 fps and check the hook reads with the sound off.
+
+## Particle and grain limits (Oktoberfest review)
+- Confetti, dust and snow: a few hundred large flakes near the camera, only in the shots that need them. Thousands of tiny specks over a deep set read as a sandstorm.
+- Film grain stays subtle (shader amplitude ~0.008). Heavier grain looks like dust over the whole frame.
+- Ground under a warm dusk or orange haze should not be sandy brown; use pavement, grass or darker earth so the shot doesn't read as dusty.

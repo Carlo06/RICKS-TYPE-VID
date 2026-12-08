@@ -20,10 +20,10 @@ const gable = (parent, x, z, w, d, h, rh, mat, roofMat, ry = 0) => { // house bo
   const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; parent.add(g); add(tbox(w, h, d, 3), mat, 0, h / 2, 0, g);
   const sh = new THREE.Shape([new THREE.Vector2(-w / 2 - 0.3, 0), new THREE.Vector2(w / 2 + 0.3, 0), new THREE.Vector2(0, rh)]); const rg = new THREE.ExtrudeGeometry(sh, { depth: d + 0.6, bevelEnabled: false }); rg.translate(0, 0, -d / 2 - 0.3);
   const r = add(rg, roofMat, 0, h, 0, g); return g; };
-const confettiSys = (() => { const n = 4000, pos = new Float32Array(n * 3), col = new Float32Array(n * 3), r = P.rng(5), pal = ['#e84a5a', '#f2c84a', '#4aa8e8', '#f4f4f4', '#6ad08a', '#c86ae0'].map((x) => new THREE.Color(x));
+const confettiSys = (() => { const n = 700, pos = new Float32Array(n * 3), col = new Float32Array(n * 3), r = P.rng(5), pal = ['#e84a5a', '#f2c84a', '#4aa8e8', '#f4f4f4', '#6ad08a', '#c86ae0'].map((x) => new THREE.Color(x));
   for (let i = 0; i < n; i++) { pos[i * 3] = r() * 16 - 8; pos[i * 3 + 1] = r() * 8; pos[i * 3 + 2] = r() * 16 - 8; const c = pal[i % pal.length]; col.set([c.r, c.g, c.b], i * 3); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  const m = new THREE.Points(g, new THREE.PointsMaterial({ size: 0.07, vertexColors: true, transparent: true, depthWrite: false })); m.userData.base = pos.slice(); m.frustumCulled = false; scene.add(m); return m; })();
+  const m = new THREE.Points(g, new THREE.PointsMaterial({ size: 0.1, vertexColors: true, transparent: true, depthWrite: false })); m.userData.base = pos.slice(); m.frustumCulled = false; scene.add(m); return m; })();
 const dyn = []; // dynamic text boards: { mesh, ctx, tex, key }
 const dynBoard = (w, h, pw, ph, parent, x, y, z, ry = 0, mat = 'std') => { const [c, g] = cvs(pw, ph); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
   const m = add(new THREE.PlaneGeometry(w, h), mat === 'basic' ? new THREE.MeshBasicMaterial({ map: t }) : toon({ map: t }), x, y, z, parent, { cast: false }); m.rotation.y = ry; const o = { mesh: m, g, c, t, key: '' }; dyn.push(o); return o; };
@@ -174,7 +174,7 @@ const palace = new THREE.Group(); palace.position.set(...PL.PALACE); world.add(p
 
 // ================= OKTOBERFEST TODAY (dusk) =================
 const modern = new THREE.Group(); modern.position.set(...PL.MODERN); world.add(modern);
-{ const gr = add(new THREE.PlaneGeometry(600, 600), toon({ map: texR(P.dirt(17), 80, 80), color: '#d8c8a8' }), 0, 0, 0, modern, { cast: false }); gr.rotation.x = -Math.PI / 2;
+{ const gr = add(new THREE.PlaneGeometry(600, 600), toon({ map: texR(P.dirt(17), 80, 80), color: '#8e8c96' }), 0, 0, 0, modern, { cast: false }); gr.rotation.x = -Math.PI / 2;
   const tent = (x, z, ry, name, col) => { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; modern.add(g);
     add(tbox(40, 9, 30, 4), toon({ map: texR(P.planks(3, Math.PI / 2), 6, 2), color: '#e8d0a8' }), 0, 4.5, -15, g);
     const rg = new THREE.ExtrudeGeometry(new THREE.Shape([new THREE.Vector2(-20.5, 0), new THREE.Vector2(20.5, 0), new THREE.Vector2(0, 7)]), { depth: 31, bevelEnabled: false }); rg.translate(0, 0, -30.5); add(rg, stdT(stripeT('#2e7ed0', '#f6f6f6', 24, 1024, 64), 1, 1), 0, 9, 0, g);

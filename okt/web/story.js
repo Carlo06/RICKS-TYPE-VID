@@ -92,7 +92,7 @@ export const dofAt = (f) => { const S = shotAt(f), Cm = camAt(f); const fo = (p,
 // ---------- world state ----------
 export const worldAt = (f) => { const S = shotAt(f), W = {}, id = S.id;
   if (['h1', 'royals', 'married'].includes(id)) W.confetti = pl(0, 0.2, -10.5);
-  if (['h2', 'h3', 'munich', 'dance'].includes(id)) W.confetti = st(0, 0.5, id === 'h3' ? -4 : id === 'munich' ? -14 : -18);
+  if (['h2', 'dance'].includes(id)) W.confetti = st(0, 0.5, id === 'h2' ? -12 : -21);
   if (['finale', 'board', 'beer', 'reveal'].includes(id)) W.board = { x: f < 552 ? 0 : f < 575 ? 1 : f < 615 ? 2 : 3, reveal: f >= 648 };
   if (id === 'cal') W.cal = true;
   if (['y1811', 'returned', 'cows', 'produce', 'likethat'].includes(id)) { W.fair = true; W.arch = id === 'likethat' ? String(1811 + Math.floor((f - 1197) / 3)) : '1811'; }
