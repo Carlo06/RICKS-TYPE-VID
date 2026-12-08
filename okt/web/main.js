@@ -194,14 +194,20 @@ const meadow = new THREE.Group(); meadow.position.set(...PL.MEADOW); world.add(m
   add(box(12, 1.0, 0.1), stdT(lozT(), 6, 0.5), 0, 0.9, 3.55, pv, { cast: false });
   for (const x of [-7.5, 7.5]) { add(new THREE.CylinderGeometry(0.08, 0.08, 10, 6), MAT.white, x, 5, 2, pv); const f2 = add(new THREE.PlaneGeometry(2.2, 1.3), stdT(lozT(), 2, 1, { side: THREE.DoubleSide }), x + (x > 0 ? 1.1 : -1.1), 9.2, 2, pv, { cast: false }); }
   // spectators: painted crowd strips (two textures alternate = cheering)
-  const crowdT = (seed, up) => { const [c, g] = cvs(2048, 256), r = P.rng(seed); const cols = ['#2a4a8a', '#8a2a3a', '#2a6a4a', '#c9a040', '#f2efe6', '#5a3a22', '#6a4a8a', '#c0453a', '#3a3a48'];
-    for (let row = 0; row < 3; row++) for (let i = 0; i < 70; i++) { const x = (i + r() * 0.6) * 2048 / 70 + row * 9, y = 120 + row * 40, s = 0.8 + row * 0.15 + r() * 0.15, col = cols[Math.floor(r() * cols.length)];
+  // grandstand crowd: varied, animated faces (3 poses cycle) -- cheering, gasping, laughing, waving hats
+  const crowdT = (seed, v) => { const [c, g] = cvs(2048, 256), r = P.rng(seed); const cols = ['#2a4a8a', '#8a2a3a', '#2a6a4a', '#c9a040', '#f2efe6', '#5a3a22', '#6a4a8a', '#c0453a', '#3a3a48', '#2e7ed0', '#d86a2a'];
+    for (let row = 0; row < 3; row++) for (let i = 0; i < 70; i++) { const x = (i + r() * 0.6) * 2048 / 70 + row * 9, s = 0.8 + row * 0.15 + r() * 0.15, col = cols[Math.floor(r() * cols.length)], ph = (Math.floor(r() * 3) + v) % 3, jmp = ph === 1 ? -8 * s : 0, y = 120 + row * 40 + jmp;
+      const hat = r() < 0.5, hatCol = ['#2a2a30', '#3a4a2a', '#5a3a22', '#8a2a3a'][Math.floor(r() * 4)], mouthK = Math.floor(r() * 3);
       g.lineWidth = 3; g.strokeStyle = '#1a1418'; g.fillStyle = col; g.beginPath(); g.ellipse(x, y + 40 * s, 14 * s, 30 * s, 0, 0, 7); g.fill(); g.stroke();
-      if (up && r() < 0.6) { g.beginPath(); g.moveTo(x - 10 * s, y + 20 * s); g.lineTo(x - 18 * s, y - 14 * s); g.moveTo(x + 10 * s, y + 20 * s); g.lineTo(x + 18 * s, y - 14 * s); g.lineWidth = 6 * s; g.strokeStyle = col; g.stroke(); g.lineWidth = 3; g.strokeStyle = '#1a1418'; }
-      g.fillStyle = '#f8f2ea'; g.beginPath(); g.ellipse(x, y, 13 * s, 15 * s, 0, 0, 7); g.fill(); g.stroke(); g.fillStyle = '#1a1418'; g.fillRect(x - 6 * s, y - 2, 3, 4); g.fillRect(x + 4 * s, y - 2, 3, 4);
-      if (r() < 0.45) { g.fillStyle = ['#2a2a30', '#3a4a2a', '#5a3a22'][Math.floor(r() * 3)]; g.fillRect(x - 15 * s, y - 16 * s, 30 * s, 5 * s); g.fillRect(x - 9 * s, y - 26 * s, 18 * s, 11 * s); } }
+      const armUp = ph !== 0 || r() < 0.3; g.lineCap = 'round';
+      if (armUp) { const sw = ph === 2 ? 8 * s : 0; g.beginPath(); g.moveTo(x - 10 * s, y + 20 * s); g.lineTo(x - 20 * s - sw, y - 16 * s); g.moveTo(x + 10 * s, y + 20 * s); g.lineTo(x + 20 * s + sw, y - 16 * s); g.lineWidth = 7 * s; g.strokeStyle = '#1a1418'; g.stroke(); g.lineWidth = 4.5 * s; g.strokeStyle = col; g.stroke(); g.lineWidth = 3; g.strokeStyle = '#1a1418'; }
+      g.fillStyle = '#f8f2ea'; g.beginPath(); g.ellipse(x, y, 13 * s, 15 * s, 0, 0, 7); g.fill(); g.stroke(); g.fillStyle = '#1a1418';
+      if (ph === 1 && mouthK === 0) { g.beginPath(); g.arc(x - 5 * s, y - 2, 2.6 * s, 0, 7); g.arc(x + 5 * s, y - 2, 2.6 * s, 0, 7); g.fill(); g.beginPath(); g.ellipse(x, y + 7 * s, 3.5 * s, 4.5 * s, 0, 0, 7); g.fill(); } // gasp O_O
+      else { g.lineWidth = 2; g.beginPath(); g.arc(x - 5 * s, y - 1, 2.6 * s, Math.PI * 1.1, Math.PI * 1.9); g.moveTo(x + 7.6 * s, y - 1); g.arc(x + 5 * s, y - 1, 2.6 * s, Math.PI * 1.1, Math.PI * 1.9); g.stroke(); g.lineWidth = 3;
+        if (mouthK === 2 || ph === 2) { g.fillStyle = '#5a1e28'; g.beginPath(); g.arc(x, y + 4 * s, 6 * s, 0, Math.PI); g.closePath(); g.fill(); } else { g.lineWidth = 2; g.beginPath(); g.arc(x, y + 3 * s, 5 * s, 0.2, Math.PI - 0.2); g.stroke(); g.lineWidth = 3; } }
+      if (hat) { g.fillStyle = hatCol; const hy = (armUp && ph === 2 && r() < 0.7) ? y - 40 * s : y - 16 * s, hx = hy < y - 20 * s ? x + 20 * s : x; g.fillRect(hx - 15 * s, hy, 30 * s, 5 * s); g.fillRect(hx - 9 * s, hy - 10 * s, 18 * s, 11 * s); } }
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.repeat.set(6, 1); return t; };
-  const cA = crowdT(21, false), cB = crowdT(21, true); const crowdMat = new THREE.MeshStandardMaterial({ map: cA, transparent: true, alphaTest: 0.4, side: THREE.DoubleSide, roughness: 1 }); window.__crowd = { mat: crowdMat, A: cA, B: cB };
+  const cT = [crowdT(21, 0), crowdT(21, 1), crowdT(21, 2)]; const crowdMat = new THREE.MeshStandardMaterial({ map: cT[0], transparent: true, alphaTest: 0.4, side: THREE.DoubleSide, roughness: 1 }); window.__crowd = { mat: crowdMat, T: cT };
   for (const [zz, x0, x1, y0] of [[-7.2, -150, -8, 0], [-7.2, 8, 150, 0], [-9.6, -150, -8, 0.5], [-9.6, 8, 150, 0.5], [7.4, -150, -50, 0], [7.4, 30, 150, 0], [9.8, -150, -50, 0.5], [9.8, 30, 150, 0.5], [12.4, -150, -50, 1.0], [12.4, 30, 150, 1.0]]) {
     const w = x1 - x0, m = add(new THREE.PlaneGeometry(w, 2.4), crowdMat, (x0 + x1) / 2, 1.2 + y0, zz, meadow, { cast: false }); m.userData.ndSkip = true; m.material = crowdMat; }
   // THERESIENWIESE sign
@@ -331,6 +337,51 @@ const modern = new THREE.Group(); modern.position.set(...PL.MODERN); world.add(m
   for (let i = 0; i < 40; i++) { const b = add(new THREE.SphereGeometry(0.13, 6, 5), new THREE.MeshBasicMaterial({ color: '#fff2c0' }), -9.6 + i * 0.49, 10.6, 0.7, gate, { cast: false }); }
   church(modern, -60, -420, 0.9, 0.2); const r = P.rng(3); const tl = []; for (let i = 0; i < 80; i++) tl.push([-150 + r() * 300, -200 - r() * 120, 1.3 + r() * 0.6]); treeField(modern, tl, ['#6a7a3a', '#8a8a3a', '#b08a3a']);
 }
+// ================= v4 extras: beer-mug pile gag, top-down meadow diagram =================
+const mugGeo = { body: new THREE.CylinderGeometry(0.13, 0.12, 0.27, 14), foam: new THREE.CylinderGeometry(0.14, 0.14, 0.07, 14), handle: new THREE.TorusGeometry(0.075, 0.024, 6, 12, Math.PI) };
+const mugMat = { body: new THREE.MeshStandardMaterial({ color: '#f2b02a', roughness: 0.25, metalness: 0.05, emissive: '#6a3a00', emissiveIntensity: 0.25 }), foam: toon({ color: '#fbf6ea' }), handle: new THREE.MeshStandardMaterial({ color: '#e8eef2', roughness: 0.2 }) };
+const mugPile = (parent, cx, cz, rows = 8) => { const P_ = []; for (let r = 0; r < rows; r++) for (let i = 0; i < rows - r; i++) P_.push([cx + (i - (rows - r - 1) / 2) * 0.31 + (r % 2 ? 0.02 : -0.02), 0.135 + r * 0.3, cz + ((i * 7 + r * 3) % 5 - 2) * 0.015]);
+  const n = P_.length, ms = {}; const d = new THREE.Object3D();
+  for (const k of ['body', 'foam', 'handle']) { const m = new THREE.InstancedMesh(mugGeo[k], mugMat[k], n); m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false;
+    P_.forEach((p, i) => { d.position.set(p[0] + (k === 'handle' ? 0.13 : 0), p[1] + (k === 'foam' ? 0.16 : 0), p[2]); d.rotation.set(0, 0, k === 'handle' ? -Math.PI / 2 : 0); d.updateMatrix(); m.setMatrixAt(i, d.matrix); });
+    m.count = 0; parent.add(m); ms[k] = m; }
+  return { max: n, set: (c) => { for (const k in ms) ms[k].count = Math.max(0, Math.min(n, c)); } }; };
+window.__mugs = mugPile(meadow, -17.95, 10.3);
+// top-down diagram: a paper map of the Theresienwiese on a wooden table
+const diag = new THREE.Group(); diag.position.set(...PL.DIAG); world.add(diag);
+{ const tb = add(new THREE.PlaneGeometry(40, 40), toon({ map: texR(P.planks(3, 0), 8, 8), color: '#9a6a44' }), 0, 0, 0, diag, { cast: false }); tb.rotation.x = -Math.PI / 2;
+  window.__map = dynBoard(9, 13, 900, 1300, diag, 0, 0.03, 0, 0); window.__map.mesh.rotation.set(-Math.PI / 2, 0, 0); window.__map.mesh.receiveShadow = true;
+  const sd = new THREE.Group(); sd.position.set(5.6, 0, -3.8); diag.add(sd); sd.scale.setScalar(4.5);
+  add(mugGeo.body, mugMat.body, 0, 0.135, 0, sd); add(mugGeo.foam, mugMat.foam, 0, 0.295, 0, sd); const h = add(mugGeo.handle, mugMat.handle, 0.13, 0.135, 0, sd); h.rotation.z = -Math.PI / 2;
+  const pen = add(new THREE.CylinderGeometry(0.06, 0.06, 3.2, 8), toon({ color: '#c0453a' }), -5.4, 0.08, 4.6, diag); pen.rotation.set(Math.PI / 2, 0, 0.6); }
+// map drawing: stages pop in over time (t = frames since start). Facts: 1810 horse race, 1811 agricultural show, 1818 first carousel, 1896 big brewery beer tents.
+const drawMap = (g, w, h, S) => { const k = (t0) => Math.max(0, Math.min(1, (S.t - t0) / 7)), pop = (t0) => { const x = k(t0); return x <= 0 ? 0 : x < 1 ? x + 0.35 * Math.sin(x * Math.PI) : 1; };
+  g.fillStyle = '#efe2c2'; g.fillRect(0, 0, w, h); g.strokeStyle = '#8a6a3a'; g.lineWidth = 16; g.strokeRect(14, 14, w - 28, h - 28);
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#3a2a18'; g.font = 'bold 64px Georgia, serif'; g.fillText('THERESIENWIESE', w / 2, 92);
+  g.fillStyle = '#a8c070'; g.beginPath(); g.ellipse(w / 2, 640, 380, 470, 0, 0, 7); g.fill(); g.lineWidth = 6; g.strokeStyle = '#6a8a40'; g.stroke();
+  const item = (t0, fn) => { const s = pop(t0); if (s <= 0) return; g.save(); g.globalAlpha = Math.min(1, k(t0) * 2); fn(s); g.restore(); };
+  const label = (txt, yr, x, y, col) => { g.font = 'bold 40px Georgia, serif'; const wd = g.measureText(txt).width + 120; g.fillStyle = '#fbf4e2'; g.strokeStyle = col; g.lineWidth = 6; g.beginPath(); g.roundRect(x - wd / 2, y - 34, wd, 68, 12); g.fill(); g.stroke(); g.fillStyle = col; g.fillText(yr + '  ' + txt, x, y + 2); };
+  // 1810: oval race track + royal tent
+  item(S.a, (s) => { g.strokeStyle = '#8a5a2a'; g.lineWidth = 34 * s; g.beginPath(); g.ellipse(w / 2, 640, 300, 390, 0, 0, 7); g.stroke(); g.strokeStyle = '#f4f2ec'; g.lineWidth = 4; g.setLineDash([14, 12]); g.beginPath(); g.ellipse(w / 2, 640, 300, 390, 0, 0, 7); g.stroke(); g.setLineDash([]);
+    g.fillStyle = '#2e7ed0'; g.beginPath(); g.moveTo(w / 2 - 60, 285); g.lineTo(w / 2, 245); g.lineTo(w / 2 + 60, 285); g.closePath(); g.fill(); g.fillRect(w / 2 - 50, 285, 100, 30);
+    for (const [hx, hy] of [[w / 2 + 300, 600], [w / 2 + 290, 700]]) { g.fillStyle = '#5a3a22'; g.beginPath(); g.ellipse(hx, hy, 16, 30, 0, 0, 7); g.fill(); } });
+  // 1811: farm show stalls + pens inside the oval
+  item(S.b, (s) => { for (let r = 0; r < 2; r++) for (let i = 0; i < 4; i++) { const x = w / 2 - 150 + i * 100, y = 470 + r * 90, sz = 60 * s; g.fillStyle = r ? '#c9a040' : '#7a5a34'; g.fillRect(x - sz / 2, y - sz / 3, sz, sz * 0.66); g.strokeStyle = '#3a2a18'; g.lineWidth = 3; g.strokeRect(x - sz / 2, y - sz / 3, sz, sz * 0.66); }
+    g.fillStyle = '#ffffff'; for (const [cx_, cy_] of [[w / 2 - 110, 650], [w / 2 + 110, 650]]) { g.beginPath(); g.ellipse(cx_, cy_, 26 * s, 16 * s, 0, 0, 7); g.fill(); g.fillStyle = '#5a3a22'; g.beginPath(); g.arc(cx_ - 6, cy_ - 3, 7 * s, 0, 7); g.fill(); g.fillStyle = '#ffffff'; } });
+  // 1818: first carousel
+  item(S.c, (s) => { const x = w / 2, y = 760; g.fillStyle = '#d0303a'; g.beginPath(); g.arc(x, y, 52 * s, 0, 7); g.fill(); g.strokeStyle = '#f2c84a'; g.lineWidth = 6; for (let a = 0; a < 8; a++) { g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a * 0.785 + S.t * 0.08) * 52 * s, y + Math.sin(a * 0.785 + S.t * 0.08) * 52 * s); g.stroke(); } });
+  // 1896: big brewery beer tents + big wheel
+  item(S.d, (s) => { for (const [x, y, ww, hh] of [[w / 2 - 230, 960, 190, 130], [w / 2 + 10, 1000, 210, 140], [w / 2 + 250, 930, 170, 150], [w / 2 - 260, 780, 150, 120]]) { const W2 = ww * s, H2 = hh * s;
+      g.save(); g.beginPath(); g.rect(x - W2 / 2, y - H2 / 2, W2, H2); g.clip(); for (let i = 0; i < 12; i++) { g.fillStyle = i % 2 ? '#f6f6f6' : '#2e7ed0'; g.fillRect(x - W2 / 2 + i * W2 / 12, y - H2 / 2, W2 / 12 + 1, H2); } g.restore(); g.strokeStyle = '#1a2a4a'; g.lineWidth = 5; g.strokeRect(x - W2 / 2, y - H2 / 2, W2, H2); }
+    const x = w / 2 + 270, y = 760; g.strokeStyle = '#3a3a5a'; g.lineWidth = 5; g.beginPath(); g.arc(x, y, 60 * s, 0, 7); g.stroke(); for (let a = 0; a < 10; a++) { g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a * 0.628) * 60 * s, y + Math.sin(a * 0.628) * 60 * s); g.stroke(); } });
+  // legend labels
+  item(S.a, () => label('Horse race', '1810', w / 2, 1150, '#8a5a2a'));
+  if (S.t >= S.b) { g.fillStyle = '#efe2c2'; g.fillRect(40, 1110, w - 80, 90); item(S.b, () => label('Farm show', '1811', w / 2, 1150, '#5a7a2a')); }
+  if (S.t >= S.c) { g.fillStyle = '#efe2c2'; g.fillRect(40, 1110, w - 80, 90); item(S.c, () => label('First carousel', '1818', w / 2, 1150, '#d0303a')); }
+  if (S.t >= S.d) { g.fillStyle = '#efe2c2'; g.fillRect(40, 1110, w - 80, 90); item(S.d, () => label('Big beer tents', '1896', w / 2, 1150, '#2e5ea8')); }
+  // timeline
+  const yrs = [[1810, S.a], [1811, S.b], [1818, S.c], [1896, S.d]]; g.strokeStyle = '#3a2a18'; g.lineWidth = 6; g.beginPath(); g.moveTo(110, 1235); g.lineTo(w - 110, 1235); g.stroke();
+  yrs.forEach(([y, t0], i) => { const x = 110 + i * (w - 220) / 3, on = S.t >= t0; g.fillStyle = on ? '#d0303a' : '#bba888'; g.beginPath(); g.arc(x, 1235, on ? 16 : 10, 0, 7); g.fill(); g.font = 'bold 30px Georgia, serif'; g.fillStyle = on ? '#3a2a18' : '#9a8a70'; g.fillText(String(y), x, 1200); }); };
 // Alps on the northern horizon: ridge bands with a crisp snowline (unfogged, hazy)
 const mountMats = [];
 { const r = P.rng(31);
@@ -431,11 +482,12 @@ const inkScene = fs(new THREE.ShaderMaterial({ uniforms: inkU, vertexShader: `va
     c = mix(c, vec3(1.), flash);
     c += (fract(sin(dot(vUv*res + seed, vec2(12.9898,78.233)))*43758.5453) - .5) * .008;
     gl_FragColor = vec4(c,1.); }` }));
-const dofU = { src: { value: rtInk.texture }, nd: { value: rtNd.texture }, res: { value: new THREE.Vector2(W, H) }, focus: { value: 5 }, cinf: { value: 0 }, near: { value: 1 } };
+const dofU = { src: { value: rtInk.texture }, nd: { value: rtNd.texture }, res: { value: new THREE.Vector2(W, H) }, focus: { value: 5 }, cinf: { value: 0 }, near: { value: 1 }, whip: { value: 0 } };
 const dofScene = fs(new THREE.ShaderMaterial({ uniforms: dofU, vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }`,
-  fragmentShader: `uniform sampler2D src, nd; uniform vec2 res; uniform float focus, cinf, near; varying vec2 vUv;
+  fragmentShader: `uniform sampler2D src, nd; uniform vec2 res; uniform float focus, cinf, near, whip; varying vec2 vUv;
   float coc(vec2 uv){ float d = texture2D(nd, uv).a; if (d <= 0.) d = 2000.; float k = 1. - focus/d; return k > 0. ? cinf*k : min(-k*cinf*near, cinf*1.4); }
   void main(){
+    if (whip > .5) { vec3 a = vec3(0.); for (int i=0;i<40;i++){ float t = (float(i)/39.-.5); a += texture2D(src, vUv + vec2(t*whip/res.x, 0.)).rgb; } gl_FragColor = linearToOutputTexel(vec4(a/40., 1.)); return; }
     float c0 = coc(vUv);
     if (cinf < .5 || c0 < .6) { gl_FragColor = linearToOutputTexel(vec4(texture2D(src, vUv).rgb, 1.)); return; }
     vec3 acc = vec3(0.); float wsum = 0.;
@@ -475,7 +527,9 @@ function worldState(Wd, f, L) {
   for (const c of clouds) { c.visible = !night && (L.clouds !== false); const o = c.userData.off; c.position.set(cp.x + o[0], o[1], cp.z + o[2]); }
   for (const g of glows) { g.visible = L.candles !== false; g.material.opacity = (L.candleGlow ?? 0.7) * (0.85 + 0.15 * Math.sin(f * 0.9 + g.id2 * 1.7)); }
   fair.visible = !!Wd.fair;
-  window.__crowd.mat.map = (Math.floor(f / 5) % 2 && Wd.cheer !== false) ? window.__crowd.B : window.__crowd.A;
+  window.__crowd.mat.map = Wd.cheer === false ? window.__crowd.T[0] : window.__crowd.T[Math.floor(f / 4) % 3];
+  window.__banner.visible = !Wd.fair; window.__mugs.set(Wd.mugs || 0);
+  if (Wd.map) setBoard(window.__map, JSON.stringify(Wd.map), (g, w, h) => drawMap(g, w, h, Wd.map));
   window.__wheel.rotation.z = -f * 0.006; window.__carousel.rotation.y = f * 0.02;
   confettiSys.visible = !!Wd.confetti; if (Wd.confetti) { const c0 = Wd.confetti, a = confettiSys.geometry.attributes.position, b0 = confettiSys.userData.base; const md = (v, n) => ((v % n) + n) % n;
     for (let i = 0; i < a.count; i++) { a.array[i * 3] = c0[0] + b0[i * 3] + 0.3 * Math.sin(f * 0.07 + i); a.array[i * 3 + 1] = c0[1] + md(b0[i * 3 + 1] - f * 0.035 * (0.7 + (i % 5) * 0.12), 8); a.array[i * 3 + 2] = c0[2] + b0[i * 3 + 2] + 0.3 * Math.cos(f * 0.05 + i); } a.needsUpdate = true; }
@@ -550,7 +604,7 @@ window.renderFrame = (f) => {
   inkU.px.value = 2.5; inkU.seed.value = (f * 7.13) % 97; inkU.flash.value = window.DEBUG_E ? -1 : (C.flash || 0); inkU.vig.value = L.vig ?? 0.22;
   renderer.setRenderTarget(rtInk); renderer.render(inkScene, fsCam);
   // lens
-  dofU.focus.value = D.focus; dofU.cinf.value = D.cinf; dofU.near.value = D.near ?? 1;
+  dofU.focus.value = D.focus; dofU.cinf.value = D.cinf; dofU.near.value = D.near ?? 1; dofU.whip.value = C.whip || 0;
   renderer.setRenderTarget(null); renderer.render(dofScene, fsCam);
   return true;
 };

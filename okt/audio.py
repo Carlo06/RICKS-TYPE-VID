@@ -269,13 +269,13 @@ def snore(d=1.6):
 # HOOK at frame 0: cymbal crash + bell + crowd cheer + glass clink
 place(sfx, cymbal(2.0), 0, 1.0); place(sfx, bell(523), 0, 0.5); place(sfx, cheer(2.0), 0.0, 0.55); place(sfx, clink(), 0.15, 0.8); place(sfx, shimmer(), 0.05, 0.4)
 # street + modern beds
-place(sfx, whoosh(0.4), F(28), 0.35); place(sfx, murmur(2.6), F(30), 0.45); place(sfx, clink(), F(45), 0.7)
+place(sfx, whoosh(0.4), F(28), 0.35); place(sfx, murmur(2.6), F(30), 0.45); place(sfx, clink(), F(42), 0.8)
 place(sfx, cheer(1.6), F(57), 0.35); place(sfx, whoosh(0.4), F(107), 0.35); place(sfx, cheer(2.4), F(109), 0.45)
 for k in range(3): place(sfx, clink(), F(125) + k * 0.7, 0.6)
 place(sfx, murmur(2.2), F(179), 0.4)
 # palace
 place(sfx, murmur(3.5), F(243), 0.3); place(sfx, ding(), F(300), 0.3); place(sfx, shimmer(), F(336), 0.4)
-place(sfx, murmur(2.4), F(356), 0.4); place(sfx, cheer(2.6), F(429), 0.4); place(sfx, swish(), F(476), 0.4)
+place(sfx, murmur(2.4), F(356), 0.4); place(sfx, whoosh(0.4), F(427), 0.45); place(sfx, cheer(2.6), F(429), 0.4); place(sfx, swish(), F(476), 0.4)
 # grand finale board: swish on, red X stamps, beer tent X, reveal
 place(sfx, swish(), F(513), 0.5)
 for fx_ in (552, 575, 615): place(sfx, thump(), F(fx_), 0.7); place(sfx, scratch(0.25), F(fx_), 0.6)
@@ -292,15 +292,22 @@ place(sfx, whoosh(0.5), F(1019), 0.4); place(sfx, ding(), F(1042), 0.35); place(
 place(sfx, moo(1.3, 118), F(1100), 0.6); place(sfx, moo(1.1, 132), F(1128), 0.45); place(sfx, ding(), F(1166), 0.3)
 for k in range(10): place(sfx, flip(), F(1197) + k * 0.1, 0.5)
 place(sfx, cheer(1.2), F(1228), 0.4)
-for k in range(15): place(sfx, flip(), F(1264) + k * 0.066, 0.5)
+# v4 mug-pile gag: clinks speed up as the stack grows and buries him
+for fm in range(1266, 1304, 2): place(sfx, clink(), F(fm), 0.35 + 0.012 * (fm - 1266))
+place(sfx, crash(0.5, 800, 7000), F(1300), 0.45)
 # TWIST: record scratch
 place(sfx, scratch_rec(), F(1308), 0.9)
 # empty meadow: wind + crickets
 place(sfx, wind(F(1392) - F(1343)), F(1343), 0.3)
 for k in range(4): place(sfx, cricket(), F(1350) + k * 0.4, 0.35)
-place(sfx, whoosh(0.4), F(1390), 0.4); place(sfx, cheer(1.0), F(1392), 0.3); place(sfx, shimmer(), F(1409), 0.35); place(sfx, cheer(1.8), F(1440), 0.45)
-for k in range(2): place(sfx, clink(), F(1450) + k * 0.6, 0.6)
-place(sfx, snore(1.1), F(1500), 0.5)
+place(sfx, whoosh(0.4), F(1390), 0.45); place(sfx, murmur(1.4), F(1392), 0.25)
+# v4 red X stamps on the modern tents/rides
+for fx_ in (1396, 1414): place(sfx, thump(), F(fx_), 0.8); place(sfx, scratch(0.25), F(fx_), 0.55)
+# v4 crash-in on the shocked face
+place(sfx, boing(), F(1366), 0.5); place(sfx, thump(), F(1366), 0.5)
+# v4 top-down map: paper slide, then a pop per era
+for k in range(8): place(sfx, flip(), F(1440) + k * 0.04, 0.35)
+for fp in (1442, 1454, 1468, 1482): place(sfx, plip(700 + (fp - 1442) * 12), F(fp), 0.7); place(sfx, ding(), F(fp) + 0.02, 0.2)
 for k in range(18): place(sfx, flip(), F(1498) + k * 0.05, 0.35)
 place(sfx, whoosh(0.4), F(1534), 0.35); place(sfx, murmur(2.5), F(1536), 0.35); place(sfx, ding(), F(1613), 0.35)
 place(sfx, bell(523), F(1631), 0.25); place(sfx, cheer(1.6), F(1689), 0.45); place(sfx, cymbal(0.8), F(1689), 0.3)
@@ -318,7 +325,7 @@ music *= mus_g
 env_v = filt(np.abs(voice), hi=4); env_v = np.clip(env_v / (vr + 1e-9), 0, 1)
 music *= (1 - 0.35 * env_v)
 # reference-style transition swishes on the new hard cuts
-for fc in [56, 179, 301, 354, 397, 488, 548, 769, 959, 1071, 1181, 1413, 1496, 1590, 1706, 1727, 1813]: place(sfx, swish(), F(fc) - 0.08, 0.22)
+for fc in [57, 243, 356, 478, 594, 720, 838, 956, 1059, 1149, 1228, 1498, 1587, 1689, 1775]: place(sfx, swish(), F(fc) - 0.08, 0.22)
 sfx_g = (vp * 0.5) / (np.abs(sfx).max() + 1e-9)      # SFX peaks capped at 0.5x the voice peak
 sfx *= sfx_g
 mix = voice + music + sfx

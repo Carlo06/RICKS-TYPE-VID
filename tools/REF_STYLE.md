@@ -100,3 +100,15 @@
 - Hat feathers and thin props must not cross a mug or face so they read as something else (the white tyrol quill became a dark tuft).
 - Cloud sprites fade to fully transparent at their texture edges, so no sprite box shows against the sky.
 - Export is always full-bleed 1080×1920 (9:16, SAR 1:1), with no letterbox bars.
+
+## Benchmark rules (Oktoberfest v4 frame-by-frame review; these override anything above that conflicts, including "Don't zoom")
+- **Alternate shot distance.** Cut between tiny-characters-in-a-huge-set wides (high crane or super-wide) and chest-up close-ups. Never run several identical mid shots in a row.
+- **Faces change at least every 2 s.** Cycle the expression presets inside a shot (rage+steam, panic+sweat, wide laugh, deadpan, shock+lines). Background crowds and grandstands animate too (3 crowd texture variants flipped every 4 frames, jumping guests); never copy-paste frozen faces.
+- **Physical gags over signs.** Show the idea with props the characters touch: mugs stacking until they bury someone, stamps, flying calendars. A sign with a changing number alone is not enough.
+- **Contradictions get marked.** When the narration says something was NOT there (e.g. modern tents in 1810), slam a red X stamp over it and/or desaturate the shot.
+- **A cutaway/diagram beat around 0:40–0:55:** e.g. a top-down map on a table that builds stage by stage with pop-ins and a timeline. Dates on it must be factual.
+- **Snappy camera:** whip-pans (yaw plus horizontal motion blur over about 3 frames) into new locations, crash-ins onto shocked faces (a fast dolly over about 6 frames), ground-level tracking for races and walks. Each gets a sound (whoosh, hit, boing).
+- **No glitches:** no doubled features on animal cards, no cut-off sign text (frame the whole word or none of it), no props from another era or scene visible behind a set (hide them per scene).
+- **Loop ending:** the last shot cuts back toward the opening frame so the replay is seamless.
+- **Captions:** one bold pure-white word at a time, thick black outline, no colour highlight, in the lower-third safe zone (y≈1460). Use tools/make_subs_word.py.
+- **Script formula (for scripts not yet recorded):** open in media res on the strangest image, bridge with a "You see…" line into the context, and end on the payoff or loop, with no moral wrap-up.

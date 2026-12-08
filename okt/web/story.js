@@ -1,56 +1,62 @@
-// Shot plan for "Oktoberfest" — timed to voice.mp3 (1.2x, 59.69 s, 30 fps, 1791 frames).
+// Shot plan for "Oktoberfest" v4 — timed to voice.mp3 (1.2x, 59.69 s, 30 fps, 1791 frames).
+// v4: wide/close alternation, expressions that change every 1-2 s, jumps and clinks, crash-ins, whip-pans,
+// mug-pile gag, top-down meadow diagram (1810 -> 1896), red X over tents/rides, loop back into frame 0.
 import { camFromKeys, idle, blinkAt, q, M as E, ramp, lerp, clamp, walk } from './motion.js';
-import { MEADOW, STREET, PALACE, MODERN } from './places.js';
+import { MEADOW, STREET, PALACE, MODERN, DIAG } from './places.js';
 export const FPS = 30, TOTAL = 1791, DECK = 0;
 const off = (o) => (x, y, z) => [o[0] + x, o[1] + y, o[2] + z];
-const mw = off(MEADOW), st = off(STREET), pl = off(PALACE), md = off(MODERN);
+const mw = off(MEADOW), st = off(STREET), pl = off(PALACE), md = off(MODERN), dg = off(DIAG);
 
-// [id, a, b, light, posA, lookA, posB, lookB, fov]
+// [id, a, b, light, posA, lookA, posB, lookB, fov]   (W = wide/scale, C = chest-up close, M = mid)
 const T = [
-  ['h1', 0, 29, 'palace', pl(0.3, 1.6, -5.8), pl(0, 1.55, -11), pl(0.12, 1.6, -6.5), pl(0, 1.55, -11), 46],
-  ['h2', 30, 56, 'street', st(1.6, 1.4, -8.5), st(-1.4, 1.5, -16), st(1.2, 1.45, -9.6), st(-1.4, 1.5, -16), 52],
-  ['h3', 57, 108, 'street', st(0.6, 0.9, -1.5), st(0, 4, -60), st(0.4, 1.0, -3.6), st(0, 4, -60), 60],
-  ['h4', 109, 178, 'modern', md(-2.0, 1.1, 9.6), md(4, 4.2, -80), md(-1.7, 1.15, 8.1), md(4, 4.2, -80), 56],
-  ['gate', 179, 242, 'modern', md(1.5, 2.2, 51), md(0, 7.5, 22), md(1.0, 2.6, 47.5), md(0, 7.8, 22), 60],
-  ['hall', 243, 287, 'palace', pl(0, 1.7, 4.5), pl(0, 3.4, -15), pl(0, 1.8, 2), pl(0, 3.4, -15), 54],
-  ['ludwig', 288, 323, 'palace', pl(-0.15, 1.7, -8.9), pl(-0.6, 1.62, -11.2), pl(-0.25, 1.7, -9.3), pl(-0.6, 1.62, -11.2), 46],
-  ['therese', 324, 355, 'palace', pl(1.15, 1.6, -8.9), pl(0.6, 1.55, -11.2), pl(1.0, 1.6, -9.3), pl(0.6, 1.55, -11.2), 46],
-  ['walk', 356, 408, 'palace', pl(0, 1.5, -1.4), pl(0, 1.6, -10), pl(0, 1.5, -2.6), pl(0, 1.6, -10), 52],
-  ['palace', 409, 428, 'palace', pl(-6.2, 2.4, 7), pl(2, 3, -8), pl(-5.8, 2.6, 6.2), pl(2, 3, -8), 56],
-  ['munich', 429, 477, 'street', st(-3.2, 6.2, 6), st(1, 1.5, -32), st(-2.7, 5.4, 3), st(1, 1.5, -32), 56],
-  ['dance', 478, 512, 'street', st(2.8, 1.3, -19.5), st(-0.3, 1.4, -25), st(2.3, 1.35, -20.6), st(-0.3, 1.4, -25), 50],
+  ['h1', 0, 29, 'palace', pl(0.3, 1.6, -5.8), pl(0, 1.55, -11), pl(0.12, 1.6, -6.5), pl(0, 1.55, -11), 46],              // M couple + confetti
+  ['h2', 30, 56, 'street', st(0.05, 1.3, -11.5), st(0.05, 1.72, -14.4), st(0.02, 1.32, -11.9), st(0.05, 1.72, -14.4), 46],     // C clink
+  ['h3', 57, 108, 'street', st(-5, 24, 30), st(0, 0, -50), st(-4, 19, 22), st(0, 0, -50), 56],                          // W whole city
+  ['h4', 109, 178, 'modern', md(-2.0, 1.1, 9.6), md(4, 4.2, -80), md(-1.7, 1.15, 8.1), md(4, 4.2, -80), 56],            // M group (whip in)
+  ['gate', 179, 242, 'modern', md(1.5, 2.2, 51), md(0, 7.5, 22), md(1.0, 2.6, 47.5), md(0, 7.8, 22), 60],               // W gate
+  ['hall', 243, 287, 'palace', pl(0, 2.6, 7.5), pl(0, 3.0, -15), pl(0, 2.3, 4.5), pl(0, 3.0, -15), 56],                 // W hall, tiny royals
+  ['ludwig', 288, 323, 'palace', pl(-0.15, 1.7, -8.9), pl(-0.6, 1.62, -11.2), pl(-0.25, 1.7, -9.3), pl(-0.6, 1.62, -11.2), 46], // C
+  ['therese', 324, 355, 'palace', pl(1.15, 1.6, -8.9), pl(0.6, 1.55, -11.2), pl(1.0, 1.6, -9.3), pl(0.6, 1.55, -11.2), 46],     // C
+  ['walk', 356, 408, 'palace', pl(0.2, 1.0, -6.2), pl(0, 1.7, -11), pl(0.1, 1.0, -2.8), pl(0, 1.7, -7.5), 54],          // M low tracking
+  ['palace', 409, 428, 'palace', pl(-7.2, 6.5, 8.5), pl(1, 1.5, -8), pl(-6.6, 6.0, 7.6), pl(1, 1.5, -8), 58],           // W high
+  ['munich', 429, 477, 'street', st(-3.2, 9.5, 8), st(1, 1.0, -32), st(-2.7, 8.0, 4.5), st(1, 1.0, -32), 58],           // W (whip in)
+  ['dance', 478, 512, 'street', st(-0.35, 1.3, -20.8), st(-0.35, 1.62, -24.5), st(-0.4, 1.32, -21.1), st(-0.35, 1.62, -24.5), 50],// C
   ['finale', 513, 541, 'palace', pl(0.9, 1.65, -3.4), pl(2.9, 1.8, -7.4), pl(1.25, 1.65, -4.1), pl(2.9, 1.8, -7.4), 50],
   ['board', 542, 593, 'palace', pl(1.66, 2.3, -3.29), pl(3.17, 2.25, -7.42), pl(1.76, 2.3, -3.57), pl(3.17, 2.25, -7.42), 44],
-  ['beer', 594, 639, 'palace', pl(0.2, 1.6, -4.0), pl(1.6, 1.7, -7.3), pl(0.35, 1.6, -4.4), pl(1.6, 1.7, -7.3), 50],
+  ['beer', 594, 639, 'palace', pl(0.2, 1.6, -4.0), pl(1.6, 1.7, -7.3), pl(0.35, 1.6, -4.4), pl(1.6, 1.7, -7.3), 50],    // M -> crash-in C (keys below)
   ['reveal', 640, 657, 'palace', pl(1.8, 1.95, -3.66), pl(3.17, 2.0, -7.42), pl(1.86, 1.9, -3.85), pl(3.17, 2.0, -7.42), 44],
-  ['race', 658, 680, 'meadow', mw(-10.9, 0.55, 5.2), mw(-8.4, 1.2, -0.6), mw(2.3, 0.55, 5.2), mw(4.8, 1.2, -0.6), 58],
+  ['race', 658, 680, 'meadow', mw(-10.9, 0.45, 5.2), mw(-8.4, 1.1, -0.6), mw(2.3, 0.45, 5.2), mw(4.8, 1.1, -0.6), 58],  // ground-level tracking
   ['cal', 681, 719, 'cal', pl(-7.55, 2.0, 4.62), pl(-8.9, 2.0, 4.5), pl(-7.72, 2.0, 4.55), pl(-8.9, 2.0, 4.5), 44],
-  ['crowd', 720, 767, 'meadow', mw(-38, 5, 27), mw(32, 5, -130), mw(-33, 4.4, 23), mw(32, 5, -130), 56],
-  ['track', 768, 787, 'meadow', mw(-6, 1.2, 4.6), mw(-6, 1.4, -6), mw(5, 1.2, 4.6), mw(5, 1.4, -6), 54],
-  ['royal', 788, 837, 'meadow', mw(1.3, 2.0, -8.4), mw(0, 2.75, -15), mw(1.0, 2.1, -9.3), mw(0, 2.75, -15), 50],
+  ['crowd', 720, 767, 'meadow', mw(-46, 14, 34), mw(30, 2, -110), mw(-40, 11, 28), mw(30, 2, -110), 58],               // W thousands
+  ['track', 768, 787, 'meadow', mw(-6, 0.5, 4.6), mw(-6, 1.2, -6), mw(5, 0.5, 4.6), mw(5, 1.2, -6), 56],
+  ['royal', 788, 812, 'meadow', mw(-6, 4.5, 6), mw(0, 2.4, -15), mw(-4.6, 3.8, 3.5), mw(0, 2.4, -15), 54],              // W pavilion
+  ['royalC', 813, 837, 'meadow', mw(0.15, 2.95, -10.5), mw(0, 3.0, -14.6), mw(0.1, 2.95, -10.8), mw(0, 3.0, -14.6), 52],// C couple waving
   ['sign', 838, 872, 'meadow', mw(12.27, 2.0, 13.78), mw(14, 2.1, 7), mw(12.39, 2.0, 13.3), mw(14, 2.1, 7), 46],
-  ['bride', 873, 900, 'meadow', mw(16.2, 1.7, 10.6), mw(15.6, 1.65, 7.6), mw(16.0, 1.7, 10.1), mw(15.6, 1.65, 7.6), 46],
-  ['enjoy', 901, 955, 'meadow', mw(-3, 1.5, 17.5), mw(-3, 1.6, 8), mw(-3.4, 1.5, 15.8), mw(-3, 1.6, 8), 52],
-  ['again', 956, 1020, 'meadow', mw(-40, 2.4, 20.5), mw(-40, 2.1, 9), mw(-40, 2.4, 19.8), mw(-40, 2.1, 9), 50],
+  ['bride', 873, 900, 'meadow', mw(16.7, 1.72, 9.6), mw(16.3, 1.68, 7.6), mw(16.6, 1.72, 9.35), mw(16.3, 1.68, 7.6), 46],// C
+  ['enjoy', 901, 928, 'meadow', mw(-3.1, 1.45, 12.4), mw(-3.05, 1.72, 9.4), mw(-3.0, 1.45, 12.1), mw(-3.05, 1.72, 9.4), 48], // C laughing pair
+  ['enjoyW', 929, 955, 'meadow', mw(-20, 7, 26), mw(10, 1.5, -10), mw(-16, 6, 22), mw(10, 1.5, -10), 56],              // W cheering stands
+  ['again', 956, 990, 'meadow', mw(-40, 2.4, 20.5), mw(-40, 2.1, 9), mw(-40, 2.4, 19.8), mw(-40, 2.1, 9), 50],
+  ['againC', 991, 1020, 'meadow', mw(-40, 1.25, 10.6), mw(-40, 1.3, 12.8), mw(-40, 1.25, 10.8), mw(-40, 1.3, 12.8), 48],// C kid
   ['y1811', 1021, 1058, 'fair', mw(-30, 2.4, 38.5), mw(-30, 3.6, 24), mw(-30, 2.6, 37), mw(-30, 3.6, 24), 56],
   ['returned', 1059, 1094, 'fair', mw(-25.5, 1.6, 30.5), mw(-32, 1.5, 16), mw(-26.2, 1.6, 29.0), mw(-32, 1.5, 16), 54],
-  ['cows', 1095, 1148, 'fair', mw(-36.4, 1.5, 25.6), mw(-36, 1.0, 16.8), mw(-36.1, 1.45, 24.6), mw(-36, 1.0, 16.8), 56],
-  ['produce', 1149, 1196, 'fair', mw(-24.4, 1.45, 25.8), mw(-24, 1.15, 19.5), mw(-24.2, 1.45, 25.0), mw(-24, 1.15, 19.5), 54],
+  ['cows', 1095, 1148, 'fair', mw(-37.4, 1.2, 20.4), mw(-37.9, 1.15, 17.2), mw(-36.6, 1.25, 20.6), mw(-36.8, 1.2, 17.6), 50], // C cow + farmer
+  ['produce', 1149, 1196, 'fair', mw(-24.6, 1.45, 24.6), mw(-24.6, 1.4, 20.6), mw(-24.5, 1.45, 24.1), mw(-24.6, 1.4, 20.6), 50],
   ['likethat', 1197, 1227, 'fair', mw(-28.5, 1.2, 37.5), mw(-30, 4.4, 24.1), mw(-28.8, 1.3, 36.5), mw(-30, 4.4, 24.1), 56],
-  ['wedding2', 1228, 1263, 'meadow', mw(-1.6, 2.3, -10.2), mw(0, 2.6, -14.6), mw(-1.3, 2.4, -10.8), mw(0, 2.6, -14.6), 52],
-  ['annual', 1264, 1310, 'meadow', mw(-17.2, 1.7, 12.7), mw(-18, 1.75, 7.2), mw(-17.3, 1.7, 12.2), mw(-18, 1.75, 7.2), 48],
+  ['wedding2', 1228, 1263, 'meadow', mw(18, 16, 30), mw(0, 1.5, -12), mw(14, 13, 25), mw(0, 1.5, -12), 56],             // W crane
+  ['annual', 1264, 1310, 'meadow', mw(-17.4, 1.55, 14.2), mw(-18, 1.6, 8.6), mw(-17.5, 1.6, 13.4), mw(-18, 1.7, 8.6), 50], // mug pile gag
   ['funny', 1311, 1342, 'twist', mw(-9.7, 1.6, 4.9), mw(-10, 1.6, 2.9), mw(-9.75, 1.6, 4.6), mw(-10, 1.6, 2.9), 46],
-  ['original', 1343, 1391, 'twist', mw(-14.6, 1.7, 4.7), mw(-4, 2.4, -14), mw(-13.6, 1.8, 4.5), mw(-4, 2.4, -14), 58],
-  ['tents', 1392, 1408, 'modern', md(-2, 1.6, 4), md(-23.4, 11, -10), md(-3, 1.8, 2.5), md(-23.4, 11, -10), 58],
-  ['rides', 1409, 1439, 'modern', md(3.6, 1.4, -1.6), md(13, 14, -80), md(4.2, 1.6, -2.8), md(13, 15, -80), 58],
-  ['today', 1440, 1497, 'modern', md(1.6, 1.55, -19.6), md(-1, 1.6, -27), md(1.25, 1.55, -20.7), md(-1, 1.6, -27), 50],
-  ['later', 1498, 1535, 'twist', mw(-18.4, 1.6, 14.6), mw(-18.3, 1.7, 7.2), mw(-18.4, 1.6, 14.1), mw(-18.3, 1.7, 7.2), 54],
-  ['nexttime', 1536, 1586, 'modern', md(3.0, 1.6, 36.5), md(0.5, 1.9, 29.5), md(2.5, 1.6, 35), md(0.5, 1.9, 29.5), 52],
+  ['original', 1343, 1391, 'twist', mw(-14.6, 1.7, 4.7), mw(-4, 2.4, -14), mw(-13.6, 1.8, 4.5), mw(-4, 2.4, -14), 58],  // M -> crash-in
+  ['tents', 1392, 1408, 'modernX', md(-2, 1.6, 4), md(-23.4, 11, -10), md(-3, 1.8, 2.5), md(-23.4, 11, -10), 58],      // whip in, X
+  ['rides', 1409, 1439, 'modernX', md(3.6, 1.4, -1.6), md(13, 14, -80), md(4.2, 1.6, -2.8), md(13, 15, -80), 58],      // X
+  ['map1', 1440, 1497, 'diag', dg(0, 19.5, 4.6), dg(0, 0, 0.5), dg(0, 17.2, 4.0), dg(0, 0, 0.5), 46],                   // diagram
+  ['map2', 1498, 1535, 'diag', dg(1.6, 8.6, 9.0), dg(0.2, 0, 3.6), dg(1.2, 7.8, 8.2), dg(0.2, 0, 3.6), 46],
+  ['nexttime', 1536, 1586, 'modern', md(2.6, 1.4, 35.6), md(0.5, 1.65, 29.5), md(2.2, 1.4, 34.4), md(0.5, 1.65, 29.5), 46], // whip in
   ['gate2', 1587, 1612, 'modern', md(-6, 5, 46), md(0, 8.5, 22), md(-4, 5.5, 44), md(0, 8.5, 22), 62],
   ['remember', 1613, 1630, 'modern', md(1.9, 1.6, 32.6), md(1.4, 1.65, 30), md(1.8, 1.6, 32.2), md(1.4, 1.65, 30), 44],
   ['royals', 1631, 1688, 'palace', pl(-0.6, 1.5, -7.4), pl(0, 1.45, -11), pl(-0.4, 1.55, -8.1), pl(0, 1.45, -11), 46],
-  ['married', 1689, 1726, 'palace', pl(1.9, 1.15, -8.4), pl(0, 1.75, -11.2), pl(1.6, 1.2, -8.8), pl(0, 1.75, -11.2), 50],
-  ['horses', 1727, 1790, 'meadow', mw(-13.4, 0.9, 5.0), mw(-9.9, 1.3, -1), mw(14.9, 0.9, 5.0), mw(18.4, 1.3, -1), 56],
+  ['married', 1689, 1726, 'palace', pl(-5.5, 5.5, 2.5), pl(0, 1.2, -11), pl(-4.6, 4.6, 0.5), pl(0, 1.2, -11), 54],      // W
+  ['horses', 1727, 1774, 'meadow', mw(-13.4, 0.5, 5.0), mw(-9.9, 1.1, -1), mw(8.2, 0.5, 5.0), mw(11.7, 1.1, -1), 56],   // ground tracking
+  ['loop', 1775, 1790, 'palace', pl(0.42, 1.6, -5.25), pl(0, 1.55, -11), pl(0.31, 1.6, -5.77), pl(0, 1.55, -11), 46],   // back into frame 0
 ];
 export const SHOTS = T.map(([id, a, b, light]) => ({ id, a, b, light }));
 export const shotAt = (f) => SHOTS.find((s) => f >= s.a && f <= s.b) || SHOTS[SHOTS.length - 1];
@@ -60,102 +66,122 @@ const IN = { clouds: false, skyTop: '#1a1410', skyHor: '#1a1410' };
 export const LIGHTS = {
   palace: { ...IN, az: 60, el: 40, sky: '#ffe8c8', ground: '#6a3a2a', hemi: 1.3, sun: '#ffe0b0', sunI: 1.3, fog: '#2a1a10', fogNear: 25, fogFar: 70, sat: 1.12, gain: '#fff4e4', vig: 0.26, candleGlow: 1.0, shadowExt: 16, bloom: 1.1 },
   cal: { ...IN, az: 80, el: 30, sky: '#eef2ff', ground: '#6a4a3a', hemi: 1.35, sun: '#f6f0e4', sunI: 1.2, fog: '#2a2018', fogNear: 25, fogFar: 70, sat: 1.08, vig: 0.22, candleGlow: 0.3, shadowExt: 16, bloom: 0.9 },
+  diag: { ...IN, az: 140, el: 55, sky: '#fff4e0', ground: '#6a4a3a', hemi: 1.3, sun: '#fff0d8', sunI: 1.5, fog: '#2a2018', fogNear: 80, fogFar: 300, sat: 1.08, gain: '#fff6ea', vig: 0.32, candleGlow: 0, shadowExt: 16, bloom: 0.5 },
   street: { az: 140, el: 38, sky: '#cfe0ff', ground: '#8a7a60', hemi: 1.25, sun: '#fff0d0', sunI: 1.6, fog: '#c8d8f0', fogNear: 60, fogFar: 700, skyTop: '#3a78d8', skyHor: '#d8e8ff', sat: 1.12, vig: 0.18, shadowExt: 40, candles: false, bloom: 0.8 },
   meadow: { az: 235, el: 22, sky: '#d8e0ff', ground: '#8a8a50', hemi: 1.2, sun: '#ffd8a0', sunI: 1.8, fog: '#e0d8c8', fogNear: 120, fogFar: 1500, skyTop: '#3a70d0', skyHor: '#ffe2b8', sunDisc: '#fff0d0', sunSize: 0.004, sat: 1.12, vig: 0.2, shadowExt: 40, candles: false, bloom: 0.9, mtn: '#f2e8e0' },
   fair: { az: 110, el: 16, sky: '#d0dcff', ground: '#7a7a58', hemi: 1.25, sun: '#ffe0b8', sunI: 1.7, fog: '#d8dcec', fogNear: 80, fogFar: 1200, skyTop: '#4a80d8', skyHor: '#f6e0c8', sat: 1.1, vig: 0.2, shadowExt: 40, candles: false, bloom: 0.9, mtn: '#f0e0e4' },
   twist: { az: 235, el: 22, sky: '#d8dcec', ground: '#7a7a60', hemi: 1.2, sun: '#f2e8d8', sunI: 1.4, fog: '#d8d8d8', fogNear: 120, fogFar: 1200, skyTop: '#6a88c0', skyHor: '#e8e4dc', sat: 0.98, vig: 0.34, shadowExt: 40, candles: false, bloom: 0.6, mtn: '#e8e8ec' },
   modern: { az: 255, el: 4, sky: '#a8a0e0', ground: '#8a6a62', hemi: 1.45, sun: '#ff9a6a', sunI: 0.9, fog: '#6a5a8a', fogNear: 90, fogFar: 1000, skyTop: '#1c2462', skyHor: '#ff9a72', sunDisc: '#ffc090', sunSize: 0.004, sat: 1.15, gain: '#fff0f0', vig: 0.26, shadowExt: 40, candleGlow: 1.1, bloom: 1.3, mtn: '#9a8ab0' },
 };
+LIGHTS.modernX = { ...LIGHTS.modern, sat: 0.62, gain: '#ececf0', bloom: 0.8, vig: 0.36 };   // "didn't even have" -> drained of colour
 export const lightFor = (S, f) => ({ ...LIGHTS[S.light] });
 
 // ---------- cameras ----------
 const C = {}; for (const [id, a, b, , pA, lA, pB, lB, fov] of T) C[id] = [{ f: a, pos: pA, look: lA, fov }, { f: b, pos: pB, look: lB, fov, ease: ['h1', 'h2', 'h3', 'h4'].includes(id) ? 'easeOut' : 'linear' }];
-const KICKS = [{ f: 658, a: 0.03 }, { f: 1311, a: 0.02 }];
-export const camAt = (f) => { const S = shotAt(f); const c = camFromKeys(C[S.id], f, { kicks: KICKS }); c.flash = f >= 658 && f < 661 ? 0.35 * (1 - (f - 658) / 3) : 0; return c; };
+// crash-ins (fast dolly, not a zoom) onto shocked faces
+C.beer = [{ f: 594, pos: pl(0.2, 1.6, -4.0), look: pl(1.6, 1.7, -7.3), fov: 50 }, { f: 614, pos: pl(0.32, 1.6, -4.35), look: pl(1.5, 1.7, -7.2), fov: 50, ease: 'linear' },
+  { f: 620, pos: pl(0.78, 1.76, -5.35), look: pl(1.0, 1.76, -6.6), fov: 50, ease: 'easeOut' }, { f: 639, pos: pl(0.8, 1.76, -5.45), look: pl(1.0, 1.76, -6.6), fov: 50, ease: 'linear' }];
+C.original = [{ f: 1343, pos: mw(-14.6, 1.7, 4.7), look: mw(-4, 2.4, -14), fov: 58 }, { f: 1365, pos: mw(-14.3, 1.72, 4.6), look: mw(-5, 2.3, -12), fov: 58, ease: 'linear' },
+  { f: 1371, pos: mw(-13.55, 1.76, 2.9), look: mw(-12.9, 1.76, 1.65), fov: 50, ease: 'easeOut' }, { f: 1391, pos: mw(-13.5, 1.76, 2.82), look: mw(-12.9, 1.76, 1.65), fov: 50, ease: 'linear' }];
+const KICKS = [{ f: 615, a: 0.03 }, { f: 658, a: 0.03 }, { f: 1311, a: 0.02 }, { f: 1366, a: 0.03 }, { f: 1396, a: 0.025 }, { f: 1414, a: 0.025 }];
+const WHIPS = [{ f: 109, s: 1 }, { f: 429, s: -1 }, { f: 1392, s: 1 }, { f: 1536, s: -1 }];
+const yawAbout = (pos, look, a) => { const dx = look[0] - pos[0], dz = look[2] - pos[2], c = Math.cos(a), s = Math.sin(a); return [pos[0] + dx * c - dz * s, look[1], pos[2] + dx * s + dz * c]; };
+export const camAt = (f) => { const S = shotAt(f); const c = camFromKeys(C[S.id], f, { kicks: KICKS }); c.flash = f >= 658 && f < 661 ? 0.35 * (1 - (f - 658) / 3) : 0; c.whip = 0;
+  for (const w of WHIPS) { const d = f - w.f; if (d >= -3 && d < 0) { const k = (d + 4) / 4; c.look = yawAbout(c.pos, c.look, w.s * 0.45 * k * k); c.whip = 90 * k; } else if (d >= 0 && d < 3) { const k = (3 - d) / 3; c.look = yawAbout(c.pos, c.look, -w.s * 0.45 * k * k); c.whip = 90 * k; } }
+  return c; };
 
 // ---------- lens ----------
 const dist = (a, c) => Math.hypot(a[0] - c[0], a[1] - c[1], a[2] - c[2]);
 export const dofAt = (f) => { const S = shotAt(f), Cm = camAt(f); const fo = (p, k = 7) => ({ focus: dist(Cm.pos, p), cinf: k });
   switch (S.id) {
-    case 'h1': case 'royals': return fo(pl(0, 1.5, -11), 6);
+    case 'h1': case 'royals': case 'loop': return fo(pl(0, 1.5, -11), 6);
     case 'ludwig': return fo(pl(-0.6, 1.6, -11.2), 7); case 'therese': return fo(pl(0.6, 1.55, -11.2), 7);
-    case 'h2': return fo(st(-1.4, 1.5, -15), 5); case 'dance': return fo(st(-0.3, 1.4, -24.5), 6);
-    case 'board': case 'reveal': return fo(pl(3.17, 2.2, -7.42), 6); case 'cal': return fo(pl(-8.9, 2.0, 4.5), 7); case 'beer': return fo(pl(1.0, 1.6, -6.6), 6);
-    case 'finale': return fo(pl(2.0, 1.6, -7.0), 6); case 'royal': case 'wedding2': return fo(mw(0, 2.7, -14.6), 5);
-    case 'sign': return fo(mw(14, 2.1, 7), 6); case 'bride': return fo(mw(15.6, 1.6, 7.6), 6); case 'again': return fo(mw(-40, 2.0, 9), 5);
-    case 'cows': return fo(mw(-36.2, 1.2, 18), 6); case 'produce': return fo(mw(-24, 1.2, 19.3), 6); case 'annual': case 'later': return fo(mw(-18, 1.9, 7.3), 6);
-    case 'funny': return fo(mw(-10, 1.6, 2.9), 7); case 'today': return fo(md(-0.6, 1.6, -25), 5); case 'remember': return fo(md(1.4, 1.6, 30), 7);
-    case 'nexttime': return fo(md(0.5, 1.7, 30), 4); case 'married': return fo(pl(0, 1.6, -11.2), 5);
+    case 'h2': return fo(st(-0.2, 1.7, -14.1), 6); case 'dance': return fo(st(-0.35, 1.6, -24.5), 6);
+    case 'board': case 'reveal': return fo(pl(3.17, 2.2, -7.42), 6); case 'cal': return fo(pl(-8.9, 2.0, 4.5), 7); case 'beer': return fo(pl(1.0, 1.7, -6.6), 6);
+    case 'finale': return fo(pl(2.0, 1.6, -7.0), 6); case 'royalC': return fo(mw(0, 3.0, -14.6), 6);
+    case 'sign': return fo(mw(14, 2.1, 7), 6); case 'bride': return fo(mw(16.3, 1.6, 7.6), 6); case 'again': return fo(mw(-40, 2.0, 9), 5); case 'againC': return fo(mw(-40, 1.3, 12.8), 6);
+    case 'enjoy': return fo(mw(-3.3, 1.7, 9.6), 6); case 'cows': return fo(mw(-37.4, 1.2, 17.4), 6); case 'produce': return fo(mw(-24.8, 1.3, 21.0), 6); case 'annual': return fo(mw(-18, 1.6, 9.6), 5);
+    case 'funny': return fo(mw(-10, 1.6, 2.9), 7); case 'original': return f >= 1368 ? fo(mw(-12.9, 1.7, 1.65), 7) : { focus: 10, cinf: 0 };
+    case 'remember': return fo(md(1.4, 1.6, 30), 7); case 'nexttime': return fo(md(0.5, 1.7, 30), 5);
   }
   return { focus: 10, cinf: 0 }; };
 
 // ---------- world state ----------
 export const worldAt = (f) => { const S = shotAt(f), W = {}, id = S.id;
-  if (['h1', 'royals', 'married'].includes(id)) W.confetti = pl(0, 0.2, -10.5);
-  if (['h2', 'dance'].includes(id)) W.confetti = st(0, 0.5, id === 'h2' ? -12 : -21);
+  if (['h1', 'royals', 'married', 'loop'].includes(id)) W.confetti = pl(0, 0.2, -10.5);
+  if (['h2', 'dance'].includes(id)) W.confetti = st(0, 0.5, id === 'h2' ? -13 : -23);
   if (['finale', 'board', 'beer', 'reveal'].includes(id)) W.board = { x: f < 552 ? 0 : f < 575 ? 1 : f < 615 ? 2 : 3, reveal: f >= 648 };
   if (id === 'cal') W.cal = true;
   if (['y1811', 'returned', 'cows', 'produce', 'likethat'].includes(id)) { W.fair = true; W.arch = id === 'likethat' ? String(1811 + Math.floor((f - 1197) / 3)) : '1811'; }
-  if (id === 'annual') W.years = String(1822 + Math.floor((f - 1264) / 2));
-  if (id === 'later') W.years = String(Math.min(1899, 1810 + Math.floor((f - 1498) * 2.4)));
-  if (['funny', 'original', 'later'].includes(id)) W.cheer = false;
+  if (id === 'annual') { W.years = String(1812 + Math.floor((f - 1264) / 1.4)); W.mugs = Math.floor(Math.max(0, f - 1266) * 0.85); }
+  if (['funny', 'original'].includes(id)) W.cheer = false;
+  if (id === 'map1' || id === 'map2') W.map = { t: Math.min(f - 1440, 80), a: 0, b: 14, c: 28, d: 42 };
   return W; };
 
 // ---------- actors (2D cards) ----------
 const R = (Tn, who, o, pos, extra = {}) => ({ key: who + JSON.stringify(o), draw: (p) => Tn.romanFront(p, who, o), x: pos[0], y: pos[1], z: pos[2], ...extra });
 const life = (f, seed, o) => { const I = idle(f, seed); return { seed, blink: blinkAt(f, seed), tilt: q(I.tilt, 1), bob: q(I.bob, 3), ...o, headTilt: q(I.headTilt + (o.headTilt || 0), 1) }; };
-const TINT = { palace: '#fff0dc', cal: '#fff8f0', street: '#ffffff', meadow: '#fff4e6', fair: '#fff6ee', twist: '#f2f0ee', modern: '#ffd2ae' };
+const TINT = { palace: '#fff0dc', cal: '#fff8f0', street: '#ffffff', meadow: '#fff4e6', fair: '#fff6ee', twist: '#f2f0ee', modern: '#ffd2ae', modernX: '#f0f0f0', diag: '#ffffff' };
 const HCOAT = [['#7a4a2a', '#2a1a12'], ['#3a2a22', '#141010'], ['#c8b8a8', '#6a5a50'], ['#a8582a', '#4a2412']], SILK = ['#d0303a', '#2e7ed0', '#f2c84a', '#3a9a5a'];
+// crowd moods: never one face for more than ~1.5 s
+const CROWD = ['happy', 'laugh', 'amazed', 'yell', 'happy', 'smirk', 'laugh'];
+const cyc = (f, seed, list = CROWD, per = 40) => list[Math.floor((f + seed * 17) / per) % list.length];
 export const actorsAt = (f, Tn) => {
   const S = shotAt(f), out = [], id = S.id, tint = TINT[S.light] || '#ffffff', cam = camAt(f).pos;
-  const A = (who, seed, o, pos, ex = {}) => out.push(R(Tn, who, life(f, seed, o), pos, { tint, ...ex }));
-  const cheer = (k) => Math.sin(f * 0.35 + k) > 0 ? 'up' : 'wave';
+  const ft = id === 'loop' ? f - 1791 : f;   // the loop shot replays the frames just before frame 0
+  const A = (who, seed, o, pos, ex = {}) => { const p2 = [...pos]; if (o.jump) { p2[1] += Math.abs(Math.sin((ft + seed * 5) * 0.26)) * 0.16 * o.jump; } delete o.jump;
+    out.push(R(Tn, who, life(ft, seed, o), p2, { tint, ...ex })); };
+  const cheer = (k) => Math.sin(ft * 0.35 + k) > 0 ? 'up' : 'wave';
   const horse = (i, x, z) => { const ph = Math.floor((f * 0.5 + i * 1.3)) % 4, [c1, c2] = HCOAT[i % 4], key = 'h' + i + ph;
     out.push({ key, draw: (p) => horseCard(p, ph, c1, c2, SILK[i % 4]), x, y: 0, z, s: 1.0, wide: true, tint, flip: cam[2] < z }); };
-  const couple = (ex, ez, o = {}) => { A('ludwig', 11, { expr: o.le || 'happy', L: o.lL || 'hang', R: o.lR || 'wave', wv: f * 0.4, look: 0.3, blush: o.blush }, [ex - 0.55, o.y || 0, ez]);
-    A('therese', 12, { expr: o.te || 'happy', L: o.tL || 'wave', R: o.tR || 'hang', wv: f * 0.4 + 1, look: -0.3, blush: true }, [ex + 0.55, o.y || 0, ez]); };
+  const couple = (ex, ez, o = {}) => { const sw = Math.floor((ft + 600) / 18) % 2;
+    A('ludwig', 11, { expr: o.le || (sw ? 'laugh' : 'happy'), L: o.lL || 'hang', R: o.lR || 'wave', wv: ft * 0.4, look: 0.3, blush: o.blush, jump: o.jump }, [ex - 0.55, o.y || 0, ez]);
+    A('therese', 12, { expr: o.te || (sw ? 'happy' : 'laugh'), L: o.tL || 'wave', R: o.tR || 'hang', wv: ft * 0.4 + 1, look: -0.3, blush: true, jump: o.jump }, [ex + 0.55, o.y || 0, ez]); };
+  const guest = (who, seed, pos, o = {}) => A(who, seed, { expr: cyc(ft, seed), L: cheer(seed), R: o.R || cheer(seed + 1), wv: ft * 0.5 + seed, jump: o.jump ?? 1, blush: seed % 3 === 0, ...o }, pos, o.ex || {});
   switch (id) {
-    case 'h1': case 'royals': couple(pl(0, 0, -11)[0], -11, {}); A('bav5', 31, { expr: 'happy', L: cheer(0), R: cheer(1), wv: f * 0.5 }, pl(-1.5, 0, -12.8)); A('herald', 32, { expr: 'smile_closed', L: 'hang', R: cheer(2), wv: f * 0.5 }, pl(1.55, 0, -12.7)); break;
-    case 'married': couple(pl(0, 0, -11)[0], -11, { lL: 'up', tR: 'up' }); A('bav5', 31, { expr: 'happy', L: 'up', R: 'up' }, pl(-2.4, 0, -12.6)); A('bav4', 34, { expr: 'happy', L: 'wave', R: 'hang', wv: f * 0.5 }, pl(2.7, 0, -12.4)); break;
-    case 'h2': A('bav1', 41, { expr: 'happy', L: 'hang', R: 'stein' }, st(-2.4, 0, -14)); A('bav2', 42, { expr: 'happy', L: cheer(1), R: 'hang', wv: f * 0.5, step: q((f * 0.06) % 1, 2) }, st(-0.7, 0, -15.6));
-      A('bav3', 43, { expr: 'smile', L: 'stein', R: 'hang' }, st(-3.8, 0, -17.6)); A('bav4', 44, { expr: 'happy', L: 'hang', R: cheer(2), wv: f * 0.5 }, st(0.8, 0, -18.2)); break;
-    case 'h3': { const ppl = ['bav2', 'bav5', 'bav3', 'bav1', 'bav6', 'bav4']; for (let i = 0; i < 6; i++) A(ppl[i], 150 + i, { expr: 'happy', L: i % 2 ? cheer(i) : 'stein', R: cheer(i + 1), wv: f * 0.5 + i }, st([-1.3, 1.2, -0.3, 2.2, -2.3, 0.8][i], 0, -7 - i * 1.6)); break; }
-    case 'munich': { const ppl = ['bav1', 'bav2', 'bav3', 'bav4', 'bav5', 'bav6']; for (let i = 0; i < 12; i++) { const x = ((i * 37) % 9) - 4.5, z = -6 - i * 3.2;
-        A(ppl[i % 6], 50 + i, { expr: i % 3 ? 'happy' : 'smile', L: i % 2 ? cheer(i) : 'hang', R: i % 3 === 0 ? 'stein' : cheer(i + 1), wv: f * 0.5 + i }, st(x, 0, z)); } break; }
-    case 'dance': { const sp = Math.floor(f / 6) % 2; A('bav3', 61, { expr: 'happy', L: 'up', R: 'wave', wv: f * 0.6, step: q((f * 0.08) % 1, 2) }, st(-1.0, 0, -24.6), { flip: !!sp }); A('bav2', 62, { expr: 'happy', blush: true, L: 'wave', R: 'up', wv: f * 0.6, step: q((f * 0.08 + 0.5) % 1, 2) }, st(0.3, 0, -24.4), { flip: !sp });
-      A('bav6', 63, { expr: 'smile', L: 'stein', R: 'hang' }, st(2.0, 0, -26.5)); A('bav4', 64, { expr: 'happy', L: 'hang', R: 'wave', wv: f * 0.5 }, st(-2.6, 0, -27.2)); break; }
-    case 'h4': case 'today': { const dz = id === 'today' ? -25.2 : 2.6, ox = -0.8; A('lederhosen', 71, { expr: 'happy', L: 'hang', R: 'stein' }, md(-0.9 + ox, 0, dz)); A('dirndl', 72, { expr: 'happy', blush: true, L: 'stein', R: 'hang' }, md(0.7 + ox, 0, dz - 0.6));
-      A('modern4', 73, { expr: 'happy', L: 'stein', R: cheer(2), wv: f * 0.5 }, md(-2.5 + ox, 0, dz - 3.4)); A('modern3', 74, { expr: 'happy', L: cheer(1), R: 'stein', wv: f * 0.5, look: -0.5 }, md(2.0 + ox, 0, dz - 3.8)); break; }
-    case 'gate': for (let i = 0; i < 6; i++) { const k = walk(f, 179, 1.1), z = 44.5 - i * 1.5 - (f - 179) * 0.03; A(['lederhosen', 'dirndl', 'modern3', 'modern4', 'lederhosen', 'dirndl'][i], 80 + i, { expr: 'happy', L: 'hang', R: i % 2 ? 'wave' : 'hang', wv: f * 0.4, step: q((k.phase + i * 0.3) % 1, 2) }, md(-2.6 + (i % 3) * 2.6, 0, z)); } break;
-    case 'hall': couple(PALACE[0], pl(0, 0, -14)[2], { y: 0.7 }); A('herald', 32, { expr: 'smile_closed', L: 'hang', R: 'hang' }, pl(-3.4, 0, -11)); A('bav5', 31, { expr: 'smile', L: 'hang', R: 'hang' }, pl(3.3, 0, -10.5)); break;
-    case 'ludwig': A('ludwig', 11, { expr: f < 312 ? 'smile' : 'happy', L: 'hang', R: 'hang', look: 0.2, headTilt: 4 }, pl(-0.6, 0, -11.2)); A('therese', 12, { expr: 'smile_closed', L: 'hang', R: 'hang', look: -0.6 }, pl(0.6, 0, -11.4)); break;
-    case 'therese': A('therese', 12, { expr: 'happy', blush: true, L: 'hang', R: 'hang', look: -0.2, headTilt: -5 }, pl(0.6, 0, -11.2)); A('ludwig', 11, { expr: 'smile_closed', L: 'hang', R: 'hang', look: 0.6 }, pl(-0.6, 0, -11.4)); break;
-    case 'walk': { const t = ramp(f, 356, 408), k = walk(f, 356, 0.9), z = lerp(-11, -7.2, t); couple(PALACE[0], pl(0, 0, z)[2], { lR: 'wave', tL: 'wave' });
-      for (const [w, x, zz, sd] of [['bav5', -2.4, -6, 31], ['bav2', -2.6, -9, 33], ['herald', 2.4, -6.5, 32], ['bav4', 2.6, -9.5, 34]]) A(w, sd, { expr: 'happy', L: cheer(sd), R: 'hang', wv: f * 0.5 }, pl(x, 0, zz)); break; }
-    case 'palace': couple(PALACE[0], pl(0, 0, -6)[2], {}); break;
-    case 'finale': A('herald', 32, { expr: 'smirk', L: 'hang', R: 'present', look: 0.6 }, pl(2.0, 0, -7.0)); A('bav1', 41, { expr: 'curious', L: 'stein', R: 'hang', look: 0.5 }, pl(0.2, 0, -7.6)); break;
-    case 'beer': A('bav1', 41, { expr: f < 615 ? 'curious' : 'worried', sweat: f >= 615, L: 'hang', R: 'steinLow', look: 0.6, headTilt: f >= 615 ? -6 : 0 }, pl(1.0, 0, -6.6)); break;
+    case 'h1': case 'royals': case 'loop': couple(PALACE[0], -11, {}); guest('bav5', 31, pl(-1.5, 0, -12.8)); guest('herald', 32, pl(1.55, 0, -12.7)); break;
+    case 'married': couple(PALACE[0], -11, { lL: 'up', tR: 'up', le: 'yell', te: 'laugh', jump: 0.6 }); for (const [w, x, z, sd] of [['bav5', -2.4, -12.6, 31], ['bav4', 2.7, -12.4, 34], ['herald', -3.6, -10, 32], ['bav2', 3.4, -9.6, 33], ['bav1', -1.6, -8.4, 41], ['bav3', 1.8, -8.2, 43]]) guest(w, sd, pl(x, 0, z)); break;
+    case 'h2': { const c = Math.min(1, Math.max(0, (f - 34) / 8)), sep = 0.62 - 0.22 * c; // two steins meet in a clink at ~f42
+      A('bav1', 41, { expr: f < 42 ? 'happy' : f < 50 ? 'laugh' : 'yell', L: 'hang', R: 'stein', look: 0.4, headTilt: 4 }, st(-0.42 + 0.18 * c, 0, -14.1)); A('bav2', 42, { expr: f < 42 ? 'amazed' : 'laugh', blush: true, L: 'stein', R: 'hang', look: -0.4, headTilt: -4 }, st(0.52 - 0.14 * c, 0, -14.9)); break; }
+    case 'h3': case 'munich': { const ppl = ['bav1', 'bav2', 'bav3', 'bav4', 'bav5', 'bav6']; const n = 16; for (let i = 0; i < n; i++) { const x = ((i * 37) % 11) - 5.5, z = (id === 'h3' ? -2 : -6) - i * (id === 'h3' ? 4.2 : 2.6);
+        guest(ppl[i % 6], 50 + i, st(x, 0, z), { R: i % 3 === 0 ? 'stein' : undefined }); } break; }
+    case 'dance': { const sp = Math.floor(f / 6) % 2; A('bav3', 61, { expr: cyc(f, 61, ['laugh', 'yell', 'happy'], 14), L: 'up', R: 'wave', wv: f * 0.6, step: q((f * 0.08) % 1, 2), jump: 1 }, st(-0.95, 0, -24.6), { flip: !!sp });
+      A('bav2', 62, { expr: cyc(f, 62, ['happy', 'laugh', 'amazed'], 16), blush: true, L: 'wave', R: 'up', wv: f * 0.6, step: q((f * 0.08 + 0.5) % 1, 2), jump: 1 }, st(0.25, 0, -24.4), { flip: !sp }); break; }
+    case 'h4': { const dz = 2.6, ox = -0.8; A('lederhosen', 71, { expr: cyc(f, 71, ['laugh', 'yell', 'happy'], 22), L: 'hang', R: 'stein', jump: 0.5 }, md(-0.9 + ox, 0, dz)); A('dirndl', 72, { expr: cyc(f, 72, ['happy', 'laugh', 'amazed'], 24), blush: true, L: 'stein', R: 'hang', jump: 0.5 }, md(0.7 + ox, 0, dz - 0.6));
+      guest('modern4', 73, md(-2.5 + ox, 0, dz - 3.4), { L: 'stein' }); guest('modern3', 74, md(2.0 + ox, 0, dz - 3.8), { R: 'stein', look: -0.5 }); break; }
+    case 'gate': for (let i = 0; i < 6; i++) { const k = walk(f, 179, 1.1), z = 44.5 - i * 1.5 - (f - 179) * 0.03; A(['lederhosen', 'dirndl', 'modern3', 'modern4', 'lederhosen', 'dirndl'][i], 80 + i, { expr: cyc(f, 80 + i), L: 'hang', R: i % 2 ? 'wave' : 'hang', wv: f * 0.4, step: q((k.phase + i * 0.3) % 1, 2) }, md(-2.6 + (i % 3) * 2.6, 0, z)); } break;
+    case 'hall': couple(PALACE[0], pl(0, 0, -14)[2], { y: 0.7 }); for (const [w, x, z, sd] of [['herald', -3.4, -11, 32], ['bav5', 3.3, -10.5, 31], ['bav2', -4.2, -6, 33], ['bav4', 4.0, -5.5, 34], ['bav1', -3.8, -1, 41], ['bav3', 3.6, -0.5, 43]]) guest(w, sd, pl(x, 0, z), { jump: 0.4 }); break;
+    case 'ludwig': A('ludwig', 11, { expr: f < 312 ? 'smirk' : 'laugh', blush: f >= 312, L: 'hang', R: f < 312 ? 'hip' : 'hang', look: 0.2, headTilt: f < 312 ? 6 : -3 }, pl(-0.6, 0, -11.2)); A('therese', 12, { expr: 'smile_closed', L: 'hang', R: 'hang', look: -0.6 }, pl(0.6, 0, -11.4)); break;
+    case 'therese': A('therese', 12, { expr: f < 340 ? 'happy' : 'amazed', blush: true, L: 'hang', R: f < 340 ? 'hang' : 'cheek', look: -0.2, headTilt: -5 }, pl(0.6, 0, -11.2)); A('ludwig', 11, { expr: 'smile_closed', L: 'hang', R: 'hang', look: 0.6 }, pl(-0.6, 0, -11.4)); break;
+    case 'walk': { const t = ramp(f, 356, 408), z = lerp(-11, -7.4, t); couple(PALACE[0], pl(0, 0, z)[2], { lR: 'wave', tL: 'wave' });
+      for (const [w, x, zz, sd] of [['bav5', -2.0, -6, 31], ['bav2', -2.2, -9, 33], ['herald', 2.0, -6.5, 32], ['bav4', 2.2, -9.5, 34]]) guest(w, sd, pl(x, 0, zz)); break; }
+    case 'palace': couple(PALACE[0], pl(0, 0, -6)[2], {}); for (const [w, x, z, sd] of [['bav5', -2.2, -4.5, 31], ['bav2', 2.2, -4.2, 33], ['herald', -2.6, -8, 32], ['bav4', 2.6, -8.4, 34]]) guest(w, sd, pl(x, 0, z)); break;
+    case 'finale': A('herald', 32, { expr: f < 528 ? 'smirk' : 'scheme', L: 'hang', R: 'present', look: 0.6 }, pl(2.0, 0, -7.0)); A('bav1', 41, { expr: f < 527 ? 'curious' : 'squint', L: 'stein', R: 'hang', look: 0.5 }, pl(0.2, 0, -7.6)); break;
+    case 'beer': A('bav1', 41, { expr: f < 615 ? 'curious' : 'panic', sweat: f >= 615, lines: f >= 615 ? f * 0.6 : 0, L: f < 615 ? 'hang' : 'cheek', R: 'steinLow', look: 0.6, headTilt: f >= 615 ? -6 : 0 }, pl(1.0, 0, -6.6)); break;
     case 'race': for (let i = 0; i < 4; i++) horse(i, -9 + (f - 658) * 0.6 - i * 2.4 + (i % 2) * 0.8, -1.6 + i * 1.0); break;
     case 'track': for (let i = 0; i < 4; i++) horse(i, -7 + (f - 768) * 0.58 - i * 2.4 + (i % 2) * 1.0, -1.8 + i * 1.1); break;
     case 'horses': for (let i = 0; i < 4; i++) horse(i, -11 + (f - 1727) * 0.45 - i * 1.7 + (i % 2) * 0.8, -1.6 + i * 1.0); break;
     case 'crowd': for (let i = 0; i < 4; i++) horse(i, -40 + (f - 720) * 0.6 - i * 3, -1.8 + i * 1.1); break;
-    case 'royal': couple(0, mw(0, 0, -14.6)[2], { y: 1.4 }); A('herald', 32, { expr: 'smile_closed', L: 'hang', R: 'hang' }, mw(-2.6, 1.4, -15.4)); break;
-    case 'wedding2': couple(0, mw(0, 0, -14.6)[2], { y: 1.4, lL: 'up', tR: 'up' }); break;
+    case 'royal': couple(0, mw(0, 0, -14.6)[2], { y: 1.4 }); A('herald', 32, { expr: cyc(f, 32), L: 'hang', R: cheer(2), wv: f * 0.5 }, mw(-2.6, 1.4, -15.4)); for (let i = 0; i < 4; i++) horse(i, -30 + (f - 788) * 0.6 - i * 2.6, -1.8 + i * 1.1); break;
+    case 'royalC': couple(0, mw(0, 0, -14.6)[2], { y: 1.4, lR: 'wave', tL: 'up', jump: 0.4 }); break;
     case 'sign': break;
-    case 'bride': A('therese', 12, { expr: 'happy', blush: true, L: 'hang', R: 'wave', wv: f * 0.4, look: 0.2, headTilt: -6 }, mw(15.6, 0, 7.6)); break;
-    case 'enjoy': for (let i = 0; i < 6; i++) A(['bav1', 'bav2', 'bav3', 'bav4', 'bav6', 'bav5'][i], 90 + i, { expr: i % 2 ? 'happy' : 'amazed', L: cheer(i), R: i % 3 ? cheer(i + 2) : 'stein', wv: f * 0.5 + i }, mw(-4.9 + i * 0.75, 0, 9.5 + (i % 2) * 1.1)); break;
-    case 'again': A('bav1', 41, { expr: 'happy', L: 'up', R: 'hang' }, mw(-41.6, 0, 12)); A('bav4', 44, { expr: 'happy', L: 'hang', R: 'up' }, mw(-38.4, 0, 12)); A('bav6', 46, { expr: 'amazed', L: cheer(3), R: cheer(4), wv: f * 0.5 }, mw(-40, 0, 12.8), { s: 0.8 }); break;
-    case 'y1811': for (let i = 0; i < 3; i++) { const k = walk(f, 1021, 1.0); A(['farmerA', 'farmerB', 'bav3'][i], 100 + i, { expr: 'happy', L: 'hang', R: i === 1 ? 'wave' : 'hang', wv: f * 0.4, step: q((k.phase + i * 0.33) % 1, 2) }, mw(-31.5 + i * 1.5, 0, 26.5 - (f - 1021) * 0.03)); } break;
-    case 'returned': for (let i = 0; i < 5; i++) { const k = walk(f, 1059, 1.0); A(['farmerA', 'bav2', 'bav3', 'farmerB', 'bav1'][i], 110 + i, { expr: 'happy', L: 'hang', R: i % 2 ? 'wave' : 'hang', wv: f * 0.4, step: q((k.phase + i * 0.2) % 1, 2) }, mw(-33 + (i % 3) * 1.4, 0, 21 - i * 1.4 - (f - 1059) * 0.04)); } break;
-    case 'cows': out.push({ key: 'cowA' + q(Math.sin(f * 0.35) * 0.5 + 0.5, 3), draw: (p) => cowCard(p, Math.sin(f * 0.35) * 0.5 + 0.5, blinkAt(f, 81), 81), x: mw(-37.9, 0, 17.2)[0], y: 0, z: 17.2, s: 1.05, tint });
-      out.push({ key: 'cowB' + q(Math.sin(f * 0.3 + 1) * 0.5 + 0.5, 3), draw: (p) => cowCard(p, Math.sin(f * 0.3 + 1) * 0.5 + 0.5, blinkAt(f, 84), 84), x: mw(-34.1, 0, 17.2)[0], y: 0, z: 17.2, s: 1.05, tint, flip: true });
-      A('farmerA', 100, { expr: f < 1120 ? 'smile' : 'happy', L: 'hip', R: 'thumb', look: -0.4 }, mw(-36, 0, 19.4)); break;
-    case 'produce': A('farmerB', 101, { expr: 'happy', blush: true, L: 'present', R: 'hang', look: 0.3 }, mw(-24.8, 0, 21.2)); break;
-    case 'annual': for (let i = 0; i < 3; i++) A(['bav1', 'bav2', 'bav6'][i], 120 + i, { expr: 'happy', L: cheer(i), R: cheer(i + 1), wv: f * 0.5 }, mw(-18.9 + i * 0.75, 0, 9.4 + (i % 2) * 0.3), { s: 0.72 }); break;
-    case 'funny': A('bav1', 41, { expr: 'sly', L: 'hang', R: 'steinLow', look: 0.0, headTilt: 6 }, mw(-10, 0, 2.9)); break;
-    case 'original': A('bav1', 41, { expr: f < 1366 ? 'curious' : 'worried', L: 'shrug', R: 'shrug', look: 0.3 }, mw(-12.9, 0, 1.65)); break;
-    case 'later': A('bav1', 41, { expr: 'snore', L: 'cross', R: 'cross', look: 0, headTilt: -10 }, mw(-19.2, 0, 10.2), { s: 0.85 }); break;
-    case 'nexttime': A('lederhosen', 71, { expr: 'happy', L: 'point', R: 'stein', look: -0.4 }, md(-0.4, 0, 30.4)); A('dirndl', 72, { expr: f < 1566 ? 'curious' : 'smirk', L: 'hang', R: 'hip', look: -0.6 }, md(1.4, 0, 30.0)); break;
+    case 'bride': A('therese', 12, { expr: f < 887 ? 'happy' : 'amazed', blush: true, L: f < 887 ? 'hang' : 'cheek', R: 'wave', wv: f * 0.4, look: 0.2, headTilt: -6 }, mw(16.3, 0, 7.6)); break;
+    case 'enjoy': A('bav2', 92, { expr: cyc(f, 92, ['laugh', 'yell', 'amazed'], 12), blush: true, L: 'up', R: 'wave', wv: f * 0.6, jump: 1.2 }, mw(-3.35, 0, 9.6)); A('bav4', 94, { expr: cyc(f, 94, ['yell', 'laugh', 'happy'], 14), L: 'stein', R: 'up', jump: 1.2 }, mw(-2.75, 0, 8.9)); break;
+    case 'enjoyW': for (let i = 0; i < 8; i++) guest(['bav1', 'bav2', 'bav3', 'bav4', 'bav6', 'bav5', 'farmerA', 'farmerB'][i], 90 + i, mw(-6 + i * 1.5, 0, 9.0 + (i % 2) * 1.2)); for (let i = 0; i < 4; i++) horse(i, -26 + (f - 929) * 0.6 - i * 2.6, -1.8 + i * 1.1); break;
+    case 'again': guest('bav1', 41, mw(-41.6, 0, 12), { L: 'up', R: 'stein' }); guest('bav4', 44, mw(-38.4, 0, 12)); A('bav6', 46, { expr: 'amazed', L: cheer(3), R: cheer(4), wv: f * 0.5, jump: 1 }, mw(-40, 0, 12.8), { s: 0.8 }); break;
+    case 'againC': A('bav6', 46, { expr: f < 1004 ? 'amazed' : 'yell', L: 'up', R: 'up', jump: 1.3 }, mw(-40, 0, 12.8), { s: 0.8 }); break;
+    case 'y1811': for (let i = 0; i < 3; i++) { const k = walk(f, 1021, 1.0); A(['farmerA', 'farmerB', 'bav3'][i], 100 + i, { expr: cyc(f, 100 + i), L: 'hang', R: i === 1 ? 'wave' : 'hang', wv: f * 0.4, step: q((k.phase + i * 0.33) % 1, 2) }, mw(-31.5 + i * 1.5, 0, 26.5 - (f - 1021) * 0.03)); } break;
+    case 'returned': for (let i = 0; i < 5; i++) { const k = walk(f, 1059, 1.0); A(['farmerA', 'bav2', 'bav3', 'farmerB', 'bav1'][i], 110 + i, { expr: cyc(f, 110 + i), L: 'hang', R: i % 2 ? 'wave' : 'hang', wv: f * 0.4, step: q((k.phase + i * 0.2) % 1, 2) }, mw(-33 + (i % 3) * 1.4, 0, 21 - i * 1.4 - (f - 1059) * 0.04)); } break;
+    case 'cows': { const ch = q(Math.sin(f * 0.35) * 0.5 + 0.5, 2); out.push({ key: 'cowA' + ch + blinkAt(f, 81), draw: (p) => cowCard(p, ch, blinkAt(f, 81), 81), x: mw(-37.9, 0, 17.2)[0], y: 0, z: 17.2, s: 1.0, tint });
+      A('farmerA', 100, { expr: f < 1122 ? 'smirk' : 'laugh', L: 'hip', R: 'thumb', look: -0.5 }, mw(-36.3, 0, 18.0)); break; }
+    case 'produce': A('farmerB', 101, { expr: f < 1172 ? 'happy' : 'amazed', blush: true, L: 'present', R: f < 1172 ? 'hang' : 'up', look: 0.3, jump: f < 1172 ? 0 : 0.5 }, mw(-25.0, 0, 21.4)); break;
+    case 'wedding2': couple(0, mw(0, 0, -14.6)[2], { y: 1.4, lL: 'up', tR: 'up' }); for (let i = 0; i < 4; i++) horse(i, -20 + (f - 1228) * 0.6 - i * 2.6, -1.8 + i * 1.1); break;
+    case 'annual': { const m = Math.floor(Math.max(0, f - 1266) * 0.85), e = m < 12 ? 'laugh' : m < 24 ? 'amazed' : 'panic';
+      A('bav1', 41, { expr: e, sweat: m >= 24, lines: m >= 30 ? f * 0.6 : 0, L: m < 12 ? 'stein' : 'up', R: m < 24 ? 'hang' : 'up', look: 0 }, mw(-18.0, 0, 9.6));
+      guest('bav2', 121, mw(-19.1, 0, 9.9), { s: 0.8, ex: { s: 0.8 }, expr: m < 24 ? 'laugh' : 'amazed', jump: 0.5 }); guest('bav6', 122, mw(-16.9, 0, 9.9), { ex: { s: 0.75 }, expr: m < 24 ? 'yell' : 'amazed', jump: 0.5 }); break; }
+    case 'funny': A('bav1', 41, { expr: f < 1328 ? 'sly' : 'scheme', L: 'hang', R: 'steinLow', look: 0.0, headTilt: 6 }, mw(-10, 0, 2.9)); break;
+    case 'original': A('bav1', 41, { expr: f < 1366 ? 'curious' : 'shock', lines: f >= 1366 ? f * 0.6 : 0, sweat: f >= 1366, L: 'shrug', R: 'shrug', look: 0.3 }, mw(-12.9, 0, 1.65)); break;
+    case 'nexttime': A('lederhosen', 71, { expr: cyc(f, 71, ['laugh', 'yell', 'happy'], 20), L: 'point', R: 'stein', look: -0.4, jump: 0.4 }, md(-0.4, 0, 30.4)); A('dirndl', 72, { expr: f < 1566 ? 'curious' : 'smirk', L: 'hang', R: 'hip', look: -0.6 }, md(1.4, 0, 30.0)); break;
     case 'remember': A('dirndl', 72, { expr: 'smirk', L: 'up', R: 'hip', look: 0.2, headTilt: 5 }, md(1.4, 0, 30.0)); break;
   }
   return out;
@@ -163,9 +189,14 @@ export const actorsAt = (f, Tn) => {
 
 // ---------- 2D effects ----------
 const FX = (key, draw, pos, s, extra = {}) => ({ key, draw, x: pos[0], y: pos[1], z: pos[2], s, blob: false, shadow: false, order: 5, ...extra });
+const xStamp = (p, t) => { const g = p.g; g.save(); g.lineCap = 'round'; g.strokeStyle = 'rgba(20,10,10,.6)'; g.lineWidth = 120; g.beginPath(); g.moveTo(80, 230); g.lineTo(520, 700); g.moveTo(520, 230); g.lineTo(80, 700); g.stroke();
+  g.strokeStyle = '#e0202a'; g.lineWidth = 92; g.stroke(); g.fillStyle = '#e0202a'; g.fillRect(40, 790, 520, 120); g.fillStyle = '#ffffff'; g.font = 'bold 76px Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, 300, 852); g.restore(); };
 export const fxAt = (f, Tn) => { const S = shotAt(f), out = [], id = S.id;
   const dustAt = (x, z, k) => { const t = q(((f * 0.09 + k * 0.37) % 1), 3); out.push(FX('du' + k + t, (p) => Tn.fxDust(p, t, '#c8a878'), [x, 0.05, z], 0.5, { alpha: 0.8 })); };
-  if (['race', 'track', 'horses', 'original', 'crowd'].includes(id)) for (const a of actorsAt(f, Tn)) if (a.wide) { dustAt(a.x - 1.1, a.z + 0.2, Math.round(a.z * 3)); }
+  if (['race', 'track', 'horses', 'crowd', 'royal', 'enjoyW', 'wedding2'].includes(id)) for (const a of actorsAt(f, Tn)) if (a.wide) { dustAt(a.x - 1.1, a.z + 0.2, Math.round(a.z * 3)); }
+  const t0 = id === 'tents' ? 1396 : id === 'rides' ? 1414 : -1;
+  if (t0 > 0 && f >= t0) { const c = camAt(f), d = [c.look[0] - c.pos[0], c.look[1] - c.pos[1], c.look[2] - c.pos[2]], L = Math.hypot(...d), k = 2.6 / L, s = 1 + Math.max(0, 1 - (f - t0) / 4) * 0.7;
+    out.push(FX('x' + id, (p) => xStamp(p, 'NOT IN 1810'), [c.pos[0] + d[0] * k, c.pos[1] + d[1] * k - 1.2 * s, c.pos[2] + d[2] * k], s, { order: 9 })); }
   return out; };
 
 // ---------- 2D horse (side view, galloping, with rider), drawn on a wide 1300x1000 card ----------
@@ -219,8 +250,10 @@ const cowCard = (p, chew, blink, seed) => { const g = p.g, INK = '#17131a', lw =
   // prize rosette
   g.fillStyle = '#2e7ed0'; g.beginPath(); g.arc(420, 640, 46, 0, 7); g.fill(); g.stroke(); g.fillStyle = '#f2c84a'; g.beginPath(); g.arc(420, 640, 24, 0, 7); g.fill(); g.stroke();
   for (const dx of [-16, 16]) { g.fillStyle = '#2e7ed0'; g.beginPath(); g.moveTo(420 + dx - 12, 680); g.lineTo(420 + dx + 12, 680); g.lineTo(420 + dx + 6, 760); g.lineTo(420 + dx, 740); g.lineTo(420 + dx - 6, 760); g.closePath(); g.fill(); g.stroke(); }
-  const my = 575 + chew * 8; shape(() => g.ellipse(300 + (chew - 0.5) * 10, my, 92, 52, 0, 0, 7), '#f0b4aa');
-  g.fillStyle = INK; for (const s of [-1, 1]) { g.beginPath(); g.ellipse(300 + s * 32 + (chew - 0.5) * 10, my - 8, 10, 14, 0, 0, 7); g.fill(); }
+  // muzzle: one wide pink snout, two nostrils, a small chewing mouth line under it
+  shape(() => g.ellipse(300, 548, 96, 58, 0, 0, 7), '#f0b4aa');
+  g.fillStyle = '#7a3a38'; for (const s of [-1, 1]) { g.beginPath(); g.ellipse(300 + s * 34, 538, 11, 15, s * 0.25, 0, 7); g.fill(); }
+  g.strokeStyle = INK; g.lineWidth = 6; g.beginPath(); g.moveTo(272, 578 + chew * 4); g.quadraticCurveTo(300, 590 + chew * 6, 328, 578 + chew * 4); g.stroke(); g.fillStyle = INK;
   for (const s of [-1, 1]) { if (blink) { g.beginPath(); g.moveTo(300 + s * 52 - 16, 455); g.lineTo(300 + s * 52 + 16, 455); g.lineWidth = 7; g.stroke(); }
     else { g.beginPath(); g.arc(300 + s * 52, 455, 13, 0, 7); g.fill(); g.fillStyle = '#ffffff'; g.beginPath(); g.arc(300 + s * 52 + 4, 450, 4, 0, 7); g.fill(); g.fillStyle = INK; } }
   g.restore(); };

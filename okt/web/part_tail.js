@@ -65,11 +65,12 @@ const inkScene = fs(new THREE.ShaderMaterial({ uniforms: inkU, vertexShader: `va
     c = mix(c, vec3(1.), flash);
     c += (fract(sin(dot(vUv*res + seed, vec2(12.9898,78.233)))*43758.5453) - .5) * .008;
     gl_FragColor = vec4(c,1.); }` }));
-const dofU = { src: { value: rtInk.texture }, nd: { value: rtNd.texture }, res: { value: new THREE.Vector2(W, H) }, focus: { value: 5 }, cinf: { value: 0 }, near: { value: 1 } };
+const dofU = { src: { value: rtInk.texture }, nd: { value: rtNd.texture }, res: { value: new THREE.Vector2(W, H) }, focus: { value: 5 }, cinf: { value: 0 }, near: { value: 1 }, whip: { value: 0 } };
 const dofScene = fs(new THREE.ShaderMaterial({ uniforms: dofU, vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }`,
-  fragmentShader: `uniform sampler2D src, nd; uniform vec2 res; uniform float focus, cinf, near; varying vec2 vUv;
+  fragmentShader: `uniform sampler2D src, nd; uniform vec2 res; uniform float focus, cinf, near, whip; varying vec2 vUv;
   float coc(vec2 uv){ float d = texture2D(nd, uv).a; if (d <= 0.) d = 2000.; float k = 1. - focus/d; return k > 0. ? cinf*k : min(-k*cinf*near, cinf*1.4); }
   void main(){
+    if (whip > .5) { vec3 a = vec3(0.); for (int i=0;i<40;i++){ float t = (float(i)/39.-.5); a += texture2D(src, vUv + vec2(t*whip/res.x, 0.)).rgb; } gl_FragColor = linearToOutputTexel(vec4(a/40., 1.)); return; }
     float c0 = coc(vUv);
     if (cinf < .5 || c0 < .6) { gl_FragColor = linearToOutputTexel(vec4(texture2D(src, vUv).rgb, 1.)); return; }
     vec3 acc = vec3(0.); float wsum = 0.;
@@ -109,7 +110,9 @@ function worldState(Wd, f, L) {
   for (const c of clouds) { c.visible = !night && (L.clouds !== false); const o = c.userData.off; c.position.set(cp.x + o[0], o[1], cp.z + o[2]); }
   for (const g of glows) { g.visible = L.candles !== false; g.material.opacity = (L.candleGlow ?? 0.7) * (0.85 + 0.15 * Math.sin(f * 0.9 + g.id2 * 1.7)); }
   fair.visible = !!Wd.fair;
-  window.__crowd.mat.map = (Math.floor(f / 5) % 2 && Wd.cheer !== false) ? window.__crowd.B : window.__crowd.A;
+  window.__crowd.mat.map = Wd.cheer === false ? window.__crowd.T[0] : window.__crowd.T[Math.floor(f / 4) % 3];
+  window.__banner.visible = !Wd.fair; window.__mugs.set(Wd.mugs || 0);
+  if (Wd.map) setBoard(window.__map, JSON.stringify(Wd.map), (g, w, h) => drawMap(g, w, h, Wd.map));
   window.__wheel.rotation.z = -f * 0.006; window.__carousel.rotation.y = f * 0.02;
   confettiSys.visible = !!Wd.confetti; if (Wd.confetti) { const c0 = Wd.confetti, a = confettiSys.geometry.attributes.position, b0 = confettiSys.userData.base; const md = (v, n) => ((v % n) + n) % n;
     for (let i = 0; i < a.count; i++) { a.array[i * 3] = c0[0] + b0[i * 3] + 0.3 * Math.sin(f * 0.07 + i); a.array[i * 3 + 1] = c0[1] + md(b0[i * 3 + 1] - f * 0.035 * (0.7 + (i % 5) * 0.12), 8); a.array[i * 3 + 2] = c0[2] + b0[i * 3 + 2] + 0.3 * Math.cos(f * 0.05 + i); } a.needsUpdate = true; }
@@ -184,7 +187,7 @@ window.renderFrame = (f) => {
   inkU.px.value = 2.5; inkU.seed.value = (f * 7.13) % 97; inkU.flash.value = window.DEBUG_E ? -1 : (C.flash || 0); inkU.vig.value = L.vig ?? 0.22;
   renderer.setRenderTarget(rtInk); renderer.render(inkScene, fsCam);
   // lens
-  dofU.focus.value = D.focus; dofU.cinf.value = D.cinf; dofU.near.value = D.near ?? 1;
+  dofU.focus.value = D.focus; dofU.cinf.value = D.cinf; dofU.near.value = D.near ?? 1; dofU.whip.value = C.whip || 0;
   renderer.setRenderTarget(null); renderer.render(dofScene, fsCam);
   return true;
 };
