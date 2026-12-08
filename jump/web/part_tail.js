@@ -56,7 +56,7 @@ const inkScene = fs(new THREE.ShaderMaterial({ uniforms: inkU, vertexShader: `va
     c = mix(c, vec3(.012,.01,.014), e);
     if (flash < -0.5) c = vec3(e);
     vec3 bl = vec3(0.); for (int i=0;i<12;i++){ float a = float(i)*.5236; for (int j=1;j<=3;j++){ vec2 o = vec2(cos(a+float(j)), sin(a+float(j)))*float(j*j)*5./res*vec2(1.,res.x/res.y)*res.y/1920.*1.8;
-      vec3 sb = texture2D(col, vUv+o).rgb; float lb = dot(sb, vec3(.299,.587,.114)); bl += sb*smoothstep(.72, .98, lb)/float(j); } }
+      vec4 sn = texture2D(nd, vUv+o); if (dot(sn.rgb,sn.rgb) < .01 && sn.a > 0.) continue; vec3 sb = texture2D(col, vUv+o).rgb; float lb = dot(sb, vec3(.299,.587,.114)); bl += sb*smoothstep(.72, .98, lb)/float(j); } }
     c += bl/22.*bloom*.55;
     float l = dot(c, vec3(.299,.587,.114)); c = mix(vec3(l), c, sat);
     c = clamp(c, 0., 1.); c = mix(c, c*c*(3.-2.*c), .25);
@@ -117,7 +117,7 @@ function worldState(Wd, f, L) {
     m.position.y = m.userData.y0 + air; m.material.map = m.userData.T[pose]; }
   if (Wd.face) { const d = new THREE.Vector3(...Wd.face.dir).normalize(), q0 = new THREE.Quaternion().setFromUnitVectors(window.__swarm.p0, d), qs = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Wd.face.spin || 0); earthG.quaternion.copy(qs.multiply(q0)); }
   else earthG.rotation.set(0, Wd.earthRot ?? f * 0.002, 0.3);
-  earthCl.rotation.y = f * 0.0006 + 0.4; earthCl.visible = !Wd.noCl; earthCl.scale.setScalar(Wd.clS ?? 1); earthG.position.set(...(Wd.earthOff || [0, 0, 0]));
+  earthCl.rotation.y = Wd.clRot ?? (f * 0.0006 + 0.4); earthCl.visible = !Wd.noCl; earthCl.scale.setScalar(Wd.clS ?? 1); earthG.position.set(...(Wd.earthOff || [0, 0, 0]));
   { const S_ = window.__swarm, w = Wd.swarm; S_.mesh.visible = !!w; if (w) { S_.U.uT.value = f; S_.U.uHop.value = w.hop || 0; S_.U.uAir.value = w.air || 0; S_.U.uSz.value = w.sz || 0.09; S_.U.uPose.value = w.pose ?? 0; S_.U.uFloat.value = w.float || 0; S_.U.uSun.value.copy(skyU.sunDir.value); }
     for (const p of S_.pins) { p.visible = !!Wd.pins; if (Wd.pins) p.material.opacity = Wd.pins * (0.7 + 0.3 * Math.sin(f * 0.3 + p.id)); } }
   scaleG.visible = false; atomG.visible = true; moonM.visible = Wd.moon !== false;

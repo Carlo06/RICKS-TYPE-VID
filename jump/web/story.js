@@ -67,7 +67,7 @@ const C = {
   pcr: [K(263, pk(-0.9, 0.5, -0.4), pk(0, 1.1, -6.5), 54), K(288, pk(-0.6, 0.45, -0.9), pk(0, 1.0, -6.5), 54, 'linear')],
   cnt: [K(289, pk(0.75, 0.75, -2.0), pk(0.35, 1.55, -4.3), 50), K(313, pk(0.65, 0.7, -2.3), pk(0.35, 1.6, -4.3), 50, 'linear')],
   feet: [K(314, pk(0.25, 0.14, -1.7), pk(0, 0.36, -5.2), 36), K(340, pk(0.15, 0.16, -2.0), pk(0, 0.42, -5.2), 36, 'linear')],
-  pair: [K(341, pk(-3.4, 2.4, 2.6), pk(0.2, 2.2, -14), 60), K(366, pk(-2.2, 2.0, 1.8), pk(0.2, 2.2, -14), 60, 'linear')],
+  pair: [K(341, pk(-1.3, 0.22, 0.9), pk(0.1, 2.3, -9), 62), K(366, pk(-0.8, 0.28, 0.3), pk(0.1, 2.45, -9), 62, 'linear')],
   flt: [K(367, va(va(PP, vm(D, 0.55)), vm(TF, -1.9)), va(va(PP, vm(TF, 1.0)), vm(D, 0.25)), 52), K(420, va(va(PP, vm(D, 0.6)), vm(TF, -1.4)), va(va(PP, vm(TF, 1.2)), vm(D, 0.25)), 52, 'linear')],
   flt2: [K(421, va(va(PP, vm(D, 0.8)), vm(TF, -1.3)), va(PP, vm(TF, 1.0)), 52), K(483, va(S0, vm(vn([-0.25, 0.25, 1]), 30)), S0, 46, 'easeIn')],
   demo: [K(484, sd(-1.0, 2.0, 3.6), sd(0, 1.9, -3), 52), K(540, sd(-0.6, 1.9, 2.9), sd(0, 1.8, -3), 52, 'linear')],
@@ -79,7 +79,7 @@ const C = {
   m4: [K(719, fd(0, 2.5, 4), fd(0, 1, -30), 56), K(743, fd(0, 22, 26), fd(0, 0, -80), 56, 'easeOut')],
   tech: [K(744, k(-1.65, 1.75, 3.4), k(-1.6, 1.5, -2.0), 50), K(783, k(-1.6, 1.75, 2.6), k(-1.6, 1.55, -2.0), 50, 'linear')],
   plat: [K(915, pf(-14, 34, 40), pf(0, 0, -150), 52), K(975, pf(-5, 9, 8), pf(0, 0, -60), 52, 'smooth')],
-  rul: [K(976, pf(0.95, 0.9, -2.4), pf(0.85, 0.72, -5.4), 48), K(1031, pf(0.98, 0.88, -2.75), pf(0.85, 0.72, -5.4), 48, 'linear')],
+  rul: [K(976, pf(0.8, 0.95, -1.9), pf(0.75, 0.75, -5.4), 50), K(1031, pf(0.83, 0.93, -2.2), pf(0.75, 0.75, -5.4), 50, 'linear')],
   pj: [K(1032, pf(-2.4, 1.3, -1.0), pf(0, 1.3, -30), 56), K(1052, pf(-1.8, 1.6, -1.8), pf(0, 1.3, -30), 56, 'linear')],
   vis: [K(1053, s(4, 0.5, 25), s(5.5, 0.5, 0), 46), K(1070, s(4.6, 0.4, 22), s(6, 0.4, 0), 46, 'linear'), K(1080, s(9.2, -0.4, 4.5), s(9.8, -0.3, 0), 46, 'easeIn')],
   atom: [K(1081, at(0.6, 1.0, 11), at(0.6, 0.9, 0), 50), K(1120, at(0.5, 0.9, 8.6), at(0.5, 0.9, 0), 50, 'linear')],
@@ -105,12 +105,15 @@ const pullRig = (R, f, a, b, d0, d1, endCam, pw = 1, h0 = 0.0058) => { const t =
   const head = va(R.p, [0, h0, 0]), endLook = endCam ? endCam.look : S0, endPos = endCam ? endCam.pos : va(S0, vm(R.d, d1));
   const w2 = d1 > 3 ? E.smooth(clamp((dist - 2) / (d1 - 2))) : 0, w3 = d1 > 3 ? E.smooth(clamp((dist - 0.6) / (d1 * 0.6))) : 0;
   return { pos: lerp3(va(head, vm(R.d, dist)), endPos, w2), look: lerp3(head, endLook, w3), fov: 46, near: Math.max(0.0008, dist * 0.04) }; };
+const massCam = (f) => { const t = clamp((f - 784) / 126), e = 1 - (1 - t) * (1 - t), D_ = 0.045 * Math.pow(24 / 0.045, e), R_ = RIG_M, head = va(R_.p, [0, 0.0058, 0]), w = E.smooth(clamp((D_ - 4) / 14));
+  return { pos: va(va(head, vm(R_.d, D_)), vm(R_.u, D_ * 0.25)), look: va(head, vm(R_.u, -0.45 * Math.min(D_, ER) * w)), fov: 46, near: Math.min(0.25, Math.max(0.0008, D_ * 0.04)) }; };
+const camBasis = (cm) => { const fw = vn(vs(cm.look, cm.pos)), rt = vn(vx(fw, [0, 1, 0])), up = vx(rt, fw); return { fw, rt, up }; };
 const KICKS = [{ f: 0, a: 0.02 }, { f: 112, a: 0.03 }, { f: 319, a: 0.03 }, { f: 506, a: 0.02 }, { f: 556, a: 0.03 }, { f: 1034, a: 0.025 }, { f: 1367, a: 0.04 }, { f: 1595, a: 0.03 }, { f: 1803, a: 0.015 }];
 const WHIPS = [{ f: 216, s: 1 }, { f: 484, s: -1 }, { f: 641, s: 1 }, { f: 1181, s: -1 }, { f: 1666, s: 1 }, { f: 1709, s: -1 }];
 const yawAbout = (pos, look, a) => { const dx = look[0] - pos[0], dz = look[2] - pos[2], cs = Math.cos(a), sn = Math.sin(a); return [pos[0] + dx * cs - dz * sn, look[1], pos[2] + dx * sn + dz * cs]; };
 export const camAt = (f) => { const S = shotAt(f); let cm;
   if (S.id === 'spr') cm = orbitCam(f);
-  else if (S.id === 'mass') cm = pullRig(RIG_M, f, 784, 914, 0.045, 30, null, 2.2);
+  else if (S.id === 'mass') cm = massCam(f);
   else if (S.id === 'dis') cm = pullRig(RIG_D, f, 1761, 1800, 0.05, 0.09);
   else if (S.id === 'fin') cm = pullRig(RIG_F, f, 1801, 1914, 0.034, 34, CAM0, 1.8);
   else cm = camFromKeys(C[S.id], f, { kicks: KICKS });
@@ -164,7 +167,7 @@ export const worldAt = (f) => { const S = shotAt(f), W = {}, id = S.id;
   if (id === 'vis') W.earthOff = [0, 0, 0];
   if (id === 'q2') W.earthRot = 0.6 + f * 0.0025;
   if (['mass', 'dis'].includes(id)) W.earthRot = 0.3 + f * 0.0006;
-  if (id === 'fin') { W.face = face(0); const g_ = E.smooth(clamp((f - 1893) / 19)); if (g_ > 0) W.swarm = { pose: 0, sz: 0.085 * g_ }; }
+  if (id === 'fin') { W.face = face(0); W.clRot = 0.4 + (f - 1914) * 0.0006; const g_ = E.smooth(clamp((f - 1893) / 19)); if (g_ > 0) W.swarm = { pose: 0, sz: 0.085 * g_ }; }
   if (id === 'can') W.earthRot = 2.2 + f * 0.002;
   if (!['q2', 'not', 'mass'].includes(id)) W.moon = id === 'can' ? false : W.moon;
   // studio platform dips while the scientist is in the air; cutaway Earth recoils / returns
@@ -210,7 +213,7 @@ export const actorsAt = (f, Tn) => {
     case 'mass': { const p = RIG_M.p; A('jA', 21, { expr: f < 820 ? 'amazed' : f < 860 ? 'curious' : f < 894 ? 'happy' : 'smirk', L: f < 860 ? 'hang' : 'wave', R: f < 830 ? 'cheek' : 'up', wv: f * 0.4 }, [p[0], p[1], p[2]], { s: 0.006, blob: false, shadow: false, tint: '#ffffff', ground: p[1] }); break; }
     case 'dis': { const p = RIG_D.p; A('prof', 31, { expr: f < 1780 ? 'focused' : 'worried', L: 'hang', R: 'ruler', rulerLen: 22, look: 0.5, headTilt: 5 }, p, { s: 0.006, blob: false, shadow: false, tint: '#ffffff' }); break; }
     case 'fin': { const p = RIG_F.p; A('prof', 31, { expr: f < 1846 ? 'squint' : f < 1880 ? 'dead' : 'squint', L: 'hang', R: 'ruler', rulerLen: 9, look: 0.3, headTilt: f > 1880 ? 6 : 0 }, p, { s: 0.006, blob: false, shadow: false, tint: '#ffffff' }); break; }
-    case 'rul': { const y = bell(f, 1003, 16, 0.3); A('jA', 21, { expr: f < 1003 ? 'focused' : f < 1018 ? 'yell' : 'amazed', crouch: q(clamp(1 - Math.abs(f - 999) / 4) + (f < 995 ? 0.3 : 0), 2), L: y > 0.02 ? 'up' : 'hang', R: y > 0.02 ? 'up' : 'hang' }, pf(0.55, y, -5.35), { ground: 0 });
+    case 'rul': { const y = bell(f, 1003, 16, 0.3); A('jA', 21, { expr: f < 1003 ? 'focused' : f < 1018 ? 'yell' : 'amazed', crouch: q(clamp(1 - Math.abs(f - 999) / 4) + (f < 995 ? 0.3 : 0), 2), L: y > 0.02 ? 'up' : 'hang', R: y > 0.02 ? 'up' : 'hang' }, pf(0.38, y, -5.35), { ground: 0 });
       A('jH', 42, { expr: f < 1003 ? 'focused' : 'laugh', crouch: q(f < 1003 ? 0.4 : 0, 2), L: bell(f, 1004, 16, 1) > 0.05 ? 'up' : 'hang', R: bell(f, 1004, 16, 1) > 0.05 ? 'up' : 'hang' }, pf(-0.3, bell(f, 1004, 16, 0.3), -6.0), { ground: 0 }); break; }
     case 'pj': for (let i = 0; i < 9; i++) { const y = bell(f, 1034 + (i % 2), 14, 0.3); A(PEOPLE[i], 400 + i, { expr: y > 0.02 ? cyc(f, 400 + i, ['yell', 'amazed', 'laugh'], 8) : 'focused', crouch: y > 0.02 ? 0 : 0.5, L: y > 0.02 ? 'up' : 'hang', R: y > 0.02 ? 'up' : 'hang' }, pf(-3.2 + i * 0.85, y, -6 - (i % 3) * 0.8), { ground: 0 }); } break;
     case 'can': { const n = 10; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 + 0.3, hop = bell(((f - 1236 - i * 4) % 30 + 30) % 30, 0, 14, 0.9) * (f > 1236 + i * 4 ? 1 : 0), rr = ER + 0.05 + hop;
@@ -304,5 +307,6 @@ export const fxAt = (f, Tn) => { const S = shotAt(f), out = [], id = S.id;
     if (f >= 1296) label('cx', [['CANCEL OUT!', 130, '#f2d86a']], s(0, -2.6, 13), 4.2 * pop(f, 1296)); if (f >= 1306) label('cx2', [['NET PUSH ≈ 0', 110, '#ffffff']], s(0, -6.2, 13), 3.4 * pop(f, 1306)); }
   if (id === 'cel1' || id === 'cel2') out.push(FX('cf' + f, (p) => confFX(p, f, 3), id === 'cel1' ? pk(0, 0.1, -3.4) : st(0, 0.1, -10), 1.0, { order: 8, s: id === 'cel1' ? 1.05 : 2.0 }));
   if (id === 'fin' || id === 'dis') { const R_ = id === 'fin' ? RIG_F : RIG_D, t0 = id === 'fin' ? 1812 : 1770; if (f >= t0) { const side = vn(vx(R_.u, R_.d)); out.push(FX('ro' + q(pop(f, t0), 2), readoutFX, va(va(R_.p, vm(side, 0.0085)), vm(R_.u, 0.0045)), 0.0042 * pop(f, t0), { wide: true, order: 7 })); } }
-  if (id === 'mass' && f >= 890) label('ms', [['TINY!', 140, '#f2d86a']], va(RIG_M.p, vm(RIG_M.u, 0.03)), 0.01 * pop(f, 890));
+  if (id === 'mass' && f >= 894) { const cm = camAt(f), B = camBasis(cm), L = 0.6, sc = 0.15 * pop(f, 894), tgt = va(va(cm.pos, vm(B.fw, L)), vm(B.up, L * 0.2));
+    label('ms' + q(sc, 3), [['TINY!', 140, '#f2d86a']], va(tgt, vm(B.up, -455 * 0.00225 * sc)), sc); }
   return out; };

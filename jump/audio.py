@@ -294,7 +294,7 @@ place(sfx, whoosh(0.4), F(589), 0.4); place(sfx, jumpsw(0.3), F(597), 0.45); pla
 for fc in (641, 667, 693, 719): place(sfx, cheer(0.9, 1.1), F(fc), 0.35); place(sfx, jumpsw(0.25), F(fc) + 0.1, 0.25)
 place(sfx, whoosh(0.8), F(721), 0.35)
 place(sfx, ping(), F(760), 0.4); place(sfx, ding(), F(766), 0.35)
-place(sfx, whoosh(2.5), F(800), 0.35); place(sfx, wind(3.0, 0.4), F(830), 0.3); place(sfx, ping(), F(890), 0.3)
+place(sfx, whoosh(2.5), F(800), 0.35); place(sfx, wind(3.0, 0.4), F(830), 0.3); place(sfx, ping(), F(894), 0.3)
 place(sfx, murmur(2.4), F(915), 0.45); place(sfx, creak(0.4), F(952), 0.3); place(sfx, jumpsw(0.25), F(1003), 0.5); place(sfx, ding(), F(1007), 0.3); place(sfx, thump(), F(1019), 0.45)
 place(sfx, cheer(1.0, 1.2), F(1034), 0.4); place(sfx, land(0.6), F(1048), 0.6)
 place(sfx, whoosh(0.9), F(1054), 0.45); place(sfx, whoosh(0.3), F(1076), 0.5); place(sfx, shimmer(), F(1081), 0.5); place(sfx, ping(), F(1093), 0.45)

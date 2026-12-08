@@ -129,7 +129,7 @@ export const OUTFITS = {
   jI: { tunic: "#e8e4dc", pants: "#4a4f63", skin: "#e8b890", hair: "#d8d8dc", moustache: "#d8d8dc", hat: "beret", hatCol: "#2e5ea8", shoes: "#3a2a20", stout: true },
   jJ: { tunic: "#c8302a", pants: "#1e2236", skin: "#6a4028", cap: "#f2c84a", shoes: "#f1efe9" },
   jK: { tunic: "#5a8fc2", pants: "#3b3f52", skin: "#e8b890", hair: "#1a1418", dress: "#e86a9a", shoes: "#f1efe9" },
-  jL: { tunic: "#6aa84a", pants: "#2e3550", skin: "#8a5a3a", hair: "#1a1418", beard: "#1a1418", shoes: "#2b2b30", stout: true },
+  jL: { tunic: "#6aa84a", pants: "#2e3550", skin: "#8a5a3a", hair: "#1a1418", beard: "#3a2a24", shortBeard: true, shoes: "#2b2b30", stout: true },
   jM: { tunic: "#f2c84a", pants: "#2e3550", skin: "#c98a5a", hair: "#7a4a2a", hood: true, shoes: "#f1efe9" },
   prof: { tunic: "#f4f6f8", pants: "#4a4f63", skin: "#fbf7f2", hair: "#d8d8dc", coat: true, glasses: true, shoes: "#2b2b30", moustache: "#d8d8dc", tie: "#2e5ea8" },
   modern3: { tunic: "#c0453a", pants: "#3a4a6a", skin: "#fbf7f2", hair: "#2b211c", shoes: "#f1efe9" },
@@ -505,12 +505,13 @@ export const romanFront = (p, key, opts = {}) => {
     for (const s of [-1, 1]) p.ell(cx + s * 0.9 * H.a, hc - 0.1 * H.b, 0.22 * H.a, 0.3 * H.b, "#f4f1ea", 3 * u);
   }
   if (O.beard) {
-    const bd = blobPts(cx + 6 * u * facing, hc + 0.85 * H.b, { a: 0.62 * H.a, b: 0.75 * H.b, nTop: 2.4, nBot: 1.6, egg: -0.35, asym: 0, rot: 0, noise: 0.02, seed: seed + 4 });
+    const bd = O.shortBeard ? blobPts(cx + 6 * u * facing, hc + 0.98 * H.b, { a: 0.5 * H.a, b: 0.36 * H.b, nTop: 2.0, nBot: 1.7, egg: -0.2, asym: 0, rot: 0, noise: 0.01, seed: seed + 4 })
+      : blobPts(cx + 6 * u * facing, hc + 0.85 * H.b, { a: 0.62 * H.a, b: 0.75 * H.b, nTop: 2.4, nBot: 1.6, egg: -0.35, asym: 0, rot: 0, noise: 0.02, seed: seed + 4 });
     p.shadedFill(bd, O.beard, mul(O.beard, [0.86, 0.86, 0.92]), light, 0.6 * H.a, 0.3);
-    p.clip(bd, () => { for (let i = -3; i <= 3; i++) p.stroke([[cx + i * 9 * u, hc + 0.45 * H.b], [cx + i * 7 * u, hc + 1.35 * H.b]], 1.2 * u, "#c9c4bb"); });
+    if (!O.shortBeard) p.clip(bd, () => { for (let i = -3; i <= 3; i++) p.stroke([[cx + i * 9 * u, hc + 0.45 * H.b], [cx + i * 7 * u, hc + 1.35 * H.b]], 1.2 * u, "#c9c4bb"); });
     p.inkRing(bd, ow * 0.8, thick);
   }
-  faceFront(p, cx, hc, W, expr, facing, look, lid, helmet, skin, O.beard ? O.beard : O.moustache, !!O.stout);
+  faceFront(p, cx, hc, W, expr, facing, look, lid, helmet, skin, O.shortBeard ? (O.moustache || null) : O.beard ? O.beard : O.moustache, !!O.stout);
   if (O.brows) for (const s of [-1, 1]) p.ell(cx + 7 * u * facing + s * 14 * u, hc - 20 * u, 11 * u, 5 * u, O.brows, 2 * u);
   if (O.glasses) { const fx = cx + 7 * u * facing; for (const s of [-1, 1]) p.ell(fx + s * 13 * u, hc, 10.5 * u, 9.5 * u, null, 2.6 * u); p.stroke([[fx - 3 * u, hc - 2 * u], [fx + 3 * u, hc - 2 * u]], 2.4 * u); }
   if (opts.blush) for (const s of [-1, 1]) { const g = p.g; g.save(); g.globalAlpha = 0.35; p.ell(cx + 7 * u * facing + s * 24 * u, hc + 12 * u, 8 * u, 5 * u, "#ff7a7a", 0); g.restore(); }
@@ -528,7 +529,7 @@ export const romanFront = (p, key, opts = {}) => {
   if (opts.steam) { const ph = opts.steam; for (const sd of [-1, 1]) for (let k = 0; k < 3; k++) { const t = (ph * 0.35 + k / 3) % 1, x = cx + sd * (0.75 * H.a + t * 30 * u), y = hc - 0.75 * H.b - t * 40 * u, r = (7 + t * 10) * u;
     const g = p.g; g.save(); g.globalAlpha = 1 - t; p.ell(x, y, r, r * 0.8, "#ffffff", 2 * u); g.restore(); } }
   if (O.dead) { const fx = cx + 7 * u * facing; for (const s of [-1, 1]) p.arc(fx + s * 14 * u, hc + 7 * u, 9 * u, 4 * u, 20, 160, 1.6 * u); }
-  if (O.beard) { // re-draw the mouth over the beard for open mouths
+  if (O.beard && !O.shortBeard) { // re-draw the mouth over the beard for open mouths
     if (expr === "shock" || expr === "snore" || expr === "dead" || expr === "yell") p.ell(cx + 8 * u * facing, hc + 22 * u, 6 * u, 7 * u, "#5a1e28", 2 * u);
   }
   if (arms.some((a) => a.over)) { p.rot = tilt ? [rad(tilt), cx, hipY] : null; for (const a of arms) if (a.over) drawArm(a); }

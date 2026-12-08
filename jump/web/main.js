@@ -367,7 +367,7 @@ const stad = new THREE.Group(); stad.position.set(...PL.STAD); world.add(stad);
   const prof = [new THREE.Vector2(R0, 0)]; for (let i = 0; i < NT; i++) { prof.push(new THREE.Vector2(R0 + i * ST, (i + 1) * SH)); prof.push(new THREE.Vector2(R0 + (i + 1) * ST, (i + 1) * SH)); } prof.push(new THREE.Vector2(R0 + NT * ST, NT * SH + 4)); prof.push(new THREE.Vector2(R0 + NT * ST + 1, NT * SH + 4)); prof.push(new THREE.Vector2(R0 + NT * ST + 1, 0));
   const bowl = add(new THREE.LatheGeometry(prof, 96), toon({ color: '#b8bcc8', side: THREE.DoubleSide }), C0[0], 0, C0[2], stad, { cast: false });
   // ad boards
-  const adT = stdT(textT([['JUMP DAY  ★  WORLD JUMP  ★  3·2·1', 120]], { bg: '#1e3a8a', fg: '#ffd860', border: false, w: 2048, h: 200 }), -6, 1); adT.map.wrapS = THREE.RepeatWrapping;
+  const adT = stdT(textT([['3-2-1 JUMP! ★', 96]], { bg: '#1e3a8a', fg: '#ffd860', border: false, w: 1024, h: 200 }), -18, 1); adT.map.wrapS = THREE.RepeatWrapping;
   const ad = add(new THREE.CylinderGeometry(R0 - 1, R0 - 1, 1.0, 96, 1, true), adT, C0[0], 0.5, C0[2], stad, { cast: false }); ad.material.side = THREE.DoubleSide;
   for (let i = 0; i < NT; i++) { const r = R0 + i * ST + 0.9, y = (i + 1) * SH, n = Math.round(1.9 * 2 * r / 7.5); for (let k = 0; k <= n; k++) { const a = -1.9 + 3.8 * k / n;
       const m = crowdRow(stad, C0[0] + Math.sin(a) * r, C0[2] - Math.cos(a) * r, 7.8, -a, 1, 'stad', y - 0.15); } }
@@ -387,9 +387,11 @@ const plat = new THREE.Group(); plat.position.set(...PL.PLAT); world.add(plat);
   const cs = add(new THREE.PlaneGeometry(8000, 8000), new THREE.MeshBasicMaterial({ map: texR(cc, 14, 14), color: '#fff0e8' }), 0, -140, -300, plat, { cast: false }); cs.rotation.x = -Math.PI / 2; cs.userData.ndSkip = true;
   for (let z = -6, k = 0; z > -630; z -= 2.3 + k * 0.01, k++) { const dz = z - PC[2], w = 2 * Math.sqrt(Math.max(0, PR * PR - dz * dz)) - 6; if (w > 4) crowdRow(plat, 0, z, w, 0, 1.0 + Math.min(0.8, k * 0.004), 'plat'); }
   const rl = new THREE.Group(); rl.position.set(1.15, 0, -5.4); plat.add(rl); window.__ruler2 = rl;
-  const [rc, rg] = cvs(128, 1024); rg.fillStyle = '#f2c84a'; rg.fillRect(0, 0, 128, 1024); rg.fillStyle = '#2a2420'; for (let k = 0; k <= 50; k++) { const y = 1024 - k * 1024 / 50, L = k % 10 === 0 ? 70 : k % 5 === 0 ? 45 : 25; rg.fillRect(0, y - 2, L, 4); if (k % 10 === 0 && k) { rg.font = 'bold 34px Arial'; rg.fillText(String(k), 74, y + 12); } }
-  rg.fillStyle = '#d0202a'; rg.fillRect(0, 1024 - 30 * 1024 / 50 - 5, 128, 10);
-  add(box(0.16, 1.0, 0.04), toon({ map: P.tex(rc), color: '#ffffff' }), 0, 0.5, 0, rl); add(new THREE.PlaneGeometry(0.5, 0.17), stdT(textT([['30 cm', 140]], { bg: '#d0202a', fg: '#ffffff', border: false, w: 512, h: 160 })), 0.0, 1.14, 0.03, rl, { cast: false });
+  const RN = 60, [rc, rg] = cvs(128, 1024); rg.fillStyle = '#f2c84a'; rg.fillRect(0, 0, 128, 1024); rg.fillStyle = '#2a2420'; for (let k = 0; k <= RN; k++) { const y = 1024 - k * 1024 / RN, L = k % 10 === 0 ? 70 : k % 5 === 0 ? 45 : 25; rg.fillRect(0, y - 2, L, 4); if (k % 10 === 0 && k && k < RN) { rg.font = 'bold 34px Arial'; rg.fillText(String(k), 74, y + 12); } }
+  rg.fillStyle = '#d0202a'; rg.fillRect(0, 1024 - 30 * 1024 / RN - 5, 128, 10);
+  add(box(0.16, RN / 100, 0.04), toon({ map: P.tex(rc), color: '#ffffff' }), 0, RN / 200, 0, rl);
+  add(box(0.3, 0.008, 0.01), toon({ color: '#d0202a' }), -0.07, 0.30, 0.025, rl, { cast: false });
+  add(new THREE.PlaneGeometry(0.27, 0.09), stdT(textT([['30 cm', 140]], { bg: '#d0202a', fg: '#ffffff', border: false, w: 512, h: 160 })), -0.24, 0.30, 0.035, rl, { cast: false });
 }
 // ---- STUDIO (glass platform demo) ----
 const studio = new THREE.Group(); studio.position.set(...PL.STUDIO); world.add(studio);
@@ -538,7 +540,7 @@ const inkScene = fs(new THREE.ShaderMaterial({ uniforms: inkU, vertexShader: `va
     c = mix(c, vec3(.012,.01,.014), e);
     if (flash < -0.5) c = vec3(e);
     vec3 bl = vec3(0.); for (int i=0;i<12;i++){ float a = float(i)*.5236; for (int j=1;j<=3;j++){ vec2 o = vec2(cos(a+float(j)), sin(a+float(j)))*float(j*j)*5./res*vec2(1.,res.x/res.y)*res.y/1920.*1.8;
-      vec3 sb = texture2D(col, vUv+o).rgb; float lb = dot(sb, vec3(.299,.587,.114)); bl += sb*smoothstep(.72, .98, lb)/float(j); } }
+      vec4 sn = texture2D(nd, vUv+o); if (dot(sn.rgb,sn.rgb) < .01 && sn.a > 0.) continue; vec3 sb = texture2D(col, vUv+o).rgb; float lb = dot(sb, vec3(.299,.587,.114)); bl += sb*smoothstep(.72, .98, lb)/float(j); } }
     c += bl/22.*bloom*.55;
     float l = dot(c, vec3(.299,.587,.114)); c = mix(vec3(l), c, sat);
     c = clamp(c, 0., 1.); c = mix(c, c*c*(3.-2.*c), .25);
@@ -599,7 +601,7 @@ function worldState(Wd, f, L) {
     m.position.y = m.userData.y0 + air; m.material.map = m.userData.T[pose]; }
   if (Wd.face) { const d = new THREE.Vector3(...Wd.face.dir).normalize(), q0 = new THREE.Quaternion().setFromUnitVectors(window.__swarm.p0, d), qs = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Wd.face.spin || 0); earthG.quaternion.copy(qs.multiply(q0)); }
   else earthG.rotation.set(0, Wd.earthRot ?? f * 0.002, 0.3);
-  earthCl.rotation.y = f * 0.0006 + 0.4; earthCl.visible = !Wd.noCl; earthCl.scale.setScalar(Wd.clS ?? 1); earthG.position.set(...(Wd.earthOff || [0, 0, 0]));
+  earthCl.rotation.y = Wd.clRot ?? (f * 0.0006 + 0.4); earthCl.visible = !Wd.noCl; earthCl.scale.setScalar(Wd.clS ?? 1); earthG.position.set(...(Wd.earthOff || [0, 0, 0]));
   { const S_ = window.__swarm, w = Wd.swarm; S_.mesh.visible = !!w; if (w) { S_.U.uT.value = f; S_.U.uHop.value = w.hop || 0; S_.U.uAir.value = w.air || 0; S_.U.uSz.value = w.sz || 0.09; S_.U.uPose.value = w.pose ?? 0; S_.U.uFloat.value = w.float || 0; S_.U.uSun.value.copy(skyU.sunDir.value); }
     for (const p of S_.pins) { p.visible = !!Wd.pins; if (Wd.pins) p.material.opacity = Wd.pins * (0.7 + 0.3 * Math.sin(f * 0.3 + p.id)); } }
   scaleG.visible = false; atomG.visible = true; moonM.visible = Wd.moon !== false;
