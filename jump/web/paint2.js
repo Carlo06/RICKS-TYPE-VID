@@ -51,14 +51,15 @@ export function iris() {
   return c;
 }
 /** cartoon Earth: posterised oceans, continents, ice caps. Seamless. */
-export function earth() {
-  const w = 1024, h = 512, [c, g] = cv(w, h), fb = noise2(77), img = g.createImageData(w, h);
+let EARTH_C = null;
+export function earth() { if (EARTH_C) return EARTH_C;
+  const w = 2048, h = 1024, SC = 280, [c, g] = cv(w, h), fb = noise2(77), img = g.createImageData(w, h);
   for (let j = 0; j < h; j++) { const lat = Math.abs(j / h - 0.5) * 2; for (let i = 0; i < w; i++) {
-    const v = (fb(i / 140, j / 140, 5) * (w - i) + fb((i - w) / 140, j / 140, 5) * i) / w * 1.12 - 0.04; const p = (j * w + i) * 4; let col;
+    const v = (fb(i / SC, j / SC, 5) * (w - i) + fb((i - w) / SC, j / SC, 5) * i) / w * 1.12 - 0.04; const p = (j * w + i) * 4; let col;
     if (lat > 0.86) col = [240, 246, 252]; else if (v > 0.57) col = v > 0.66 && lat < 0.35 ? [222, 190, 120] : v > 0.62 ? [90, 160, 70] : [110, 185, 80];
     else col = v > 0.5 ? [70, 160, 210] : [40, 110, 190];
     img.data[p] = col[0]; img.data[p + 1] = col[1]; img.data[p + 2] = col[2]; img.data[p + 3] = 255; } }
-  g.putImageData(img, 0, 0); return c;
+  g.putImageData(img, 0, 0); EARTH_C = c; return c;
 }
 export function clouds() {
   const w = 1024, h = 512, [c, g] = cv(w, h), fb = noise2(91), img = g.createImageData(w, h);

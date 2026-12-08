@@ -112,11 +112,18 @@ function worldState(Wd, f, L) {
   for (const m of crowdRows) { const C_ = (Wd.crowd || {})[m.userData.grp] || { air: 0, pose: 2 }; const k = m.userData.k;
     let air = C_.air || 0, pose = C_.pose ?? 2;
     if (C_.chaos) { const ph = (f * 0.11 + k * 0.73) % 1, j = Math.max(0, Math.sin(ph * Math.PI * 2)); air = j * 0.5; pose = j > 0.1 ? (k % 2 ? 3 : 1) : 0; }
+    if (C_.hop) { const j = Math.abs(Math.sin(f * 0.21 + k * 0.9)); air = j * C_.hop; pose = j > 0.2 ? (C_.arr ? 5 + (k % 2) : 1 + (k % 2) * 2) : 0; }
     if (C_.cheer) { pose = (Math.floor(f / 4) + k) % 2 ? 2 : 4; air = Math.abs(Math.sin(f * 0.25 + k)) * 0.12; }
     m.position.y = m.userData.y0 + air; m.material.map = m.userData.T[pose]; }
-  earthG.rotation.y = Wd.earthRot ?? f * 0.002; earthCl.rotation.y = (Wd.earthRot ?? f * 0.002) * 0.3 + 0.4; earthG.position.set(...(Wd.earthOff || [0, 0, 0]));
-  window.__scale(Wd.tilt || 0); for (const { e, k } of electrons) { const a = f * (0.09 + k * 0.03) + k * 2; e.position.set(3.2 * Math.cos(a), 3.2 * 0.55 * Math.sin(a), 0); }
-  window.__orbit.visible = !!Wd.orbit;
+  if (Wd.face) { const d = new THREE.Vector3(...Wd.face.dir).normalize(), q0 = new THREE.Quaternion().setFromUnitVectors(window.__swarm.p0, d), qs = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Wd.face.spin || 0); earthG.quaternion.copy(qs.multiply(q0)); }
+  else earthG.rotation.set(0, Wd.earthRot ?? f * 0.002, 0.3);
+  earthCl.rotation.y = f * 0.0006 + 0.4; earthCl.visible = !Wd.noCl; earthCl.scale.setScalar(Wd.clS ?? 1); earthG.position.set(...(Wd.earthOff || [0, 0, 0]));
+  { const S_ = window.__swarm, w = Wd.swarm; S_.mesh.visible = !!w; if (w) { S_.U.uT.value = f; S_.U.uHop.value = w.hop || 0; S_.U.uAir.value = w.air || 0; S_.U.uSz.value = w.sz || 0.09; S_.U.uPose.value = w.pose ?? 0; S_.U.uFloat.value = w.float || 0; S_.U.uSun.value.copy(skyU.sunDir.value); }
+    for (const p of S_.pins) { p.visible = !!Wd.pins; if (Wd.pins) p.material.opacity = Wd.pins * (0.7 + 0.3 * Math.sin(f * 0.3 + p.id)); } }
+  scaleG.visible = false; atomG.visible = true; moonM.visible = Wd.moon !== false;
+  for (const { e, k } of electrons) { const a = f * (0.09 + k * 0.03) + k * 2; e.position.set(3.2 * Math.cos(a), 3.2 * 0.55 * Math.sin(a), 0); }
+  window.__orbit.visible = false; window.__orbit.parent.children.forEach((o) => { if (o.isSprite || (o.geometry && o.geometry.type === 'SphereGeometry' && o.material.isMeshBasicMaterial)) o.visible = false; });
+  window.__cutG.position.y = Wd.cutDy || 0; window.__gp.position.y = 1.1 - (Wd.gpDip || 0); window.__bigGlobe.rotation.y = f * 0.012; window.__ruler2.visible = !!Wd.ruler2;
   if (Wd.bill) setBoard(window.__bill, JSON.stringify(Wd.bill), (g, w, h) => drawBill(g, w, h, Wd.bill));
   if (Wd.chalk) setBoard(window.__chalk, JSON.stringify(Wd.chalk), (g, w, h) => drawChalk(g, w, h, Wd.chalk));
   if (Wd.clock) setBoard(window.__clock, JSON.stringify(Wd.clock), (g, w, h) => drawClock(g, w, h, Wd.clock));
@@ -161,7 +168,7 @@ window.renderFrame = (f) => {
   const S = shotAt(f), L = lightFor(S, f), C = camAt(f);
   applyLight(L, f);
   camera.position.set(...C.pos); camera.up.set(0, 1, 0); camera.lookAt(...C.look); camera.rotateZ(rx(C.roll || 0));
-  camera.fov = C.fov; camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+  camera.fov = C.fov; camera.near = C.near || 0.08; camera.updateProjectionMatrix(); camera.updateMatrixWorld();
   const W_ = worldAt(f); worldState(W_, f, L);
   placeSun(L, new THREE.Vector3(...(C.shadowAt || C.look)));
   drawActors([...actorsAt(f, T), ...fxAt(f, T)], camera);

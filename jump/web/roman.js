@@ -124,6 +124,13 @@ export const OUTFITS = {
   jD: { tunic: "#8a5ad0", pants: "#2e3550", skin: "#fbf7f2", hair: "#c88a3a", shoes: "#f1efe9" },
   jE: { tunic: "#2b2f3a", pants: "#2b2f3a", skin: "#fbf7f2", hair: "#6a6a72", tie: "#d0303a", shoes: "#151518" },
   jF: { tunic: "#e86a9a", pants: "#3b3f52", skin: "#fbf7f2", hair: "#2b211c", dress: "#e86a9a", shoes: "#f1efe9" },
+  jG: { tunic: "#f08a3a", pants: "#2e3550", skin: "#c98a5a", hair: "#1a1418", shoes: "#f1efe9" },
+  jH: { tunic: "#3ab0b0", pants: "#3b3f52", skin: "#8a5a3a", hair: "#1a1418", dress: "#f2c84a", braids: "#1a1418", shoes: "#5a3b2a" },
+  jI: { tunic: "#e8e4dc", pants: "#4a4f63", skin: "#e8b890", hair: "#d8d8dc", moustache: "#d8d8dc", hat: "beret", hatCol: "#2e5ea8", shoes: "#3a2a20", stout: true },
+  jJ: { tunic: "#c8302a", pants: "#1e2236", skin: "#6a4028", cap: "#f2c84a", shoes: "#f1efe9" },
+  jK: { tunic: "#5a8fc2", pants: "#3b3f52", skin: "#e8b890", hair: "#1a1418", dress: "#e86a9a", shoes: "#f1efe9" },
+  jL: { tunic: "#6aa84a", pants: "#2e3550", skin: "#8a5a3a", hair: "#1a1418", beard: "#1a1418", shoes: "#2b2b30", stout: true },
+  jM: { tunic: "#f2c84a", pants: "#2e3550", skin: "#c98a5a", hair: "#7a4a2a", hood: true, shoes: "#f1efe9" },
   prof: { tunic: "#f4f6f8", pants: "#4a4f63", skin: "#fbf7f2", hair: "#d8d8dc", coat: true, glasses: true, shoes: "#2b2b30", moustache: "#d8d8dc", tie: "#2e5ea8" },
   modern3: { tunic: "#c0453a", pants: "#3a4a6a", skin: "#fbf7f2", hair: "#2b211c", shoes: "#f1efe9" },
   modern4: { tunic: "#f4f2ec", pants: "#5a3a22", skin: "#fbf7f2", braces: "#5a3a22", vest: "#2a4a3a", hat: "tyrol", hatCol: "#5a4a3a", moustache: "#5a3a22", shoes: "#3a2a20", stout: true },
@@ -315,6 +322,8 @@ export const romanFront = (p, key, opts = {}) => {
       case "cross": return { pts: [s, [X(2), s[1] + 0.38 * HH], [tcx - side * 0.45 * T.a, s[1] + 0.32 * HH]], front: true };
       case "reach": { const lf = (opts.lift || 0) * 0.62 * HH; return { pts: [s, [X(42), s[1] - 0.12 * HH - lf * 0.6], [X(82), s[1] - 0.5 * HH - lf]], front: false }; }
       case "cheek": return { pts: [s, [X(16), s[1] + 0.05 * HH], [cx + side * (H.a + 2 * u), hc + 0.25 * H.b]], front: false };
+      case "count": return { pts: [s, [X(18), s[1] - 0.22 * HH], [X(16), s[1] - 0.62 * HH]], front: false, fingers: opts.n || 1 };
+      case "ruler": return { pts: [s, [X(14), s[1] + 0.22 * HH], [X(30), s[1] + 0.08 * HH]], front: false, ruler: opts.rulerLen || 40 };
       case "thumb": return { pts: [s, [X(20), s[1] + 0.12 * HH], [X(44), s[1] - 0.12 * HH]], front: false, thumb: true };
       case "phone": return { pts: [s, [X(16), s[1] - 0.32 * HH], [X(-2), hc - 1.35 * H.b]], front: false, phone: true, over: true };
       case "cover": return { pts: [s, [X(10), s[1] + 0.12 * HH], [cx + side * 0.38 * H.a + 7 * u * facing, hc - 0.02 * H.b]], front: false, over: true };
@@ -353,6 +362,8 @@ export const romanFront = (p, key, opts = {}) => {
     const [hx, hy] = a.pts[2];
     p.dot(hx, hy, 5.5 * u);
     if (a.finger) { const dx = a.pts[2][0] - a.pts[1][0], dy = a.pts[2][1] - a.pts[1][1], l = Math.hypot(dx, dy); p.stroke([[hx, hy], [hx + dx / l * 14 * u, hy + dy / l * 14 * u]], 2.6 * u); }
+    if (a.fingers) { for (let k = 0; k < a.fingers; k++) { const an = a.fingers === 1 ? 0 : a.fingers === 2 ? (k ? 0.22 : -0.22) : (k - 1) * 0.36; const L_ = 30 * u, fx_ = hx + Math.sin(an) * L_, fy_ = hy - 4 * u - Math.cos(an) * L_; p.stroke([[hx, hy - 4 * u], [fx_, fy_]], 9.5 * u, INK); p.stroke([[hx, hy - 4 * u], [fx_, fy_]], 6.5 * u, opts.skin ?? O.skin ?? SKIN); } p.ell(hx, hy, 9 * u, 8 * u, opts.skin ?? O.skin ?? SKIN, 2.4 * u); }
+    if (a.ruler) { const L = a.ruler * u, sd = Math.sign(hx - cx) || 1; p.poly(rrect(Math.min(hx - sd * 2 * u, hx + sd * L), hy - 5 * u, Math.max(hx - sd * 2 * u, hx + sd * L), hy + 1 * u, 1 * u), "#f2c84a", 1.6 * u); for (let k = 1; k < 6; k++) p.stroke([[hx + sd * k * L / 6, hy - 5 * u], [hx + sd * k * L / 6, hy - 3 * u]], 0.8 * u); }
     if (a.thumb) p.stroke([[hx, hy], [hx + Math.sign(hx - cx) * 6 * u, hy - 12 * u]], 2.6 * u);
     if (a.spoon) { p.stroke([[hx, hy], [hx - Math.sign(hx - cx) * 26 * u, hy - 8 * u]], 3 * u, "#c9ccd6"); p.ell(hx - Math.sign(hx - cx) * 30 * u, hy - 9 * u, 8 * u, 5 * u, opts.spoonCol || "#e8e2d0", 2 * u); }
     if (a.vial) { const vp = rrect(hx - 7 * u, hy - 34 * u, hx + 7 * u, hy + 6 * u, 5 * u); p.poly(vp, "#d22a2a", 2.2 * u); p.poly(rrect(hx - 5 * u, hy - 42 * u, hx + 5 * u, hy - 32 * u, 2 * u), "#8a5a34", 1.6 * u); p.ell(hx - 3 * u, hy - 22 * u, 2 * u, 6 * u, "#ffb0b0", 0); }

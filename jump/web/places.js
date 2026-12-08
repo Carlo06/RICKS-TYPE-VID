@@ -4,3 +4,5 @@ export const SCALE = { c: [5080, 0, 0], half: 13, hang: 7 };   // balance-scale 
 export const ATOM = [5000, 300, 0];
 export const SUN = [4930, 0, -45];                       // sun for the orbit shot
 export const STAGE = [15000, 0, 6];                     // stage faces -z (toward the crowd)
+export const PARK = [20000, 0, 0]; export const BEACH = [25000, 0, 0]; export const STAD = [30000, 0, 0];
+export const PLAT = [35000, 0, 0]; export const STUDIO = [40000, 0, 0]; export const CUT = [45000, 0, 0]; export const CR = 3;

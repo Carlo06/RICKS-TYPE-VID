@@ -18,21 +18,23 @@ const dynBoard = (w, h, pw, ph, parent, x, y, z, ry = 0, mat = 'std') => { const
 const setBoard = (o, key, fn) => { if (o.key === key) return; o.key = key; o.g.save(); fn(o.g, o.c.width, o.c.height); o.g.restore(); o.t.needsUpdate = true; };
 
 // ---- crowd texture (modern people), 3 poses: 0 crouched, 1 arms up (jump), 2 cheering / mixed ----
-const crowdT = (seed, v) => { const [c, g] = cvs(2048, 256), r = P.rng(seed); const cols = ['#d8463a', '#f2c84a', '#3a8ad0', '#4f9a6a', '#8a5ad0', '#e86a9a', '#2b2f3a', '#f4f2ec', '#e08a3a', '#3ab0b0', '#5a6a8a'];
+const crowdT = (seed, v, arr = false) => { const [c, g] = cvs(2048, 256), r = P.rng(seed); const cols = ['#d8463a', '#f2c84a', '#3a8ad0', '#4f9a6a', '#8a5ad0', '#e86a9a', '#2b2f3a', '#f4f2ec', '#e08a3a', '#3ab0b0', '#5a6a8a'];
   for (let row = 0; row < 3; row++) for (let i = 0; i < 64; i++) { const x = (i + r() * 0.6) * 2048 / 64 + row * 11, s = 0.85 + row * 0.12 + r() * 0.15, col = cols[Math.floor(r() * cols.length)];
-    const ph = v === 2 ? Math.floor(r() * 3) : v, cr = ph === 0 ? 14 * s : 0, y = 120 + row * 38 + cr, hair = ['#2b211c', '#7a4a2a', '#c88a3a', '#1a1418', '#d8d8dc'][Math.floor(r() * 5)], mk = Math.floor(r() * 3);
+    const ph = v === 2 ? Math.floor(r() * 3) : v === 3 ? (r() < 0.15 ? 2 : 3) : v, cr = ph === 0 ? 14 * s : 0, y = 120 + row * 38 + cr, hair = ['#2b211c', '#7a4a2a', '#c88a3a', '#1a1418', '#d8d8dc'][Math.floor(r() * 5)], mk = Math.floor(r() * 3);
     g.lineWidth = 3; g.strokeStyle = '#1a1418'; g.fillStyle = col; g.beginPath(); g.ellipse(x, y + 38 * s, 14 * s, (ph === 0 ? 22 : 30) * s, 0, 0, 7); g.fill(); g.stroke(); g.lineCap = 'round';
-    if (ph !== 0) { const sw = ph === 2 ? 6 * s : 0; g.beginPath(); g.moveTo(x - 10 * s, y + 20 * s); g.lineTo(x - 18 * s - sw, y - 18 * s); g.moveTo(x + 10 * s, y + 20 * s); g.lineTo(x + 18 * s + sw, y - 18 * s); g.lineWidth = 7 * s; g.strokeStyle = '#1a1418'; g.stroke(); g.lineWidth = 4.5 * s; g.strokeStyle = col; g.stroke(); g.lineWidth = 3; g.strokeStyle = '#1a1418'; }
+    if (ph === 3) { g.beginPath(); g.moveTo(x - 11 * s, y + 22 * s); g.lineTo(x - 15 * s, y + 52 * s); g.moveTo(x + 11 * s, y + 22 * s); g.lineTo(x + 15 * s, y + 52 * s); g.lineWidth = 7 * s; g.strokeStyle = '#1a1418'; g.stroke(); g.lineWidth = 4.5 * s; g.strokeStyle = col; g.stroke(); g.lineWidth = 3; g.strokeStyle = '#1a1418'; }
+    else if (ph !== 0) { const sw = ph === 2 ? 6 * s : 0; g.beginPath(); g.moveTo(x - 10 * s, y + 20 * s); g.lineTo(x - 18 * s - sw, y - 18 * s); g.moveTo(x + 10 * s, y + 20 * s); g.lineTo(x + 18 * s + sw, y - 18 * s); g.lineWidth = 7 * s; g.strokeStyle = '#1a1418'; g.stroke(); g.lineWidth = 4.5 * s; g.strokeStyle = col; g.stroke(); g.lineWidth = 3; g.strokeStyle = '#1a1418'; }
     g.fillStyle = '#f8f2ea'; g.beginPath(); g.ellipse(x, y, 13 * s, 15 * s, 0, 0, 7); g.fill(); g.stroke(); g.fillStyle = hair; g.beginPath(); g.ellipse(x, y - 9 * s, 13 * s, 8 * s, 0, Math.PI, 0); g.fill(); g.fillStyle = '#1a1418';
     if (ph === 1 && mk === 0) { g.beginPath(); g.arc(x - 5 * s, y - 1, 2.6 * s, 0, 7); g.arc(x + 5 * s, y - 1, 2.6 * s, 0, 7); g.fill(); g.beginPath(); g.ellipse(x, y + 7 * s, 3.5 * s, 4.5 * s, 0, 0, 7); g.fill(); }
     else if (ph === 0) { g.lineWidth = 2.4; g.beginPath(); g.moveTo(x - 8 * s, y - 1); g.lineTo(x - 2 * s, y); g.moveTo(x + 2 * s, y); g.lineTo(x + 8 * s, y - 1); g.moveTo(x - 4 * s, y + 7 * s); g.lineTo(x + 4 * s, y + 7 * s); g.stroke(); g.lineWidth = 3; }
-    else { g.beginPath(); g.arc(x - 5 * s, y - 1, 2.4 * s, 0, 7); g.arc(x + 5 * s, y - 1, 2.4 * s, 0, 7); g.fill(); g.fillStyle = '#5a1e28'; g.beginPath(); g.arc(x, y + 4 * s, 6 * s, 0, Math.PI); g.closePath(); g.fill(); } }
+    else { g.beginPath(); g.arc(x - 5 * s, y - 1, 2.4 * s, 0, 7); g.arc(x + 5 * s, y - 1, 2.4 * s, 0, 7); g.fill(); g.fillStyle = '#5a1e28'; g.beginPath(); g.arc(x, y + 4 * s, 6 * s, 0, Math.PI); g.closePath(); g.fill(); }
+    if (arr && row === 2 && i % 2 === 0) { const ay = y + 76 * s; g.fillStyle = '#ff3a3a'; g.strokeStyle = '#1a1418'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(x - 3 * s, ay); g.lineTo(x + 3 * s, ay); g.lineTo(x + 3 * s, ay + 10 * s); g.lineTo(x + 8 * s, ay + 10 * s); g.lineTo(x, ay + 19 * s); g.lineTo(x - 8 * s, ay + 10 * s); g.lineTo(x - 3 * s, ay + 10 * s); g.closePath(); g.fill(); g.stroke(); } }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; return t; };
-const CT = [crowdT(21, 0), crowdT(21, 1), crowdT(21, 2), crowdT(37, 1), crowdT(37, 2)];
+const CT = [crowdT(21, 0), crowdT(21, 1), crowdT(21, 2), crowdT(37, 1), crowdT(37, 2), crowdT(21, 1, true), crowdT(37, 1, true), crowdT(21, 3)];
 const crowdRows = []; // {mesh, group, base y, phase}
-const crowdRow = (parent, x, z, w, ry = 0, sc = 1, grp = 'city') => { const mat = new THREE.MeshStandardMaterial({ map: CT[0].clone(), transparent: true, alphaTest: 0.4, side: THREE.DoubleSide, roughness: 1 });
+const crowdRow = (parent, x, z, w, ry = 0, sc = 1, grp = 'city', yb = 0) => { const mat = new THREE.MeshStandardMaterial({ map: CT[0].clone(), transparent: true, alphaTest: 0.4, side: THREE.DoubleSide, roughness: 1 });
   mat.map.repeat.set(w / (16 * sc), 1); mat.map.offset.x = (crowdRows.length * 0.37) % 1; mat.map.needsUpdate = true;
-  const m = add(new THREE.PlaneGeometry(w, 2.0 * sc), mat, x, 1.0 * sc, z, parent, { cast: false }); m.rotation.y = ry; m.userData.ndSkip = true; m.userData.y0 = 1.0 * sc; m.userData.grp = grp; m.userData.k = crowdRows.length; crowdRows.push(m); return m; };
+  const m = add(new THREE.PlaneGeometry(w, 2.0 * sc), mat, x, yb + 1.0 * sc, z, parent, { cast: false }); m.rotation.y = ry; m.userData.ndSkip = true; m.userData.y0 = yb + 1.0 * sc; m.userData.grp = grp; m.userData.k = crowdRows.length; crowdRows.push(m); return m; };
 
 // ---- generic tree ----
 const treeAt = (parent, x, z, s = 1) => { const g = new THREE.Group(); g.position.set(x, 0, z); g.scale.setScalar(s); parent.add(g); add(new THREE.CylinderGeometry(0.12, 0.18, 2.4, 7), MAT.trunk, 0, 1.2, 0, g);
@@ -49,7 +51,7 @@ const facadeT = (seed, wall, glassC, floors, cols, shop) => { const [c, g] = cvs
   return c; };
 const WALLS = ['#e8d4b8', '#c8d8e8', '#f0c8b0', '#d8e8d0', '#e8e0f0', '#f2e2a8', '#c0c4cc', '#e8b8a8', '#b8c8d8'];
 const SHOPS = [['CAFE', '#c8302a'], ['BAKERY', '#2e7ed0'], ['BOOKS', '#3a9a5a'], ['PIZZA', '#e08a3a'], ['FLOWERS', '#e86a9a'], ['MARKET', '#2b6a8a'], ['GYM', '#8a5ad0'], ['DELI', '#c8302a']];
-const bld = (x, z, w, d, h, i, side) => { const g = new THREE.Group(); g.position.set(x, 0, z); city.add(g); const floors = Math.max(3, Math.round(h / 3.4)), cols = Math.max(2, Math.round(d / 3.2));
+const z0r = (z) => z; const bld = (x, z, w, d, h, i, side) => { const g = new THREE.Group(); g.position.set(x, 0, z); city.add(g); const floors = Math.max(3, Math.round(h / 3.4)), cols = Math.max(2, Math.round(d / 3.2));
   const fm = toon({ map: P.tex(facadeT(40 + i, WALLS[i % WALLS.length], ['#5a7898', '#6a88a8', '#4a6888'][i % 3], floors, cols, true)) }), wm = toon({ map: texR(P.plaster(8 + i, 30), 2, 4), color: WALLS[i % WALLS.length] });
   const geo = box(w, h, d); const m = new THREE.Mesh(geo, [wm, wm, toon({ color: '#9a9aa2' }), wm, wm, wm]); m.position.y = h / 2; m.castShadow = m.receiveShadow = true; g.add(m);
   // street-facing facade plane (faces the road)
@@ -58,6 +60,7 @@ const bld = (x, z, w, d, h, i, side) => { const g = new THREE.Group(); g.positio
   const [nm, nc] = SHOPS[i % SHOPS.length]; const aw = add(box(1.3, 0.12, d * 0.8), toon({ color: nc }), -side * (w / 2 + 0.65), 3.3, 0, g); aw.rotation.z = side * 0.25;
   const sg = add(new THREE.PlaneGeometry(d * 0.6, 0.7), stdT(textT([[nm, 150]], { bg: nc, fg: '#ffffff', border: false, w: 1024, h: 200 })), -side * (w / 2 + 0.05), 3.9, 0, g, { cast: false }); sg.rotation.y = -side * Math.PI / 2;
   const door = add(new THREE.PlaneGeometry(d * 0.7, 2.6), toon({ color: '#3a4a5a', roughness: 0.3 }), -side * (w / 2 + 0.03), 1.3, 0, g, { cast: false }); door.rotation.y = -side * Math.PI / 2;
+  if (i % 3 !== 2 && z0r(z) > -200) for (let rz = -d / 2 + 1.2; rz < d / 2 - 0.8; rz += 1.9) crowdRow(g, -side * 1.5, rz, w - 4.5, 0, 1, 'roof', h + 0.4);
   if (i % 2 === 0) { add(box(1.4, 1.0, 1.4), toon({ color: '#a8acb4' }), 0, h + 0.9, d * 0.2, g); add(new THREE.CylinderGeometry(0.7, 0.7, 1.6, 12), toon({ color: '#8a6a4a' }), w * 0.2, h + 1.2, -d * 0.25, g); }
   return g; };
 { const g0 = add(new THREE.PlaneGeometry(3000, 3000), toon({ color: '#8a8a90' }), 0, -0.02, 0, city, { cast: false }); g0.rotation.x = -Math.PI / 2;
@@ -116,7 +119,7 @@ const cls = new THREE.Group(); cls.position.set(...PL.CLASS); world.add(cls);
   add(box(20, 1.0, 0.1), toon({ color: '#8a6a4a' }), 0, 0.5, -4.0, cls); // wainscot
   add(box(6.6, 3.4, 0.14), MAT.woodD, 0, 2.6, -3.98, cls); window.__chalk = dynBoard(6.2, 3.0, 1600, 774, cls, 0, 2.6, -3.88, 0, 'basic'); add(box(6.4, 0.08, 0.2), MAT.woodD, 0, 1.05, -3.8, cls);
   // wall clock (left of board)
-  add(new THREE.CylinderGeometry(0.62, 0.62, 0.1, 40), toon({ color: '#2b2f3a' }), -4.6, 3.6, -3.98, cls).rotation.x = Math.PI / 2; window.__clock = dynBoard(1.1, 1.1, 512, 512, cls, -4.6, 3.6, -3.9, 0, 'basic');
+  add(new THREE.CylinderGeometry(0.5, 0.5, 0.1, 40), toon({ color: '#2b2f3a' }), -2.6, 4.95, -3.98, cls).rotation.x = Math.PI / 2; window.__clock = dynBoard(0.9, 0.9, 512, 512, cls, -2.6, 4.95, -3.9, 0, 'basic');
   // poster (right)
   add(new THREE.PlaneGeometry(1.6, 2.0), stdT(textT([['GRAVITY', 90], ['F = G m1 m2 / r²', 56], ['NEWTON\'S 3RD LAW', 54], ['EVERY PUSH HAS', 54], ['A PUSH BACK', 54]], { bg: '#f6f0dc', fg: '#2e4a7a', bd: '#2e4a7a', w: 800, h: 1000 })), 4.6, 2.9, -4.02, cls, { cast: false });
   // side windows with daylight
