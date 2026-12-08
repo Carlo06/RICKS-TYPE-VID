@@ -240,7 +240,7 @@ const customHat = (p, kind, H, cx, hc, light, u, ow, thick, col = "#2b2b33") => 
     const d = [[cx - 0.6 * H.a, crown + 0.36 * H.b], [cx - 0.5 * H.a, crown - 0.3 * H.b], [cx, crown - 0.45 * H.b], [cx + 0.5 * H.a, crown - 0.3 * H.b], [cx + 0.6 * H.a, crown + 0.36 * H.b]];
     p.shadedFill(d, col, mul(col, [0.7, 0.7, 0.75]), light, 0.7 * H.a, 0.4); p.inkRing(d, ow * 0.85, thick);
     p.band([[cx - 0.58 * H.a, crown + 0.22 * H.b], [cx + 0.58 * H.a, crown + 0.22 * H.b]], "#c9a040", 6 * u, 1.2 * u);
-    p.band([[cx + 0.35 * H.a, crown + 0.15 * H.b], [cx + 0.75 * H.a, crown - 0.75 * H.b]], "#f4f1ea", 6 * u, 1.2 * u, "round");
+    p.band([[cx + 0.42 * H.a, crown + 0.16 * H.b], [cx + 0.5 * H.a, crown - 0.12 * H.b]], "#4a423a", 13 * u, 1.2 * u, "round"); p.ell(cx + 0.42 * H.a, crown + 0.2 * H.b, 0.09 * H.a, 0.07 * H.b, "#c9a040", ow * 0.5);
   } else if (kind === "tophat") {
     p.ell(cx, crown + 0.4 * H.b, 1.05 * H.a, 0.13 * H.b, col, ow * 0.8);
     const d = rrect(cx - 0.58 * H.a, crown - 0.75 * H.b, cx + 0.58 * H.a, crown + 0.4 * H.b, 3 * u); p.shadedFill(d, col, mul(col, [0.7, 0.7, 0.75]), light, 0.7 * H.a, 0.4); p.inkRing(d, ow * 0.85, thick);

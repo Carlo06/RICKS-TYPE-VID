@@ -296,7 +296,7 @@ const palace = new THREE.Group(); palace.position.set(...PL.PALACE); world.add(p
 
 // ================= OKTOBERFEST TODAY (dusk) =================
 const modern = new THREE.Group(); modern.position.set(...PL.MODERN); world.add(modern);
-{ const gr = add(new THREE.PlaneGeometry(600, 600), toon({ map: texR(P.dirt(17), 80, 80), color: '#8e8c96' }), 0, 0, 0, modern, { cast: false }); gr.rotation.x = -Math.PI / 2;
+{ const gr = add(new THREE.PlaneGeometry(600, 600), toon({ map: texR(P.dirt(17), 80, 80), color: '#c4b8b4' }), 0, 0, 0, modern, { cast: false }); gr.rotation.x = -Math.PI / 2;
   const tent = (x, z, ry, name, col) => { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; modern.add(g);
     add(tbox(40, 9, 30, 4), toon({ map: texR(P.planks(3, Math.PI / 2), 6, 2), color: '#e8d0a8' }), 0, 4.5, -15, g);
     const rg = new THREE.ExtrudeGeometry(new THREE.Shape([new THREE.Vector2(-20.5, 0), new THREE.Vector2(20.5, 0), new THREE.Vector2(0, 7)]), { depth: 31, bevelEnabled: false }); rg.translate(0, 0, -30.5); add(rg, stdT(stripeT('#2e7ed0', '#f6f6f6', 24, 1024, 64), 1, 1), 0, 9, 0, g);
@@ -359,6 +359,7 @@ const clouds = [];
     for (let k = 0; k < 26; k++) { const rad = 40 + r() * 55, x = 300 + (r() + r() + r() - 1.5) * 220, y = 235 + (r() + r() - 1) * 30 - Math.max(0, 110 - Math.abs(x - 300)) * 0.45 * r();
       const gr = cg.createRadialGradient(x, y, 0, x, y, rad); gr.addColorStop(0, 'rgba(255,255,255,.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); cg.fillStyle = gr; cg.fillRect(x - rad, y - rad, rad * 2, rad * 2); }
     cg.globalCompositeOperation = 'source-atop'; const sh = cg.createLinearGradient(0, 150, 0, 320); sh.addColorStop(0, 'rgba(170,176,200,0)'); sh.addColorStop(1, 'rgba(150,156,186,.55)'); cg.fillStyle = sh; cg.fillRect(0, 0, 600, 400);
+    cg.filter = 'none'; cg.globalCompositeOperation = 'destination-in'; cg.save(); cg.translate(300, 215); cg.scale(1, 0.62); const em = cg.createRadialGradient(0, 0, 0, 0, 0, 290); em.addColorStop(0, 'rgba(0,0,0,1)'); em.addColorStop(0.62, 'rgba(0,0,0,1)'); em.addColorStop(1, 'rgba(0,0,0,0)'); cg.fillStyle = em; cg.fillRect(-300, -400, 600, 800); cg.restore(); cg.globalCompositeOperation = 'source-over';
     const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 0.667), new THREE.MeshBasicMaterial({ map: P.tex(c), transparent: true, fog: false, depthWrite: false, color: '#f2f4fa', opacity: 0.9 }));
     const a = r() * Math.PI * 2, d = 650 + r() * 250; m.userData.off = [Math.cos(a) * d, 200 + r() * 180, Math.sin(a) * d]; m.scale.setScalar(200 + r() * 160);
     m.userData.ndSkip = true; m.renderOrder = -1; scene.add(m); clouds.push(m);
@@ -366,7 +367,7 @@ const clouds = [];
 // ---------- cards ----------
 const CW = 1200, CH = 2000, CM = 2.25; // canvas px, card height in metres (design 600x1000 -> 2.25 m)
 const cardGeo = new THREE.PlaneGeometry(CM * 0.6, CM); cardGeo.translate(0, CM / 2 - CM * 0.025, 0);
-const blobTex = P.tex(P.radial('20,14,30', 0.6));
+const blobTex = P.tex(P.radial('16,10,20', 0.88));
 class Card {
   constructor(scale = 1) {
     [this.c, this.g] = (() => { const c = document.createElement('canvas'); c.width = CW; c.height = CH; return [c, c.getContext('2d')]; })();
@@ -374,7 +375,7 @@ class Card {
     this.mat = new THREE.MeshBasicMaterial({ map: this.t, transparent: true, alphaTest: 0.02, side: THREE.DoubleSide, fog: true });
     this.mesh = new THREE.Mesh(cardGeo, this.mat); this.mesh.userData.nd = cardNd(this.t); this.mesh.castShadow = true;
     this.mesh.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: this.t, alphaTest: 0.5 });
-    this.blob = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false, fog: true }));
+    this.blob = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false, fog: false }));
     this.blob.rotation.x = -Math.PI / 2; this.blob.userData.ndSkip = true; this.blob.renderOrder = 1;
     scene.add(this.mesh); scene.add(this.blob); this.key = ''; this.mesh.visible = this.blob.visible = false;
   }
@@ -508,7 +509,7 @@ function drawActors(list, cam) {
     c.mat.color.set(a.tint || '#ffffff'); c.mat.opacity = a.alpha ?? 1;
     c.mesh.castShadow = a.shadow !== false;
     c.mesh.renderOrder = a.order || 2;
-    if (a.blob !== false && a.blob !== 0) { c.blob.visible = true; c.blob.position.set(a.x, (a.ground ?? a.y) + 0.03, a.z); c.blob.scale.set((a.wide ? 2.6 : 0.95) * s, 0.6 * s, 1); }
+    if (a.blob !== false && a.blob !== 0) { c.blob.visible = true; c.blob.position.set(a.x, (a.ground ?? a.y) + 0.03, a.z); c.blob.scale.set((a.wide ? 2.8 : 1.2) * s, 0.62 * s, 1); }
   });
 }
 

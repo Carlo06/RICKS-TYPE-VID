@@ -10,7 +10,7 @@ const T = [
   ['h1', 0, 29, 'palace', pl(0.3, 1.6, -5.8), pl(0, 1.55, -11), pl(0.12, 1.6, -6.5), pl(0, 1.55, -11), 46],
   ['h2', 30, 56, 'street', st(1.6, 1.4, -8.5), st(-1.4, 1.5, -16), st(1.2, 1.45, -9.6), st(-1.4, 1.5, -16), 52],
   ['h3', 57, 108, 'street', st(0.6, 0.9, -1.5), st(0, 4, -60), st(0.4, 1.0, -3.6), st(0, 4, -60), 60],
-  ['h4', 109, 178, 'modern', md(-2.2, 1.5, 8.5), md(4, 7, -80), md(-1.7, 1.55, 5.5), md(4, 7, -80), 56],
+  ['h4', 109, 178, 'modern', md(-2.0, 1.1, 9.6), md(4, 4.2, -80), md(-1.7, 1.15, 8.1), md(4, 4.2, -80), 56],
   ['gate', 179, 242, 'modern', md(1.5, 2.2, 51), md(0, 7.5, 22), md(1.0, 2.6, 47.5), md(0, 7.8, 22), 60],
   ['hall', 243, 287, 'palace', pl(0, 1.7, 4.5), pl(0, 3.4, -15), pl(0, 1.8, 2), pl(0, 3.4, -15), 54],
   ['ludwig', 288, 323, 'palace', pl(-0.15, 1.7, -8.9), pl(-0.6, 1.62, -11.2), pl(-0.25, 1.7, -9.3), pl(-0.6, 1.62, -11.2), 46],
@@ -64,7 +64,7 @@ export const LIGHTS = {
   meadow: { az: 235, el: 22, sky: '#d8e0ff', ground: '#8a8a50', hemi: 1.2, sun: '#ffd8a0', sunI: 1.8, fog: '#e0d8c8', fogNear: 120, fogFar: 1500, skyTop: '#3a70d0', skyHor: '#ffe2b8', sunDisc: '#fff0d0', sunSize: 0.004, sat: 1.12, vig: 0.2, shadowExt: 40, candles: false, bloom: 0.9, mtn: '#f2e8e0' },
   fair: { az: 110, el: 16, sky: '#d0dcff', ground: '#7a7a58', hemi: 1.25, sun: '#ffe0b8', sunI: 1.7, fog: '#d8dcec', fogNear: 80, fogFar: 1200, skyTop: '#4a80d8', skyHor: '#f6e0c8', sat: 1.1, vig: 0.2, shadowExt: 40, candles: false, bloom: 0.9, mtn: '#f0e0e4' },
   twist: { az: 235, el: 22, sky: '#d8dcec', ground: '#7a7a60', hemi: 1.2, sun: '#f2e8d8', sunI: 1.4, fog: '#d8d8d8', fogNear: 120, fogFar: 1200, skyTop: '#6a88c0', skyHor: '#e8e4dc', sat: 0.98, vig: 0.34, shadowExt: 40, candles: false, bloom: 0.6, mtn: '#e8e8ec' },
-  modern: { az: 255, el: 4, sky: '#a8a0e0', ground: '#5a4a60', hemi: 1.1, sun: '#ff9a6a', sunI: 0.9, fog: '#6a5a8a', fogNear: 90, fogFar: 1000, skyTop: '#1c2462', skyHor: '#ff9a72', sunDisc: '#ffc090', sunSize: 0.004, sat: 1.15, gain: '#fff0f0', vig: 0.26, shadowExt: 40, candleGlow: 1.1, bloom: 1.3, mtn: '#9a8ab0' },
+  modern: { az: 255, el: 4, sky: '#a8a0e0', ground: '#8a6a62', hemi: 1.45, sun: '#ff9a6a', sunI: 0.9, fog: '#6a5a8a', fogNear: 90, fogFar: 1000, skyTop: '#1c2462', skyHor: '#ff9a72', sunDisc: '#ffc090', sunSize: 0.004, sat: 1.15, gain: '#fff0f0', vig: 0.26, shadowExt: 40, candleGlow: 1.1, bloom: 1.3, mtn: '#9a8ab0' },
 };
 export const lightFor = (S, f) => ({ ...LIGHTS[S.light] });
 
@@ -84,7 +84,7 @@ export const dofAt = (f) => { const S = shotAt(f), Cm = camAt(f); const fo = (p,
     case 'finale': return fo(pl(2.0, 1.6, -7.0), 6); case 'royal': case 'wedding2': return fo(mw(0, 2.7, -14.6), 5);
     case 'sign': return fo(mw(14, 2.1, 7), 6); case 'bride': return fo(mw(15.6, 1.6, 7.6), 6); case 'again': return fo(mw(-40, 2.0, 9), 5);
     case 'cows': return fo(mw(-36.2, 1.2, 18), 6); case 'produce': return fo(mw(-24, 1.2, 19.3), 6); case 'annual': case 'later': return fo(mw(-18, 1.9, 7.3), 6);
-    case 'funny': return fo(mw(-10, 1.6, 2.9), 7); case 'today': return fo(md(-0.6, 1.6, -26), 5); case 'remember': return fo(md(1.4, 1.6, 30), 7);
+    case 'funny': return fo(mw(-10, 1.6, 2.9), 7); case 'today': return fo(md(-0.6, 1.6, -25), 5); case 'remember': return fo(md(1.4, 1.6, 30), 7);
     case 'nexttime': return fo(md(0.5, 1.7, 30), 4); case 'married': return fo(pl(0, 1.6, -11.2), 5);
   }
   return { focus: 10, cinf: 0 }; };
@@ -104,7 +104,7 @@ export const worldAt = (f) => { const S = shotAt(f), W = {}, id = S.id;
 // ---------- actors (2D cards) ----------
 const R = (Tn, who, o, pos, extra = {}) => ({ key: who + JSON.stringify(o), draw: (p) => Tn.romanFront(p, who, o), x: pos[0], y: pos[1], z: pos[2], ...extra });
 const life = (f, seed, o) => { const I = idle(f, seed); return { seed, blink: blinkAt(f, seed), tilt: q(I.tilt, 1), bob: q(I.bob, 3), ...o, headTilt: q(I.headTilt + (o.headTilt || 0), 1) }; };
-const TINT = { palace: '#fff0dc', cal: '#fff8f0', street: '#ffffff', meadow: '#fff4e6', fair: '#fff6ee', twist: '#f2f0ee', modern: '#ffe2d8' };
+const TINT = { palace: '#fff0dc', cal: '#fff8f0', street: '#ffffff', meadow: '#fff4e6', fair: '#fff6ee', twist: '#f2f0ee', modern: '#ffd2ae' };
 const HCOAT = [['#7a4a2a', '#2a1a12'], ['#3a2a22', '#141010'], ['#c8b8a8', '#6a5a50'], ['#a8582a', '#4a2412']], SILK = ['#d0303a', '#2e7ed0', '#f2c84a', '#3a9a5a'];
 export const actorsAt = (f, Tn) => {
   const S = shotAt(f), out = [], id = S.id, tint = TINT[S.light] || '#ffffff', cam = camAt(f).pos;
@@ -124,8 +124,8 @@ export const actorsAt = (f, Tn) => {
         A(ppl[i % 6], 50 + i, { expr: i % 3 ? 'happy' : 'smile', L: i % 2 ? cheer(i) : 'hang', R: i % 3 === 0 ? 'stein' : cheer(i + 1), wv: f * 0.5 + i }, st(x, 0, z)); } break; }
     case 'dance': { const sp = Math.floor(f / 6) % 2; A('bav3', 61, { expr: 'happy', L: 'up', R: 'wave', wv: f * 0.6, step: q((f * 0.08) % 1, 2) }, st(-1.0, 0, -24.6), { flip: !!sp }); A('bav2', 62, { expr: 'happy', blush: true, L: 'wave', R: 'up', wv: f * 0.6, step: q((f * 0.08 + 0.5) % 1, 2) }, st(0.3, 0, -24.4), { flip: !sp });
       A('bav6', 63, { expr: 'smile', L: 'stein', R: 'hang' }, st(2.0, 0, -26.5)); A('bav4', 64, { expr: 'happy', L: 'hang', R: 'wave', wv: f * 0.5 }, st(-2.6, 0, -27.2)); break; }
-    case 'h4': case 'today': { const dz = id === 'today' ? -26.5 : -2, ox = -0.8; A('lederhosen', 71, { expr: 'happy', L: 'hang', R: 'stein' }, md(-0.9 + ox, 0, dz)); A('dirndl', 72, { expr: 'happy', blush: true, L: 'stein', R: 'hang' }, md(0.7 + ox, 0, dz - 0.6));
-      A('modern4', 73, { expr: 'smile_closed', L: 'stein', R: 'hang' }, md(-2.7 + ox, 0, dz - 4)); A('modern3', 74, { expr: 'happy', L: cheer(1), R: 'hang', wv: f * 0.5 }, md(2.4 + ox, 0, dz - 4.6)); break; }
+    case 'h4': case 'today': { const dz = id === 'today' ? -25.2 : 2.6, ox = -0.8; A('lederhosen', 71, { expr: 'happy', L: 'hang', R: 'stein' }, md(-0.9 + ox, 0, dz)); A('dirndl', 72, { expr: 'happy', blush: true, L: 'stein', R: 'hang' }, md(0.7 + ox, 0, dz - 0.6));
+      A('modern4', 73, { expr: 'happy', L: 'stein', R: cheer(2), wv: f * 0.5 }, md(-2.5 + ox, 0, dz - 3.4)); A('modern3', 74, { expr: 'happy', L: cheer(1), R: 'stein', wv: f * 0.5, look: -0.5 }, md(2.0 + ox, 0, dz - 3.8)); break; }
     case 'gate': for (let i = 0; i < 6; i++) { const k = walk(f, 179, 1.1), z = 44.5 - i * 1.5 - (f - 179) * 0.03; A(['lederhosen', 'dirndl', 'modern3', 'modern4', 'lederhosen', 'dirndl'][i], 80 + i, { expr: 'happy', L: 'hang', R: i % 2 ? 'wave' : 'hang', wv: f * 0.4, step: q((k.phase + i * 0.3) % 1, 2) }, md(-2.6 + (i % 3) * 2.6, 0, z)); } break;
     case 'hall': couple(PALACE[0], pl(0, 0, -14)[2], { y: 0.7 }); A('herald', 32, { expr: 'smile_closed', L: 'hang', R: 'hang' }, pl(-3.4, 0, -11)); A('bav5', 31, { expr: 'smile', L: 'hang', R: 'hang' }, pl(3.3, 0, -10.5)); break;
     case 'ludwig': A('ludwig', 11, { expr: f < 312 ? 'smile' : 'happy', L: 'hang', R: 'hang', look: 0.2, headTilt: 4 }, pl(-0.6, 0, -11.2)); A('therese', 12, { expr: 'smile_closed', L: 'hang', R: 'hang', look: -0.6 }, pl(0.6, 0, -11.4)); break;

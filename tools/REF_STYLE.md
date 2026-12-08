@@ -92,3 +92,11 @@
 - Confetti, dust and snow: a few hundred large flakes near the camera, only in the shots that need them. Thousands of tiny specks over a deep set read as a sandstorm.
 - Film grain stays subtle (shader amplitude ~0.008). Heavier grain looks like dust over the whole frame.
 - Ground under a warm dusk or orange haze should not be sandy brown; use pavement, grass or darker earth so the shot doesn't read as dusty.
+
+## Grounding and framing (Oktoberfest v2 review)
+- Every card gets a soft dark contact shadow under its feet (blob alpha ~0.88, no fog on it). In backlit or dusk scenes add a warm tint to the cards so they match the light. Keep the ground light enough that the shadows read.
+- No empty foreground: in group shots bring the characters close and keep the camera low (about 1.1 m) so they fill the middle of the frame and faces and props read on a phone. Avoid a bottom third of bare ground.
+- Every character in a group shot takes part in the beat: no stiff bystander with arms down when the others cheer.
+- Hat feathers and thin props must not cross a mug or face so they read as something else (the white tyrol quill became a dark tuft).
+- Cloud sprites fade to fully transparent at their texture edges, so no sprite box shows against the sky.
+- Export is always full-bleed 1080×1920 (9:16, SAR 1:1), with no letterbox bars.

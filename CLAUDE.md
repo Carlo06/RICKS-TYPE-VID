@@ -5,7 +5,7 @@
   - dense sets with readable text props
   - close, low and wide camera angles with constant motion
   - a new setup every about 2 s; hook on the most gripping image; no empty-landscape stretches; no zoom punch-ins (see Retention rules)
-  - reference captions from tools/make_subs.py
+  - captions from tools/make_subs_chunk.py: 2–3 word chunks, the spoken word highlighted gold, in the lower-third safe zone (y≈1460), never sitting on a character's body
 - Look: cinematic 3D environments with simple 2D cartoon characters (smooth lit materials, no world outlines, no toy geometry, all characters and animals are 2D cards). True stories stay factual: no supernatural figures. Evidence shots show exactly what the narration names. See the v3-review rules at the end of tools/REF_STYLE.md.
 - Hook (every video): voice and motion start on frame 0, the most gripping factual image, a hook text of 6 words or fewer for 0–2.5 s, the first cut by 2 s, a sound hit at frame 0, and a first-3-s QA sheet. Full checklist in tools/REF_STYLE.md.
 - Standing rules:

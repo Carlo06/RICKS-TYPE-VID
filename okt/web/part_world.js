@@ -174,7 +174,7 @@ const palace = new THREE.Group(); palace.position.set(...PL.PALACE); world.add(p
 
 // ================= OKTOBERFEST TODAY (dusk) =================
 const modern = new THREE.Group(); modern.position.set(...PL.MODERN); world.add(modern);
-{ const gr = add(new THREE.PlaneGeometry(600, 600), toon({ map: texR(P.dirt(17), 80, 80), color: '#8e8c96' }), 0, 0, 0, modern, { cast: false }); gr.rotation.x = -Math.PI / 2;
+{ const gr = add(new THREE.PlaneGeometry(600, 600), toon({ map: texR(P.dirt(17), 80, 80), color: '#c4b8b4' }), 0, 0, 0, modern, { cast: false }); gr.rotation.x = -Math.PI / 2;
   const tent = (x, z, ry, name, col) => { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; modern.add(g);
     add(tbox(40, 9, 30, 4), toon({ map: texR(P.planks(3, Math.PI / 2), 6, 2), color: '#e8d0a8' }), 0, 4.5, -15, g);
     const rg = new THREE.ExtrudeGeometry(new THREE.Shape([new THREE.Vector2(-20.5, 0), new THREE.Vector2(20.5, 0), new THREE.Vector2(0, 7)]), { depth: 31, bevelEnabled: false }); rg.translate(0, 0, -30.5); add(rg, stdT(stripeT('#2e7ed0', '#f6f6f6', 24, 1024, 64), 1, 1), 0, 9, 0, g);
