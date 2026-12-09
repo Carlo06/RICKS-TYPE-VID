@@ -1,0 +1,342 @@
+// Gravity -- "what if gravity disappeared for 10 seconds". voice.mp3 at 1.2x, 66.93 s, 30 fps, 2008 frames. Shot plan follows the user's 20 scenes.
+import { camFromKeys, idle, blinkAt, q, M as E, lerp, clamp } from './motion.js';
+import { CITY, SPACE, ER, SUN, APT, HALL, OFFICE, COAST, UNDER } from './places.js';
+export const FPS = 30, TOTAL = 2008, DECK = 0;
+const off = (o) => (x, y, z) => [o[0] + x, o[1] + y, o[2] + z];
+const c = off(CITY), s = off(SPACE), ap = off(APT), hl = off(HALL), of = off(OFFICE), co = off(COAST), un = off(UNDER);
+const va = (a, b) => a.map((v, i) => v + b[i]), vs = (a, b) => a.map((v, i) => v - b[i]), vm = (a, m) => a.map((v) => v * m), vl = (a) => Math.hypot(...a), vn = (a) => vm(a, 1 / vl(a));
+const vx = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], vd = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const lerp3 = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+const S0 = s(0, 0, 0);
+
+// [id, a, b, light]
+const T = [
+  ['h1', 0, 36, 'kitchen'], ['h2', 37, 62, 'city'], ['h3', 63, 89, 'kitchen'],
+  ['s1a', 90, 139, 'kitchen'], ['s1b', 140, 204, 'kitchen'], ['s2a', 205, 250, 'kitchen'], ['s2b', 251, 281, 'kitchen'],
+  ['s3a', 282, 345, 'kitchenWarm'], ['s3b', 346, 381, 'kitchenWarm'], ['s4a', 382, 433, 'kitchenWarm'], ['s4b', 434, 482, 'kitchenWarm'],
+  ['s5a', 483, 540, 'living'], ['s5b', 541, 598, 'living'], ['s6', 599, 633, 'city'], ['s7', 634, 684, 'city'],
+  ['s8a', 685, 714, 'office'], ['s8b', 715, 744, 'office'], ['s9', 745, 819, 'living'], ['s10a', 820, 877, 'coast'], ['s10b', 878, 934, 'under'],
+  ['s11a', 935, 985, 'city'], ['s11b', 986, 1046, 'space'], ['s12', 1047, 1122, 'hall'], ['s13a', 1123, 1205, 'space'], ['s13b', 1206, 1287, 'space'],
+  ['s14a', 1288, 1310, 'living'], ['s14b', 1311, 1338, 'living'], ['s15', 1339, 1422, 'kitchen'],
+  ['s16a', 1423, 1440, 'kitchen'], ['s16b', 1441, 1456, 'kitchen'], ['s16c', 1457, 1470, 'living'], ['s16d', 1471, 1486, 'living'],
+  ['s17a', 1487, 1537, 'wreck'], ['s17b', 1538, 1589, 'wreck'], ['s17c', 1590, 1650, 'city'], ['s17d', 1651, 1706, 'wreck'],
+  ['s18a', 1707, 1750, 'coastStorm'], ['s18b', 1751, 1780, 'coastStorm'], ['s18c', 1781, 1810, 'cityStorm'],
+  ['s19a', 1811, 1860, 'memory'], ['s19b', 1861, 1895, 'memoryCity'], ['s19c', 1896, 1933, 'wreck'], ['s20', 1934, 2007, 'wreckLate'],
+];
+export const SHOTS = T.map(([id, a, b, light]) => ({ id, a, b, light }));
+export const shotAt = (f) => SHOTS.find((x) => f >= x.a && f <= x.b) || SHOTS[SHOTS.length - 1];
+
+// ---------- lights ----------
+const IN = { clouds: false, candles: false };
+const SPC = { clouds: false, stars: 2, skyTop: '#04050c', skyHor: '#0a0e1e', az: 30, el: 25, sky: '#8098c8', ground: '#101018', hemi: 0.35, sun: '#fff4e0', sunI: 3.2, fog: '#000000', fogNear: 2000, fogFar: 5000, sat: 1.15, vig: 0.3, shadowExt: 30, candles: false, bloom: 1.2 };
+const KIT = { ...IN, az: -78, el: 24, sky: '#fff2de', ground: '#b89870', hemi: 1.3, sun: '#ffd89a', sunI: 2.7, fog: '#f6ecd8', fogNear: 40, fogFar: 260, skyTop: '#6aa6f0', skyHor: '#ffe6c4', sat: 1.12, vig: 0.2, shadowExt: 8, bloom: 1.0 };
+const CTY = { az: 130, el: 42, sky: '#cfe0ff', ground: '#8a8478', hemi: 1.25, sun: '#fff2d8', sunI: 1.7, fog: '#c8d8f0', fogNear: 60, fogFar: 700, skyTop: '#3a7ad8', skyHor: '#d8e8ff', sat: 1.12, vig: 0.18, shadowExt: 40, candles: false, bloom: 0.8 };
+const CST = { az: 200, el: 38, sky: '#d8ecff', ground: '#8a9a70', hemi: 1.25, sun: '#fff4dc', sunI: 1.9, fog: '#cfe4f4', fogNear: 150, fogFar: 900, skyTop: '#2a78d8', skyHor: '#d8ecff', sat: 1.14, vig: 0.18, shadowExt: 120, candles: false, bloom: 0.8 };
+export const LIGHTS = {
+  kitchen: { ...KIT }, kitchenWarm: { ...KIT, az: -66, el: 20, sun: '#ffcf88', sunI: 2.5, gain: '#fff6ea', sat: 1.14 },
+  living: { ...KIT, az: -100, el: 22, sun: '#ffe2b0', sunI: 2.4, sky: '#e8f0ff', hemi: 1.35 },
+  memory: { ...KIT, az: -90, el: 20, sun: '#ffd8a0', sunI: 2.6, gain: '#fff0d8', lift: '#140a04', sat: 1.28, bloom: 1.8, vig: 0.38 },
+  memoryCity: { ...CTY, sun: '#ffe2b0', gain: '#fff0d8', lift: '#140a04', sat: 1.28, bloom: 1.8, vig: 0.38, az: 210, el: 24 },
+  wreck: { ...KIT, az: -55, el: 38, sun: '#fff4e4', sunI: 2.2, hemi: 1.2, sat: 1.0, gain: '#f6f6ff', vig: 0.26, bloom: 0.7 },
+  wreckLate: { ...KIT, az: -60, el: 30, sun: '#ffe8cc', sunI: 2.1, hemi: 1.15, sat: 1.02, gain: '#f8f4ff', vig: 0.34, bloom: 0.7 },
+  hall: { ...IN, az: 40, el: 70, sky: '#ffffff', ground: '#c8b8a0', hemi: 1.55, sun: '#fff4e4', sunI: 0.7, fog: '#e8e8e8', fogNear: 30, fogFar: 120, skyTop: '#e8e8e8', skyHor: '#e8e8e8', sat: 1.1, vig: 0.22, shadowExt: 8, bloom: 0.8 },
+  city: { ...CTY }, cityStorm: { ...CTY, az: 160, el: 30, sky: '#9aa4b8', ground: '#5a5a60', hemi: 1.0, sun: '#d8dce8', sunI: 0.9, fog: '#6a7284', fogNear: 40, fogFar: 380, skyTop: '#242c40', skyHor: '#7a8296', sat: 0.98, vig: 0.3, bloom: 0.5 },
+  office: { ...CTY, az: 70, el: 38, sun: '#fff6e4', sunI: 1.9 },
+  coast: { ...CST }, coastStorm: { ...CST, az: 160, el: 22, sky: '#a8b4c8', hemi: 1.05, sun: '#e8ecf4', sunI: 0.9, fog: '#7e8a9c', fogNear: 60, fogFar: 380, skyTop: '#2e3a52', skyHor: '#8a96a8', sat: 0.96, vig: 0.28, bloom: 0.5 },
+  under: { ...IN, az: 90, el: 80, sky: '#9ae0f0', ground: '#0a2a4a', hemi: 1.1, sun: '#c8f4ff', sunI: 1.4, fog: '#1a6890', fogNear: 3, fogFar: 46, skyTop: '#0a4070', skyHor: '#1a6890', sat: 1.12, vig: 0.3, shadowExt: 20, bloom: 1.2 },
+  space: { ...SPC },
+};
+export const lightFor = (S, f) => ({ ...LIGHTS[S.light] });
+
+// ---------- story clocks ----------
+const sec = (f, f0) => Math.max(0, (f - f0) / 30);
+// apartment float state per shot
+const aptF = (f, id) => {
+  switch (id) {
+    case 'h1': return { t: 3.2 + f / 30 };
+    case 'h3': return { t: 4 };
+    case 's1a': return f < 118 ? null : { t: sec(f, 118) * 0.4 };
+    case 's1b': return { t: 0.85 + sec(f, 140) };
+    case 's2a': case 's2b': return { t: 3.0 + sec(f, 205) };
+    case 's3a': return null; case 's3b': return f < 352 ? null : { t: sec(f, 352) };
+    case 's4a': case 's4b': case 's5a': case 's5b': return { t: sec(f, 352) };
+    case 's9': return { t: 4.5 + sec(f, 745) };
+    case 's14a': case 's14b': return { t: 7 };
+    case 's15': return f < 1374 ? { t: 7 } : { t: 7, fall: clamp((f - 1374) / 15) };
+    case 's16a': return { t: 7, fall: clamp((f - 1421) / 9) }; case 's16b': return { t: 7, fall: clamp((f - 1438) / 9) };
+    case 's16c': return { t: 7, fall: clamp((f - 1455) / 10) }; case 's16d': return { wreck: true };
+    case 's17a': return { wreck: true }; case 's17b': return { t: 7, fall: clamp((f - 1541) / 12) };
+    case 's17d': case 's19c': case 's20': return { wreck: true };
+    case 's19a': return { t: 3.5 + sec(f, 1811) };
+  }
+  return null; };
+const cityF = (f, id) => {
+  switch (id) {
+    case 'h2': return { t: 3 + sec(f, 37) }; case 's6': return { t: 1.2 + sec(f, 599) }; case 's7': return { t: 0.6 + sec(f, 634) }; case 's11a': return { t: 3.5 + sec(f, 935) };
+    case 's17c': return { t: 7, fall: clamp((f - 1594) / 16) }; case 's18c': return { wreck: true }; case 's19b': return { t: 3 + sec(f, 1861) };
+  } return null; };
+const crowdAir = (f, id) => { const cf = cityF(f, id); if (!cf) return null; if (cf.wreck) return { float: 0, drop: 1 }; const fl = Math.min(2.4, 0.25 + 0.32 * (cf.t || 0)); return { float: fl, drop: cf.fall || 0 }; };
+
+// ---------- hero placement (apartment local coords) ----------
+const HS = 0.85; // apartment character scale
+// standing-at-island, then lifting off and drifting up
+const s1Y = (f) => f < 146 ? 0 : f < 176 ? 0.05 * E.smooth((f - 146) / 10) : f < 183 ? 0.05 - 0.02 * Math.sin((f - 176) / 7 * Math.PI) : 0.05 + 0.3 * sec(f, 183);
+const s2Y = (f) => Math.min(0.75, 0.05 + 0.3 * sec(f, 183));
+
+// ---------- cameras ----------
+const K = (f, pos, look, fov = 50, ease) => ({ f, pos, look, fov, ...(ease ? { ease } : {}) });
+const carZ = (f) => 26 - 9 * sec(f, 634);
+const HPUSH = 1064, hallHero = (f) => { const t = sec(f, 1047), u = Math.max(0, sec(f, HPUSH)); return f < HPUSH ? [-0.05 + 0.04 * t, -3.0 - 0.1 * t] : [-0.027 - 0.45 * u, -3.057 - 0.4 * u]; };
+const phoneAt = (f) => { const t = sec(f, 772); if (f < 772) { const h = 0.02 * Math.sin(f * 0.2); return { p: ap(2.05, 1.42 + h, -1.15), r: [0.3 + f * 0.01, 0.4, 0.2] }; }
+  return { p: ap(2.05 + 0.55 * t, 1.42 + 0.08 * t, -1.15 - 0.42 * t), r: [0.3 + f * 0.01 + t * 2.2, 0.4 + t * 1.4, 0.2 + t * 0.9] }; };
+const C = {
+  h1: [K(0, ap(-0.45, 1.92, -0.75), ap(-0.6, 1.9, -2.25), 40), K(30, ap(0.4, 1.9, 1.5), ap(-0.6, 1.5, -2.4), 56, 'easeOut'), K(36, ap(0.5, 1.92, 1.6), ap(-0.6, 1.5, -2.4), 56)],
+  h2: [K(37, c(-4, 13, 14), c(0, 3, -40), 56), K(62, c(-2, 16, 6), c(0, 3, -48), 56, 'linear')],
+  h3: [K(63, ap(3.6, 1.85, -3.4), ap(4.98, 1.95, -3.6), 32), K(89, ap(3.8, 1.88, -3.45), ap(4.98, 1.95, -3.6), 30, 'linear')],
+  s1a: [K(90, ap(-1.85, 1.4, -0.85), ap(-2.0, 1.32, -2.35), 38), K(139, ap(-1.88, 1.41, -1.0), ap(-2.0, 1.33, -2.35), 38, 'linear')],
+  s1b: [K(140, ap(-1.88, 1.41, -1.0), ap(-2.0, 1.33, -2.35), 38), K(162, ap(1.9, 2.35, 2.4), ap(-1.2, 0.95, -3.0), 58, 'easeOut'), K(204, ap(1.6, 2.2, 2.0), ap(-1.4, 1.05, -3.0), 56, 'linear')],
+  s2a: [K(205, ap(-1.0, 0.2, -0.9), ap(-2.05, 1.7, -2.4), 64), K(250, ap(-1.2, 0.22, -1.1), ap(-2.05, 1.9, -2.4), 64, 'linear')],
+  s2b: [K(251, ap(-1.85, 1.95, -0.95), ap(-2.0, 1.92, -2.35), 40), K(281, ap(-1.86, 1.98, -1.1), ap(-2.0, 1.97, -2.35), 40, 'linear')],
+  s3a: [K(282, ap(2.4, 0.98, -2.05), ap(0.9, 0.95, -3.3), 44), K(345, ap(1.35, 1.12, -2.0), ap(0.9, 1.15, -3.35), 44, 'smooth')],
+  s3b: [K(346, ap(1.6, 0.16, -1.75), ap(0.92, 0.2, -3.35), 50), K(381, ap(1.5, 0.17, -1.9), ap(0.92, 0.26, -3.35), 50, 'linear')],
+  s4a: [K(382, ap(1.5, 0.9, -2.55), ap(1.15, 0.92, -2.78), 40), K(433, ap(1.32, 0.95, -2.38), ap(1.15, 0.98, -2.78), 40, 'linear')],
+  s4b: [K(434, ap(2.45, 1.3, -4.0), ap(0.95, 1.1, -3.16), 50), K(482, ap(2.3, 1.4, -3.9), ap(0.95, 1.25, -3.16), 50, 'linear')],
+  s5a: [K(483, ap(3.05, 1.2, -2.55), ap(3.45, 1.02, -5.0), 42), K(540, ap(3.15, 1.18, -2.85), ap(3.45, 1.05, -5.0), 42, 'linear')],
+  s5b: [K(541, ap(1.6, 1.6, 1.4), ap(3.7, 1.0, -4.4), 60), K(598, ap(1.9, 1.55, 0.9), ap(3.7, 1.05, -4.5), 60, 'linear')],
+  s6: [K(599, c(7, 3, 12), c(0, 4, -30), 60), K(633, c(-6, 22, -6), c(0, 3, -55), 60, 'smooth')],
+  s8a: [K(685, of(1.5, 1.4, 6), of(0, 16, -14), 62), K(714, of(0.5, 1.6, 4.5), of(0, 18, -14), 62, 'linear')],
+  s8b: [K(715, of(-0.6, 8.7, -11.6), of(-1.2, 8.4, -16.2), 46), K(744, of(-0.1, 8.7, -11.9), of(-0.7, 8.4, -16.2), 46, 'linear')],
+  s10a: [K(820, co(-150, 62, 70), co(5, 0, -20), 54), K(877, co(-128, 52, 52), co(5, 0, -24), 54, 'linear')],
+  s10b: [K(878, un(-1.5, 2.6, 6), un(0, 3.6, -10), 56), K(934, un(0.6, 2.9, 4), un(0, 3.8, -10), 56, 'linear')],
+  s11a: [K(935, c(-2.7, 0.5, -25.4), c(-5.4, 4.2, -31.5), 64), K(985, c(-2.85, 0.48, -26.0), c(-5.4, 5.4, -31.5), 62, 'linear')],
+  s12: [K(1047, hl(0.95, 1.35, -2.2), hl(-0.9, 1.25, -5.2), 70), K(1122, hl(0.95, 1.35, -5.4), hl(-0.9, 1.25, -8.6), 70, 'linear')],
+  s14a: [K(1288, ap(3.5, 1.92, -3.75), ap(4.98, 1.95, -3.6), 34), K(1310, ap(3.95, 1.94, -3.7), ap(4.98, 1.95, -3.6), 30, 'easeIn')],
+  s14b: [K(1311, ap(2.55, 1.95, -2.45), ap(2.6, 1.95, -3.3), 36), K(1326, ap(2.56, 1.95, -2.5), ap(2.6, 1.95, -3.3), 36, 'linear'), K(1338, ap(2.9, 1.9, -0.6), ap(2.6, 1.5, -3.3), 54, 'easeOut')],
+  s15: [K(1339, ap(-0.6, 2.5, 2.2), ap(1.6, 1.0, -3.4), 62), K(1372, ap(-0.5, 2.5, 2.0), ap(1.6, 1.05, -3.4), 62, 'linear'), K(1388, ap(-0.2, 1.05, 1.6), ap(1.6, 0.45, -3.2), 62, 'easeIn'), K(1422, ap(0.0, 1.0, 1.4), ap(1.6, 0.4, -3.2), 62, 'linear')],
+  s16a: [K(1423, ap(1.75, 1.45, -1.6), ap(1.1, 0.82, -2.75), 46), K(1440, ap(1.7, 1.38, -1.7), ap(1.1, 0.8, -2.75), 44, 'linear')],
+  s16b: [K(1441, ap(0.95, 0.6, 0.7), ap(-0.3, 0.3, -1.2), 48), K(1456, ap(0.9, 0.55, 0.55), ap(-0.3, 0.28, -1.2), 48, 'linear')],
+  s16c: [K(1457, ap(2.7, 0.7, -0.2), ap(4.1, 0.75, -2.4), 54), K(1470, ap(2.75, 0.66, -0.35), ap(4.1, 0.6, -2.4), 54, 'linear')],
+  s16d: [K(1471, ap(2.3, 1.35, -1.5), ap(2.15, 0.4, -3.9), 56), K(1486, ap(2.3, 1.2, -1.7), ap(2.15, 0.3, -3.9), 56, 'linear')],
+  s17a: [K(1487, ap(1.05, 1.25, -0.45), ap(1.0, 0.15, -1.95), 52), K(1537, ap(1.0, 1.0, -0.85), ap(0.97, 0.15, -1.95), 48, 'linear')],
+  s17b: [K(1538, ap(0.4, 1.1, 0.6), ap(2.4, 0.5, -3.4), 62), K(1589, ap(0.6, 1.05, 0.3), ap(2.4, 0.45, -3.4), 62, 'linear')],
+  s17c: [K(1590, c(4.2, 1.4, 6), c(-0.5, 3.5, -22), 60), K(1650, c(3.8, 1.3, 3.5), c(-0.5, 2.2, -22), 60, 'linear')],
+  s17d: [K(1651, ap(2.1, 1.15, 1.3), ap(2.9, 0.62, -3.7), 52), K(1706, ap(2.35, 0.98, -0.5), ap(2.8, 0.62, -3.6), 48, 'smooth')],
+  s18a: [K(1707, co(-46, 10, 46), co(15, 0, -15), 58), K(1750, co(-40, 9, 38), co(15, 0, -18), 58, 'linear')],
+  s18b: [K(1751, co(-150, 46, 70), co(-330, 0, -60), 60), K(1780, co(-165, 44, 60), co(-340, 0, -70), 60, 'linear')],
+  s18c: [K(1781, c(2.5, 0.5, 8), c(0, 14, -40), 66), K(1810, c(2.2, 0.45, 6.5), c(0, 15, -40), 66, 'linear')],
+  s19a: [K(1811, ap(-0.6, 1.9, 1.2), ap(1.2, 1.3, -3.0), 54), K(1860, ap(0.4, 1.7, 0.6), ap(1.6, 1.25, -3.2), 54, 'smooth')],
+  s19b: [K(1861, c(3.5, 2.5, 8), c(-1, 4.5, -25), 58), K(1895, c(2.5, 3.2, 4), c(-1, 4.8, -25), 58, 'linear')],
+  s19c: [K(1896, ap(0.2, 1.7, 1.0), ap(1.4, 0.7, -2.6), 54), K(1933, ap(0.5, 1.6, 0.4), ap(1.4, 0.75, -2.6), 54, 'linear')],
+  s20: [K(1934, ap(1.35, 1.35, 0.9), ap(1.0, 1.15, -2.2), 50), K(1985, ap(1.12, 1.45, -1.05), ap(1.0, 1.38, -2.2), 40, 'smooth'), K(2007, ap(1.1, 1.46, -1.25), ap(1.0, 1.36, -2.2), 38, 'linear')],
+};
+// s7: tracking the car; s9: follow the phone; s11b: pull out to space; s13: orbit
+const H11 = vn([0.55, 0.62, 0.56]), D11 = vn(vs([-0.6, 0.2, 1], vm(H11, vd([-0.6, 0.2, 1], H11)))), P11 = va(S0, vm(H11, ER + 0.02));
+const pullOut = (f) => { const t = clamp((f - 986) / 56), e = 1 - (1 - t) * (1 - t), D_ = 0.03 * Math.pow(26 / 0.03, e), head = va(P11, vm(H11, 0.0025)), w = E.smooth(clamp((D_ - 3) / 14));
+  return { pos: va(va(head, vm(D11, D_)), vm(H11, D_ * 0.25)), look: va(head, vm(H11, -0.45 * Math.min(D_, ER) * w)), fov: 46, near: Math.min(0.25, Math.max(0.0005, D_ * 0.04)) }; };
+const SUNL = vs(SUN, [5000, 0, 0]), R0 = Math.hypot(SUNL[0], SUNL[2]), A0 = Math.atan2(-SUNL[2], -SUNL[0]);
+const earthPos = (f) => { const a = A0 + (f - 1123) * 0.0009; return [SUNL[0] + R0 * Math.cos(a), 0, SUNL[2] + R0 * Math.sin(a)]; };
+const orbitCam = (f) => { const E_ = earthPos(f), ws = vs(E_, SUNL), u = vn(ws), side = vn(vx([0, 1, 0], u));
+  if (f < 1206) { const t = (f - 1123) / 82, a = -0.55 + 0.5 * t, d = 62 - 6 * t; const dir = vn(va(vm(u, Math.cos(a)), vm(side, Math.sin(a)))); return { pos: va(s(...E_), va(vm(dir, d), [0, 20 - 4 * t, 0])), look: s(...lerp3(E_, SUNL, 0.45)), fov: 46 }; }
+  const t = (f - 1206) / 81; return { pos: va(s(...E_), va(va(vm(u, 26 - 3 * t), vm(side, -14 + 4 * t)), [0, 5.5, 0])), look: s(...lerp3(E_, SUNL, 0.18)), fov: 48 }; };
+const camBasis = (cm) => { const fw = vn(vs(cm.look, cm.pos)), rt = vn(vx(fw, [0, 1, 0])), up = vx(rt, fw); return { fw, rt, up }; };
+const KICKS = [{ f: 0, a: 0.02 }, { f: 183, a: 0.012 }, { f: 1374, a: 0.05 }, { f: 1429, a: 0.03 }, { f: 1446, a: 0.04 }, { f: 1478, a: 0.035 }, { f: 1500, a: 0.02 }, { f: 1547, a: 0.05 }, { f: 1600, a: 0.03 }, { f: 1662, a: 0.015 }];
+const WHIPS = [{ f: 37, s: 1 }, { f: 599, s: -1 }, { f: 820, s: 1 }, { f: 1123, s: -1 }, { f: 1590, s: 1 }, { f: 1707, s: -1 }, { f: 1861, s: 1 }];
+const yawAbout = (pos, look, a) => { const dx = look[0] - pos[0], dz = look[2] - pos[2], cs = Math.cos(a), sn = Math.sin(a); return [pos[0] + dx * cs - dz * sn, look[1], pos[2] + dx * sn + dz * cs]; };
+export const camAt = (f) => { const S = shotAt(f); let cm;
+  if (S.id === 's7') { const z = carZ(f); const pk = E.smooth(clamp((f - 652) / 26)); cm = { pos: c(4.4 - 2.3 * pk, 1.3 - 0.05 * pk, z - 0.3 - 0.6 * sec(f, 634)), look: c(-2, 1.0 + 0.2 * pk, z - 0.3 - 0.1 * pk), fov: 46 - 6 * pk }; }
+  else if (S.id === 's9') { const P_ = phoneAt(f).p, t = clamp((f - 745) / 74); cm = { pos: va(P_, [-0.9 + 0.2 * t, 0.25, 1.35 - 0.2 * t]), look: va(P_, [0.05 - 0.25 * (1 - t), -0.15, 0]), fov: 54 }; }
+  else if (S.id === 's11b') cm = pullOut(f);
+  else if (S.id === 's12') { const [x, z] = hallHero(f); cm = { pos: hl(0.35 + 0.5 * x, 1.45, z - 3.3 - 0.1 * sec(f, 1047)), look: hl(x + 0.6, 1.3, z), fov: 58 }; }
+  else if (S.id === 's4a') { const t = sec(f, 352), cp = ap(1.15 + 0.02 * t, 0.83 + 0.1 * t, -2.78 + 0.04 * t), a = 0.5 - 0.6 * clamp((f - 382) / 51); cm = { pos: va(cp, [Math.sin(a) * 0.62, 0.1, Math.cos(a) * 0.62]), look: va(cp, [0, 0.07, 0]), fov: 40 }; }
+  else if (S.id === 's13a' || S.id === 's13b') cm = orbitCam(f);
+  else cm = camFromKeys(C[S.id], f, { kicks: KICKS });
+  if (['s7', 's9', 's11b', 's13a', 's13b'].includes(S.id)) for (const kk of KICKS) { const d = f - kk.f; if (d >= 0 && d < 7) cm.roll = (cm.roll || 0) + (d % 2 ? -1 : 1) * kk.a * (1 - d / 7) * 20; }
+  cm.flash = 0; cm.whip = 0; cm.roll = cm.roll || 0;
+  if (S.id === 's7') { cm.pos = va(cm.pos, [0, 0.03 * Math.sin(f * 0.9), 0]); cm.roll += 0.8 * Math.sin(f * 0.31); }
+  if (S.id === 's15' && f >= 1374 && f < 1380) cm.flash = 0.25 * (1 - (f - 1374) / 6);
+  if (S.id === 's19a' && f < 1815) cm.flash = 0.35 * (1 - (f - 1811) / 4);
+  if (S.id === 's19c' && f < 1900) cm.flash = 0.3 * (1 - (f - 1896) / 4);
+  for (const w of WHIPS) { const d = f - w.f; if (d >= -3 && d < 0) { const kk = (d + 4) / 4; cm.look = yawAbout(cm.pos, cm.look, w.s * 0.45 * kk * kk); cm.whip = 90 * kk; } else if (d >= 0 && d < 3) { const kk = (3 - d) / 3; cm.look = yawAbout(cm.pos, cm.look, -w.s * 0.45 * kk * kk); cm.whip = 90 * kk; } }
+  return cm; };
+
+// ---------- lens ----------
+const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+export const dofAt = (f) => { const S = shotAt(f), Cm = camAt(f); const fo = (p, kk = 7) => ({ focus: dist(Cm.pos, p), cinf: kk });
+  switch (S.id) {
+    case 'h1': return fo(ap(-0.6, 1.95, -2.25), 5); case 's1a': return fo(ap(-2.0, 1.42, -2.35), 5); case 's2b': return fo(ap(-2.0, 2.0, -2.35), 5);
+    case 's3a': return fo(ap(0.9, 1.1, -3.35), 6); case 's3b': return fo(ap(0.92, 0.2, -3.35), 6); case 's4a': return { focus: 0.63, cinf: 8 }; case 's4b': return fo(ap(0.95, 1.2, -3.3), 5);
+    case 's5a': return fo(ap(3.45, 1.1, -5.0), 7); case 's8b': return fo(of(-1.2, 8.4, -16.0), 6); case 's9': return fo(phoneAt(f).p, 6); case 's14a': return fo(ap(4.98, 1.95, -3.6), 4); case 'h3': return fo(ap(4.98, 1.95, -3.6), 4);
+    case 's14b': return f < 1326 ? fo(ap(2.6, 1.95, -3.3), 6) : { focus: 10, cinf: 0 }; case 's16a': return fo(ap(1.15, 0.85, -2.75), 5); case 's16b': return fo(ap(-0.3, 0.3, -1.2), 5);
+    case 's17a': return fo(ap(0.95, 0.2, -1.95), 5); case 's17d': return fo(ap(2.5, 0.65, -3.0), 4); case 's20': return fo(ap(1.0, 1.35, -2.2), 5); case 's11a': return fo(c(-5.0, 1.8, -29.6), 4);
+    case 's12': return { focus: 3.1, cinf: 4 }; case 's11b': return f < 1000 ? { focus: dist(Cm.pos, P11), cinf: 6, near: 0.3 } : { focus: 10, cinf: 0 };
+  }
+  return { focus: 10, cinf: 0 }; };
+
+// ---------- world state ----------
+export const worldAt = (f) => { const S = shotAt(f), W = {}, id = S.id;
+  W.crowd = { city: { pose: 0 }, cityMid: { hide: true }, roof: { hide: true }, field: { pose: 0 }, park: { pose: 7 }, beach: { pose: 7 }, stad: { pose: 7 }, plat: { pose: 7 } };
+  const cr = crowdAir(f, id); if (cr) W.crowd.city = cr; else W.crowd.city = { pose: 7 };
+  W.float = {}; const af = aptF(f, id); if (af) W.float.apt = af; const cf = cityF(f, id); if (cf) W.float.city = cf;
+  if (['s8a', 's8b'].includes(id)) W.float.office = { t: 3 + sec(f, 685) };
+  if (id === 's7') W.car = { x: -2, y: 0.03 + 0.05 * Math.abs(Math.sin(f * 0.23)) + 0.03 * sec(f, 640), z: carZ(f), pitch: 0.03 * Math.sin(f * 0.27), roll: 0.035 * Math.sin(f * 0.19), yaw: 0.06 * Math.sin(sec(f, 640) * 1.3) * clamp(sec(f, 640)) };
+  // coffee blob
+  if (['s4a', 's4b'].includes(id)) W.coffee = { t: Math.max(0, sec(f, 388) * 1.6) };
+  if (id === 'h1') W.coffee = { t: 2.5 + f / 30 };
+  if (['s14a', 's14b', 's15'].includes(id)) W.coffee = { t: 3.5, fall: id === 's15' && f >= 1374 ? clamp((f - 1374) / 15) : 0 };
+  if (id === 's16a') W.coffee = { t: 3.5, fall: clamp((f - 1421) / 9) };
+  if (id === 's9') W.phone = phoneAt(f);
+  if (id === 's12') { const t = sec(f, 1047); W.ball = { p: hl(0.75, 1.95 + 0.03 * t, -1.6 - 0.5 * t), r: t * 1.5 }; }
+  // seas
+  if (id === 's10a') W.sea = { g: E.smooth(clamp((f - 820) / 40)), gt: 1, drops: E.smooth(clamp((f - 826) / 16)), lt: sec(f, 820) + 1.2 };
+  if (id === 's18a' || id === 's18b') W.sea = { storm: 1, g: 0.35, gt: 1 };
+  if (id === 's10b') W.under = { t: sec(f, 878) };
+  // Earth + Sun
+  if (id === 's11b') { W.earthRot = 0.9; W.moon = false; }
+  if (id === 's13a' || id === 's13b') { W.earthOff = earthPos(f); W.earthRot = 1.2 + f * 0.002; W.orbit = { op: 0.55 }; W.moon = false; }
+  // wall clock: 10-second sector
+  if (['h3', 's14a', 's14b', 's15', 's5b', 's9', 's1b', 's2a'].includes(id)) { const sv = id === 'h3' ? 6 + (f - 63) * 0.12 : id === 's14a' ? 7.6 + (f - 1288) * 0.1 : id === 's14b' ? 9.9 : id === 's15' ? Math.min(10, 9.9 + (f - 1339) * 0.01) : Math.min(9, sec(f, 140) * 0.8 + 0.5);
+    W.aclock = { s: q(sv, 1), warn: id === 's14a' || id === 's14b' || id === 's15' }; }
+  return W; };
+
+// ---------- 2D cards: people, dog, fish ----------
+const R = (Tn, who, o, pos, extra = {}) => ({ key: who + JSON.stringify(o), draw: (p) => Tn.romanFront(p, who, o), x: pos[0], y: pos[1], z: pos[2], ...extra });
+const life = (f, seed, o) => { const I = idle(f, seed); return { seed, blink: blinkAt(f, seed), tilt: q(I.tilt, 1), bob: q(I.bob, 3), ...o, headTilt: q(I.headTilt + (o.headTilt || 0), 1) }; };
+const TINT = { kitchen: '#fff6ea', kitchenWarm: '#fff2e0', living: '#fff6ee', memory: '#fff0dc', memoryCity: '#fff0dc', wreck: '#f8f8ff', wreckLate: '#f6f4ff', hall: '#ffffff', city: '#ffffff', cityStorm: '#e4e8f0', office: '#ffffff', coast: '#ffffff', coastStorm: '#e8ecf4', under: '#d8f4ff', space: '#ffffff' };
+const cyc = (f, seed, list, per = 24) => list[Math.floor((f + seed * 17) / per) % list.length];
+const PEOPLE = ['jA', 'jG', 'jB', 'jH', 'jC', 'jJ', 'jF', 'jK', 'jD', 'jL', 'jI', 'jM', 'jE'];
+const INK = '#17131a';
+// brown dog with floppy ears, front view. o: {mode: 'float'|'sit'|'land', ph, expr: 'confused'|'happy'|'dazed'|'worried', blink, look}
+const dogCard = (p, o) => { const g = p.g, lw = 10, BR = '#a0663a', DK = '#5e3820', LT = '#e2b88a'; g.save(); g.lineJoin = 'round'; g.lineCap = 'round'; g.strokeStyle = INK; g.lineWidth = lw;
+  const ph = o.ph || 0, sit = o.mode === 'sit', land = o.mode === 'land', fl = o.mode === 'float';
+  const by = sit ? 760 : land ? 840 : 700, hx = 175, hy = sit ? 520 : land ? 700 : 560;
+  const leg = (x, y, ang, len = 150) => { g.save(); g.translate(x, y); g.rotate(ang); g.fillStyle = BR; g.beginPath(); g.roundRect(-20, -10, 40, len, 20); g.fill(); g.stroke(); g.fillStyle = LT; g.beginPath(); g.ellipse(-6, len - 6, 28, 18, 0, 0, 7); g.fill(); g.stroke(); g.restore(); };
+  // far legs (darker) then tail
+  const legs = (far) => { const d = far ? 18 : 0, ys = by + 40;
+    if (fl) { leg(250 + d, ys, 0.45 * Math.sin(ph + (far ? 1.6 : 0))); leg(420 + d, ys, -0.45 * Math.sin(ph + (far ? 4.7 : 3.1))); }
+    else if (land) { leg(250 + d, ys - 20, far ? 1.2 : 1.45, 140); leg(430 + d, ys - 20, far ? -1.2 : -1.45, 140); }
+    else if (sit) { leg(260 + d, ys - 20, 0.08, 170); g.save(); g.translate(420 + d, ys + 30); g.fillStyle = BR; g.beginPath(); g.ellipse(0, 0, 70, 52, 0, 0, 7); g.fill(); g.stroke(); g.restore(); }
+    else { leg(250 + d, ys, 0.05); leg(430 + d, ys, -0.05); } };
+  g.filter = 'brightness(0.78)'; legs(true); g.filter = 'none';
+  const tb = sit ? [470, by + 20] : [495, by - 10]; g.lineWidth = 34; g.beginPath(); g.moveTo(tb[0], tb[1]); g.quadraticCurveTo(tb[0] + 70, tb[1] - 20 + 25 * Math.sin(ph * 1.5), tb[0] + 60 + 20 * Math.sin(ph * 1.5), tb[1] - 110); g.stroke(); g.strokeStyle = BR; g.lineWidth = 20; g.stroke(); g.strokeStyle = INK; g.lineWidth = lw;
+  // body (horizontal bean; sitting = tilted)
+  g.save(); g.translate(sit ? 360 : 345, by); if (sit) g.rotate(-0.55); g.fillStyle = BR; g.beginPath(); g.ellipse(0, 0, 165, 82, 0, 0, 7); g.fill(); g.stroke(); g.fillStyle = LT; g.beginPath(); g.ellipse(-10, 40, 95, 34, 0, 0, 7); g.fill(); g.restore();
+  legs(false);
+  // neck + collar
+  g.fillStyle = BR; g.beginPath(); g.moveTo(hx + 10, hy + 40); g.lineTo(hx + 120, by - 50); g.lineTo(hx + 90, by + 30); g.lineTo(hx - 10, hy + 90); g.closePath(); g.fill();
+  g.strokeStyle = '#d23a3a'; g.lineWidth = 22; g.beginPath(); g.moveTo(hx + 55, hy + 40); g.lineTo(hx + 20, hy + 110); g.stroke(); g.strokeStyle = INK; g.lineWidth = lw; g.fillStyle = '#f2c84a'; g.beginPath(); g.arc(hx + 30, hy + 122, 14, 0, 7); g.fill(); g.stroke();
+  // head + long snout
+  g.fillStyle = BR; g.beginPath(); g.ellipse(hx, hy, 92, 82, 0, 0, 7); g.fill(); g.stroke();
+  g.fillStyle = LT; g.beginPath(); g.moveTo(hx - 40, hy - 10); g.bezierCurveTo(hx - 120, hy - 20, hx - 165, hy + 5, hx - 160, hy + 40); g.bezierCurveTo(hx - 155, hy + 75, hx - 90, hy + 80, hx - 30, hy + 62); g.closePath(); g.fill(); g.stroke();
+  g.fillStyle = INK; g.beginPath(); g.ellipse(hx - 158, hy + 18, 22, 17, -0.2, 0, 7); g.fill(); g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(hx - 164, hy + 12, 6, 4, 0, 0, 7); g.fill();
+  const ex = o.expr || 'confused', ly = o.look ?? 0;
+  g.lineWidth = 7; g.beginPath(); if (ex === 'happy') { g.moveTo(hx - 140, hy + 52); g.quadraticCurveTo(hx - 95, hy + 82, hx - 55, hy + 50); g.stroke(); g.fillStyle = '#e86a7a'; g.beginPath(); g.ellipse(hx - 92, hy + 78, 16, 22, 0.2, 0, Math.PI); g.fill(); g.stroke(); }
+  else if (ex === 'worried' || ex === 'confused') { g.moveTo(hx - 135, hy + 60); g.quadraticCurveTo(hx - 115, hy + 48, hx - 95, hy + 60); g.quadraticCurveTo(hx - 75, hy + 70, hx - 55, hy + 56); g.stroke(); }
+  else { g.moveTo(hx - 135, hy + 58); g.lineTo(hx - 60, hy + 58); g.stroke(); } g.lineWidth = lw;
+  // eye
+  const exx = hx - 20, eyy = hy - 18; if (o.blink) { g.beginPath(); g.moveTo(exx - 22, eyy); g.lineTo(exx + 22, eyy); g.stroke(); }
+  else if (ex === 'dazed') { g.lineWidth = 7; g.beginPath(); for (let a = 0; a < 12; a += 0.3) g.lineTo(exx + Math.cos(a) * a * 1.8, eyy + Math.sin(a) * a * 1.8); g.stroke(); g.lineWidth = lw; }
+  else { g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(exx, eyy, 26, ex === 'worried' ? 34 : 30, 0, 0, 7); g.fill(); g.stroke(); g.fillStyle = INK; g.beginPath(); g.arc(exx - 8 + 4 * (o.lx || 0), eyy + 12 * ly, 12, 0, 7); g.fill(); g.fillStyle = '#ffffff'; g.beginPath(); g.arc(exx - 4, eyy + 12 * ly - 5, 4, 0, 7); g.fill(); }
+  if (ex === 'confused' || ex === 'worried') { g.lineWidth = 9; g.beginPath(); g.moveTo(exx - 30, eyy - 38); g.lineTo(exx + 22, eyy - 52); g.stroke(); g.lineWidth = lw; }
+  // floppy ear (flaps up when floating)
+  const flap = fl ? -0.5 - 0.35 * Math.sin(ph * 0.8) : land ? -0.3 : 0.08; g.save(); g.translate(hx + 30, hy - 55); g.rotate(flap); g.fillStyle = DK; g.beginPath(); g.moveTo(-25, 0); g.bezierCurveTo(-10, -30, 55, -25, 60, 20); g.bezierCurveTo(70, 90, 60, 150, 30, 165); g.bezierCurveTo(0, 175, -20, 140, -15, 90); g.bezierCurveTo(-12, 50, -30, 25, -25, 0); g.fill(); g.stroke(); g.restore();
+  if (o.q) { g.font = '900 150px Arial Black, Arial'; g.textAlign = 'center'; g.lineWidth = 14; g.strokeText('?', 300, hy - 130); g.fillStyle = '#f2c84a'; g.fillText('?', 300, hy - 130); }
+  g.restore(); };
+const fishCard = (p, col, ph) => { const g = p.g; g.save(); g.lineJoin = 'round'; g.strokeStyle = INK; g.lineWidth = 12; const y = 600;
+  g.fillStyle = col; g.beginPath(); g.moveTo(470, y); g.lineTo(560, y - 70 + 15 * Math.sin(ph)); g.lineTo(560, y + 70 + 15 * Math.sin(ph)); g.closePath(); g.fill(); g.stroke();
+  g.beginPath(); g.ellipse(320, y, 170, 95, 0, 0, 7); g.fill(); g.stroke(); g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.ellipse(300, y - 30, 110, 30, 0, 0, 7); g.fill();
+  g.strokeStyle = INK; g.lineWidth = 8; for (const x of [330, 380]) { g.beginPath(); g.arc(x, y, 60, -0.8, 0.8); g.stroke(); }
+  g.fillStyle = '#ffffff'; g.lineWidth = 9; g.beginPath(); g.arc(215, y - 25, 30, 0, 7); g.fill(); g.stroke(); g.fillStyle = INK; g.beginPath(); g.arc(207, y - 22, 13, 0, 7); g.fill();
+  g.beginPath(); g.moveTo(165, y + 25); g.quadraticCurveTo(180, y + 38, 196, y + 30); g.stroke(); g.restore(); };
+export const actorsAt = (f, Tn) => {
+  const S = shotAt(f), out = [], id = S.id, tint = TINT[S.light] || '#ffffff';
+  const A = (who, seed, o, pos, ex = {}) => out.push(R(Tn, who, life(f, seed, o), pos, { tint, ...ex }));
+  const hero = (o, pos, ex = {}) => A('hero', 11, o, pos, { s: HS, ...ex });
+  const flail = (k = 0) => ({ L: Math.floor((f + k) / 5) % 2 ? 'up' : 'wave', R: Math.floor((f + k) / 5) % 2 ? 'wave' : 'up', wv: f * 0.7, kick: f * 0.45 });
+  const dog = (o, pos, sc = 0.62, ex = {}) => out.push({ key: 'dog' + JSON.stringify(o), draw: (p) => dogCard(p, o), x: pos[0], y: pos[1], z: pos[2], s: sc, tint, ...ex });
+  const people = (list) => list.forEach(([who, sd, pos, o, ex]) => A(who, sd, o, pos, ex || {}));
+  switch (id) {
+    case 'h1': hero({ expr: f < 14 ? 'shock' : cyc(f, 3, ['yell', 'shock'], 10), lines: f * 0.6, sweat: true, ...flail() }, ap(-0.6, 0.48 + 0.04 * Math.sin(f * 0.2), -2.25), { roll: q(0.12 * Math.sin(f * 0.12), 2), blob: false });
+      dog({ mode: 'float', ph: f * 0.5, expr: 'confused', look: 0.6 }, ap(2.6, 1.1, -4.6), 0.48, { blob: false, roll: q(0.2 * Math.sin(f * 0.1), 2) }); break;
+    case 'h2': { const fl = crowdAir(f, id).float; people([['jA', 21, c(-2.5, 1.2 + 0.2 * Math.sin(f * 0.1), -14), { expr: 'yell', ...flail(3) }, { roll: 0.3, ground: 0 }], ['jF', 22, c(1.8, 2.0, -18), { expr: 'laugh', ...flail(7) }, { roll: -0.4, ground: 0 }],
+      ['jC', 23, c(3.5, 1.5, -10), { expr: 'shock', ...flail(1) }, { roll: 0.6, ground: 0 }], ['jH', 24, c(-1.0, 2.6, -24), { expr: 'amazed', ...flail(5) }, { roll: -0.2, ground: 0 }]]); break; }
+    case 's1a': hero({ expr: f < 112 ? 'happy' : f < 122 ? 'curious' : 'amazed', L: 'hang', R: f < 115 ? 'spoon' : 'hang', look: f > 122 ? 0.5 : 0, headTilt: f > 125 ? -6 : 0 }, ap(-2.0, 0, -2.35)); break;
+    case 's1b': { const y = s1Y(f), cr = f >= 176 && f < 183 ? Math.sin((f - 176) / 7 * Math.PI) : 0;
+      hero({ expr: f < 170 ? 'curious' : f < 183 ? 'focused' : cyc(f, 5, ['laugh', 'amazed', 'laugh'], 14), crouch: q(cr * 0.6, 2), L: f >= 183 ? 'up' : 'hang', R: f >= 183 ? 'up' : 'hang', kick: f >= 186 ? f * 0.25 : undefined, kickAmp: 0.5 }, ap(-2.0, y, -2.35), { ground: 0 }); break; }
+    case 's2a': hero({ expr: cyc(f, 7, ['worried', 'yell', 'worried'], 16), L: 'reach', lift: 0.0, R: 'wave', wv: f * 0.6, kick: f * 0.5, sweat: f > 225 }, ap(-2.0, s2Y(f), -2.35), { ground: 0, roll: q(0.08 * Math.sin(f * 0.15), 2) }); break;
+    case 's2b': hero({ expr: f < 266 ? 'worried' : 'scared', sweat: true, L: 'reach', R: 'reach', kick: f * 0.5 }, ap(-2.0, s2Y(f), -2.35), { ground: 0 }); break;
+    case 's3a': hero({ expr: f < 318 ? 'happy' : cyc(f, 9, ['smirk', 'happy'], 14), crouch: 0.9, L: 'hang', R: f % 40 < 18 ? 'spoon' : 'hang', look: 0.2 }, ap(0.9, 0.05, -3.16)); break;
+    case 's3b': { const y = f < 352 ? 0 : Math.min(0.2, 0.06 * E.smooth((f - 352) / 8) + 0.1 * sec(f, 360)); hero({ expr: 'curious', crouch: 0.9, L: 'hang', R: 'hang' }, ap(0.9, 0.05 + y, -3.16), { ground: 0 }); break; }
+    case 's4a': break;
+    case 's4b': hero({ expr: f < 450 ? 'amazed' : 'shock', lines: f > 450 ? f * 0.6 : 0, crouch: 0.6, L: 'reach', R: 'hang', kick: f * 0.3, kickAmp: 0.6 }, ap(0.9, 0.25 + 0.12 * sec(f, 434), -3.16), { ground: 0, roll: q(0.06 * Math.sin(f * 0.1), 2) }); break;
+    case 's5a': dog({ mode: 'float', ph: f * 0.55, expr: f < 515 ? 'confused' : 'worried', look: 0.8, lx: Math.sin(f * 0.05), blink: blinkAt(f, 61), q: f > 520 }, ap(3.45, 0.72 + 0.05 * Math.sin(f * 0.12), -5.0), 0.5, { roll: q(0.1 * Math.sin(f * 0.08), 2), ground: 0.55 }); break;
+    case 's5b': dog({ mode: 'float', ph: f * 0.55, expr: 'worried', look: 0.8 }, ap(3.45, 0.78 + 0.05 * Math.sin(f * 0.12), -5.0), 0.5, { roll: q(0.1 * Math.sin(f * 0.08), 2), ground: 0.55 });
+      hero({ expr: cyc(f, 13, ['worried', 'curious'], 20), L: 'reach', lift: 0.4, R: 'wave', wv: f * 0.5, kick: f * 0.3, kickAmp: 0.7 }, ap(4.1, 0.75, -4.6), { ground: 0, roll: q(-0.25 + 0.05 * Math.sin(f * 0.1), 2) }); break;
+    case 's6': people([['jA', 21, c(-5.2, 1.4, -12), { expr: 'yell', ...flail(2) }, { roll: 0.4, ground: 0 }], ['jG', 22, c(5.4, 2.2, -20), { expr: 'laugh', ...flail(4) }, { roll: -0.6, ground: 0 }], ['jK', 26, c(-5.6, 3.0, -30), { expr: 'shock', ...flail(6) }, { roll: 1.0, ground: 0 }], ['jJ', 27, c(5.2, 1.0, -8), { expr: 'amazed', ...flail(1) }, { roll: 0.2, ground: 0 }]]); break;
+    case 's7': { const z = carZ(f), cy_ = worldAt(f).car.y; A('driver', 33, { expr: cyc(f, 33, ['scared', 'yell', 'shock'], 12), L: 'up', R: 'up', sweat: true, lines: f * 0.6 }, c(-1.65, cy_ + 0.48, z - 0.1), { s: 0.56, blob: false, shadow: false });
+      people([['jB', 34, c(-5.8, 1.6, z - 6), { expr: 'shock', ...flail(2) }, { roll: 0.5, ground: 0 }], ['jM', 35, c(-6.0, 2.4, z - 12), { expr: 'yell', ...flail(5) }, { roll: -0.7, ground: 0 }]]); break; }
+    case 's8a': for (let i = 0; i < 12; i++) { const fl = 1 + (i % 6), x = -10 + (i * 3.7) % 20, y = fl * 3.5 + 0.35 + 0.6 * Math.sin(f * 0.05 + i) + 0.4, z = -14.8 - (i % 3) * 1.2; A(['office', 'jE', 'jK', 'jD', 'jF', 'jI'][i % 6], 40 + i, { expr: cyc(f, 40 + i, ['shock', 'yell', 'scared', 'amazed'], 14), ...flail(i) }, of(x, y, z), { roll: q(0.6 * Math.sin(i * 1.7) + 0.1 * Math.sin(f * 0.1 + i), 2), blob: false }); } break;
+    case 's8b': { const x = -1.6 + 0.012 * (f - 715); A('office', 41, { expr: cyc(f, 41, ['scared', 'yell'], 10), sweat: true, L: 'reach', lift: -0.2, R: 'wave', wv: f * 0.6, kick: f * 0.5 }, of(x, 7.75 + 0.05 * Math.sin(f * 0.2), -15.9), { roll: q(-0.9 + 0.08 * Math.sin(f * 0.15), 2), blob: false });
+      A('jK', 44, { expr: 'shock', ...flail(3) }, of(2.6, 7.9, -18.6), { roll: 0.5, blob: false }); break; }
+    case 's9': { const t = sec(f, 745); hero({ expr: f < 770 ? 'focused' : f < 780 ? 'shock' : cyc(f, 15, ['worried', 'squint'], 16), L: 'hang', R: 'reach', lift: 0.3, kick: f * 0.25, kickAmp: 0.5 }, ap(1.5 + 0.05 * t, 0.5, -1.05), { ground: 0, roll: q(-0.15 + 0.03 * Math.sin(f * 0.1), 2) }); break; }
+    case 's10b': for (let i = 0; i < 7; i++) { const dir = i % 2 ? 1 : -1, x = dir * (-9 + ((f * (0.06 + i * 0.012) + i * 3.1) % 18)), y = 1.5 + i * 0.75 + 0.2 * Math.sin(f * 0.1 + i), z = -3 - (i * 2.3) % 12;
+        out.push({ key: 'fish' + i + Math.floor(f / 3) % 4, draw: (p) => fishCard(p, ['#f2a03a', '#e8402a', '#f2c84a', '#3ab0d0', '#e86a9a', '#8a5ad0', '#f2a03a'][i], Math.floor(f / 3) % 4 * 1.57), x: un(x, y, z)[0], y: un(x, y, z)[1], z: un(x, y, z)[2], s: 0.55 + (i % 3) * 0.2, tint, flip: dir > 0, blob: false, shadow: false }); } break;
+    case 's11a': A('hero', 11, { expr: f < 955 ? 'scared' : f < 972 ? 'squint' : 'curious', L: 'cross', R: 'cross', look: -0.8, headTilt: -8, kick: f * 0.2, kickAmp: 0.4 }, c(-5.0, 0.25 + 0.08 * Math.sin(f * 0.1), -29.6), { s: 0.9, blob: true, ground: 0, roll: q(0.05 * Math.sin(f * 0.07), 2) }); break;
+    case 's11b': { const p = va(P11, [0, 0, 0]); A('hero', 11, { expr: 'curious', L: 'wave', R: 'hang', wv: f * 0.4 }, p, { s: 0.0011, blob: false, shadow: false, tint: '#ffffff' }); break; }
+    case 's12': { const push = HPUSH, [x, z] = hallHero(f);
+      hero({ expr: f < push ? 'focused' : f < push + 15 ? 'amazed' : cyc(f, 17, ['laugh', 'happy'], 16), L: f < push + 6 ? 'up' : 'wave', R: f < push + 6 ? 'up' : 'hang', wv: f * 0.4, kick: f * 0.2, kickAmp: 0.3 }, hl(x, 1.25, z), { ground: 0, roll: q(Math.PI / 2 + 0.05 * Math.sin(f * 0.1), 2), s: 0.72 }); break; }
+    case 's13a': case 's13b': { const E_ = earthPos(f); A('hero', 11, { expr: 'amazed', L: 'wave', R: 'hang', wv: f * 0.3 }, s(E_[0] + 4, ER + 2.5, E_[2] + 6), { s: id === 's13a' ? 1.0 : 0.6, blob: false, shadow: false, tint: '#ffffff', roll: 0.3 }); break; }
+    case 's14b': hero({ expr: f < 1320 ? 'laugh' : f < 1326 ? 'curious' : 'scared', lines: f >= 1326 ? f * 0.6 : 0, sweat: f >= 1326, L: f < 1320 ? 'up' : 'reach', R: f < 1320 ? 'wave' : 'up', wv: f * 0.4, kick: f * 0.3 }, ap(2.6, 0.45, -3.3), { ground: 0 }); break;
+    case 's15': { const fl = f < 1374 ? 0 : clamp((f - 1374) / 15), y = 0.55 * (1 - fl * fl); hero({ expr: f < 1374 ? 'scared' : 'yell', sweat: true, lines: f * 0.6, ...flail() }, ap(1.7, y + 0.03 * Math.sin(f * 0.2), -2.0), { ground: 0, roll: q(f < 1374 ? 0.1 * Math.sin(f * 0.1) : 0.4 * fl, 2) });
+      dog({ mode: f < 1380 ? 'float' : 'land', ph: f * 0.6, expr: f < 1374 ? 'worried' : 'dazed' }, ap(3.45, 0.55 + 0.4 * (1 - fl * fl), -5.0), 0.5, { ground: 0.55 }); break; }
+    case 's16d': { const fl = clamp((f - 1471) / 7), y = 0.7 * (1 - fl * fl); hero({ expr: f < 1478 ? 'yell' : 'dazed', ...(f < 1478 ? flail() : { L: 'hang', R: 'hang' }) }, ap(2.85, 0.08 + y, -3.9), { ground: 0.05, roll: q(f < 1478 ? 0.5 : 1.25 + 0.04 * Math.sin((f - 1478) * 0.8) * Math.exp(-(f - 1478) * 0.2), 2) }); break; }
+    case 's17a': hero({ expr: f < 1502 ? 'dazed' : f < 1512 ? 'shock' : 'dead', L: 'hang', R: 'hang' }, ap(1.85, 0.06, -1.9), { ground: 0.02, roll: q(Math.PI / 2 - 0.05, 2) }); break;
+    case 's17d': case 's19c': case 's20': {
+      const sit = id === 's17d'; const ex = id === 's17d' ? (f < 1675 ? 'dazed' : 'squint') : id === 's19c' ? (f < 1912 ? 'worried' : 'squint') : (f < 1968 ? 'squint' : f < 1985 ? 'stubborn' : 'worried');
+      const lk = id === 's20' && f >= 1985 ? 0.9 : id === 's19c' ? 0.8 : 0; const pos = sit ? ap(2.45, 0, -3.0) : ap(1.0, 0, -2.25);
+      hero({ expr: ex, crouch: sit ? 1 : 0, L: 'hang', R: id === 's20' && f < 1960 ? 'shrug' : 'hang', look: lk, headTilt: lk ? 10 : 0, sweat: id === 's20' }, pos, { ground: 0 });
+      const dl = id === 's17d' ? clamp((f - 1655) / 7) : 1; dog({ mode: id === 's17d' && f < 1668 ? (dl < 1 ? 'float' : 'land') : 'sit', ph: f * 0.5, expr: id === 's17d' && f < 1690 ? 'dazed' : 'worried', blink: blinkAt(f, 61), look: 0.3 }, ap(3.45, 0.55 + 0.9 * (1 - dl * dl), -5.1), 0.5, { ground: 0.55 }); break; }
+    case 's17c': { const dr = clamp((f - 1594) / 16), y0 = (i) => (1.2 + (i % 3) * 0.6) * (1 - dr * dr); people([['jA', 21, c(-1.2, y0(0), -10), { expr: dr < 1 ? 'yell' : 'dazed', ...(dr < 1 ? flail(1) : { L: 'hang', R: 'hang' }), crouch: dr >= 1 ? 0.9 : 0 }, { roll: dr >= 1 ? 0.3 : 0.5, ground: 0 }],
+      ['jF', 22, c(0.8, y0(1), -12), { expr: dr < 1 ? 'scared' : 'dazed', ...(dr < 1 ? flail(3) : { L: 'hang', R: 'hang' }), crouch: dr >= 1 ? 1 : 0 }, { roll: dr >= 1 ? -1.3 : -0.4, ground: 0 }],
+      ['jC', 23, c(2.2, y0(2), -9), { expr: dr < 1 ? 'yell' : 'squint', ...(dr < 1 ? flail(5) : { L: 'temple', R: 'hang' }), crouch: dr >= 1 ? 0.8 : 0 }, { roll: dr >= 1 ? 0.1 : 0.7, ground: 0 }],
+      ['jH', 24, c(-2.8, y0(1), -15), { expr: dr < 1 ? 'shock' : 'dazed', ...(dr < 1 ? flail(2) : { L: 'hang', R: 'hang' }) }, { roll: dr >= 1 ? 1.4 : -0.6, ground: 0 }]]); break; }
+    case 's19a': hero({ expr: cyc(f, 19, ['laugh', 'happy', 'laugh'], 15), blush: true, L: 'up', R: 'reach', lift: 0.6, kick: f * 0.2, kickAmp: 0.5 }, ap(1.2 + 0.4 * sec(f, 1811), 0.5 + 0.08 * Math.sin(f * 0.08), -2.4), { ground: 0, roll: q(-0.3 + 0.3 * Math.sin(f * 0.05), 2) });
+      dog({ mode: 'float', ph: f * 0.5, expr: 'happy', look: 0 }, ap(3.2, 1.1, -4.6), 0.5, { roll: q(0.3 * Math.sin(f * 0.06), 2), ground: 0.55 }); break;
+    case 's19b': people([['jA', 21, c(-1.5, 2.2 + 0.2 * Math.sin(f * 0.1), -10), { expr: 'laugh', blush: true, L: 'up', R: 'up', kick: f * 0.2 }, { roll: 0.5, ground: 0 }], ['jB', 22, c(1.4, 3.0, -13), { expr: 'happy', L: 'wave', R: 'up', wv: f * 0.4 }, { roll: -0.8, ground: 0 }],
+      ['jJ', 23, c(-0.2, 4.2, -18), { expr: 'laugh', L: 'up', R: 'wave', wv: f * 0.5 }, { roll: 2.6, ground: 0 }], ['jK', 24, c(2.6, 1.6, -8), { expr: 'amazed', L: 'up', R: 'up' }, { roll: 0.2, ground: 0 }]]); break;
+  }
+  return out;
+};
+
+// ---------- 2D effects ----------
+const FX = (key, draw, pos, s_, extra = {}) => ({ key, draw, x: pos[0], y: pos[1], z: pos[2], s: s_, blob: false, shadow: false, order: 5, ...extra });
+const txt = (g, t, x, y, sz, col, ow = 14) => { g.font = `900 ${sz}px Arial Black, Arial`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = ow; g.strokeStyle = INK; g.strokeText(t, x, y); g.fillStyle = col; g.fillText(t, x, y); };
+const labelFX = (lines, opts = {}) => (p) => { const g = p.g; g.save(); lines.forEach(([t, sz, col], i) => txt(g, t, 650, (opts.y0 || 520) + i * (opts.lh || 150), sz, col, opts.ow || 22)); g.restore(); };
+const xFX = (k) => (p) => { const g = p.g; g.save(); g.translate(650, 520); g.scale(k, k); g.lineCap = 'round'; for (const a of [0.8, -0.8]) { g.save(); g.rotate(a); g.fillStyle = INK; g.fillRect(-330, -58, 660, 116); g.fillStyle = '#e8302a'; g.fillRect(-312, -40, 624, 80); g.restore(); } g.restore(); };
+const arrowUpFX = (p) => { const g = p.g; g.save(); g.lineJoin = 'round'; const x = 650, y0 = 900, y1 = 260, w = 90; const pts = [[x - w / 2, y0], [x + w / 2, y0], [x + w / 2, y1 + w * 1.6], [x + w * 1.25, y1 + w * 1.6], [x, y1], [x - w * 1.25, y1 + w * 1.6], [x - w / 2, y1 + w * 1.6]];
+  g.setLineDash([]); g.beginPath(); pts.forEach(([a, b], i) => i ? g.lineTo(a, b) : g.moveTo(a, b)); g.closePath(); g.fillStyle = '#7ad0ff'; g.fill(); g.lineWidth = 16; g.strokeStyle = INK; g.stroke(); txt(g, 'TO SPACE?', 650, 170, 120, '#ffffff', 22); g.restore(); };
+const splashFX = (t) => (p) => { const g = p.g, k = t; g.save(); g.fillStyle = '#6a3a1a'; g.strokeStyle = INK; g.lineWidth = 7; for (let i = 0; i < 12; i++) { const a = -Math.PI * (0.1 + 0.8 * i / 11), r = 60 + 260 * k, x = 300 + Math.cos(a) * r, y = 900 + Math.sin(a) * r * 1.2 + 300 * k * k;
+    g.globalAlpha = 1 - k * 0.7; g.beginPath(); g.ellipse(x, y, 22 - 10 * k, 30 - 12 * k, a, 0, 7); g.fill(); g.stroke(); } g.globalAlpha = 1; g.beginPath(); g.ellipse(300, 960, 120 + 180 * k, 26 + 20 * k, 0, 0, 7); g.fill(); g.restore(); };
+const crackFX = (p) => { const g = p.g; g.save(); g.strokeStyle = '#ffffff'; g.lineWidth = 12; g.lineCap = 'round'; for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; g.beginPath(); g.moveTo(300 + Math.cos(a) * 120, 600 + Math.sin(a) * 120); g.lineTo(300 + Math.cos(a) * 240, 600 + Math.sin(a) * 240); g.stroke(); } g.restore(); };
+const pop = (f, f0, d = 6) => (f < f0 ? 0 : q(E.back(clamp((f - f0) / d)), 2));
+export const fxAt = (f, Tn) => { const S = shotAt(f), out = [], id = S.id;
+  const dust = (pos, kk, t0, sc = 0.3, col = '#e8dcc4') => { const t = q(clamp((f - t0) / 14), 2); if (t > 0 && t < 1) out.push(FX('du' + kk + t, (p) => Tn.fxDust(p, t, col), pos, sc, { alpha: 0.85 })); };
+  const stars = (pos, kk, t0, sc = 0.3) => { const t = q(((f - t0) / 24) % 1, 2); if (f >= t0) out.push(FX('st' + kk + t, (p) => Tn.fxStars(p, t), pos, sc, { order: 7 })); };
+  const label = (key, lines, pos, sc, o = {}) => out.push(FX('lb' + key + sc, labelFX(lines, o), pos, sc, { wide: true, order: 8, ...o.ex }));
+  if (id === 's1a' && f >= 115) { const t = sec(f, 115); out.push(FX('sp' + q(t, 1), (p) => { const g = p.g; g.save(); g.translate(300, 500); g.rotate(0.6 + t * 1.2); g.fillStyle = '#c8ccd2'; g.strokeStyle = INK; g.lineWidth = 12; g.beginPath(); g.roundRect(-16, -200, 32, 300, 16); g.fill(); g.stroke(); g.beginPath(); g.ellipse(0, -230, 52, 70, 0, 0, 7); g.fill(); g.stroke(); g.restore(); }, ap(-1.72, 1.0 + 0.12 * t, -2.2), 0.14, { order: 6 })); }
+  if (id === 's16a' && f >= 1429) { const t = q(clamp((f - 1429) / 11), 2); out.push(FX('spl' + t, splashFX(t), ap(1.15, 0.78, -2.7), 0.36, { order: 6 })); }
+  if (id === 's16b') dust(ap(-0.3, 0.02, -1.35), 'c', 1446, 0.28);
+  if (id === 's16c') dust(ap(4.2, 0.02, -2.5), 'b', 1462, 0.3);
+  if (id === 's16d') { dust(ap(2.85, 0.05, -4.15), 'h', 1478, 0.38); stars(ap(2.6, 0.9, -3.8), 'h', 1480, 0.35); }
+  if (id === 's17a') { const fl = clamp((f - 1490) / 10), y = 1.6 * (1 - fl * fl); out.push(FX('cupd' + (fl < 1 ? 'f' : 'l'), (p) => { const g = p.g; g.save(); g.translate(300, 860); if (fl >= 1) g.rotate(1.4); g.fillStyle = '#ffffff'; g.strokeStyle = INK; g.lineWidth = 12; g.beginPath(); g.roundRect(-70, -110, 140, 150, 18); g.fill(); g.stroke(); g.beginPath(); g.arc(80, -40, 34, -1.4, 1.4); g.stroke(); g.restore(); }, ap(0.62, 0.02 + y, -2.3), 0.2, { order: 6 }));
+    if (f >= 1500) { const t = q(clamp((f - 1500) / 12), 2); if (t < 1) out.push(FX('spl2' + t, splashFX(t), ap(0.62, 0.02, -2.25), 0.3, { order: 7 })); }
+    stars(ap(1.95, 0.5, -1.9), 'a', 1488, 0.28); }
+  if (id === 's17b') for (const [x, z, k] of [[0.9, -1.8, 0], [3.5, -3.5, 1], [-0.1, -2.6, 2], [0.9, -3.4, 3], [2.8, -3.8, 4]]) dust(ap(x, 0.02, z), 'fb' + k, 1547 + k, 0.42);
+  if (id === 's17c') for (let k = 0; k < 4; k++) dust(c([-1.2, 0.8, 2.2, -2.8][k], 0.02, [-10, -12, -9, -15][k]), 'cd' + k, 1606 + k, 0.7, '#d8d4cc');
+  if (id === 's17c' && f > 1612) stars(c(-1.2, 1.9, -10), 'c1', 1612, 0.35);
+  if (id === 's17d' && f >= 1662) dust(ap(3.45, 0.6, -5.0), 'dg', 1662, 0.5);
+  if (id === 's18c') for (let k = 0; k < 8; k++) { const t = ((f * 0.025 + k * 0.137) % 1), x = 9 - 18 * t; out.push(FX('lf' + k + Math.floor(f / 2) % 6, (p) => Tn.fxLeaf(p, ['#c8a040', '#f4f2ec', '#8a6a4a'][k % 3]), c(x, 2 + (k % 4) * 1.3 + Math.sin(f * 0.2 + k), -6 - k * 1.5), 0.2, { roll: f * 0.3 + k, order: 6 })); }
+  if (id === 's11b' && f >= 992) { const cm = camAt(f), B = camBasis(cm), L = 0.6, sc = 0.11 * pop(f, 992), tgt = va(va(cm.pos, vm(B.fw, L)), vm(B.up, L * 0.08));
+    out.push(FX('ar' + q(sc, 3), arrowUpFX, va(tgt, vm(B.up, -455 * 0.00225 * sc)), sc, { wide: true, order: 8 }));
+    if (f >= 1012) { const k = pop(f, 1012, 5), sx = 0.11; out.push(FX('x' + q(k, 2), xFX(k), va(va(tgt, vm(B.up, -455 * 0.00225 * sx)), vm(B.fw, -0.02)), sx, { wide: true, order: 9 })); } }
+  if (id === 's14a' && f > 1300) label('ten', [['10 SEC!', 150, '#e8402a']], ap(4.75, 1.25, -3.6), 0.12 * pop(f, 1300), { ex: { yaw: 0 } });
+  return out; };

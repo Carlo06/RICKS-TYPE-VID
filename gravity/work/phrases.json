@@ -1,0 +1,290 @@
+{
+ "duration": 66.925714,
+ "frames30": 2008,
+ "source": "silence-align (cost 2.28)",
+ "segments": [
+  [
+   0.0,
+   2.44807
+  ],
+  [
+   2.98664,
+   4.62655
+  ],
+  [
+   4.82707,
+   6.78789
+  ],
+  [
+   7.23433,
+   8.93608
+  ],
+  [
+   9.41143,
+   10.5602
+  ],
+  [
+   10.7036,
+   11.2267
+  ],
+  [
+   11.3504,
+   12.3562
+  ],
+  [
+   12.7465,
+   14.0999
+  ],
+  [
+   14.4673,
+   15.6797
+  ],
+  [
+   16.0995,
+   18.0428
+  ],
+  [
+   18.2442,
+   19.4221
+  ],
+  [
+   19.9611,
+   20.7258
+  ],
+  [
+   21.1431,
+   22.5031
+  ],
+  [
+   22.8233,
+   24.4105
+  ],
+  [
+   24.8406,
+   26.8797
+  ],
+  [
+   27.3229,
+   30.7288
+  ],
+  [
+   31.1709,
+   32.1562
+  ],
+  [
+   32.5742,
+   32.9685
+  ],
+  [
+   33.1085,
+   34.6264
+  ],
+  [
+   34.9088,
+   37.0707
+  ],
+  [
+   37.4493,
+   39.9791
+  ],
+  [
+   40.1835,
+   42.4526
+  ],
+  [
+   42.9611,
+   44.2467
+  ],
+  [
+   44.6505,
+   45.5839
+  ],
+  [
+   45.8101,
+   46.9975
+  ],
+  [
+   47.4378,
+   48.4294
+  ],
+  [
+   48.5609,
+   49.2162
+  ],
+  [
+   49.5635,
+   51.0171
+  ],
+  [
+   51.2603,
+   52.7241
+  ],
+  [
+   52.9994,
+   54.87
+  ],
+  [
+   55.0824,
+   56.4879
+  ],
+  [
+   56.8849,
+   60.0492
+  ],
+  [
+   60.3918,
+   64.0815
+  ],
+  [
+   64.4539,
+   66.6913
+  ]
+ ],
+ "phrases": [
+  {
+   "text": "What if gravity disappeared for 10 seconds?",
+   "s": 0.0,
+   "e": 2.448
+  },
+  {
+   "text": "The moment Earth's gravity disappeared,",
+   "s": 2.987,
+   "e": 4.627
+  },
+  {
+   "text": "jumping would become the easiest thing in the world.",
+   "s": 4.827,
+   "e": 6.788
+  },
+  {
+   "text": "But landing might become the worst.",
+   "s": 7.234,
+   "e": 8.936
+  },
+  {
+   "text": "Imagine you're eating breakfast when suddenly your feet leave the floor.",
+   "s": 9.411,
+   "e": 12.356
+  },
+  {
+   "text": "Your coffee floats out of its cup.",
+   "s": 12.746,
+   "e": 14.1
+  },
+  {
+   "text": "Your chair starts drifting.",
+   "s": 14.467,
+   "e": 15.68
+  },
+  {
+   "text": "And your dog is suddenly hovering above the couch,",
+   "s": 16.099,
+   "e": 18.043
+  },
+  {
+   "text": "wondering why nobody warned him.",
+   "s": 18.244,
+   "e": 19.422
+  },
+  {
+   "text": "But it's not just you.",
+   "s": 19.961,
+   "e": 20.726
+  },
+  {
+   "text": "Cars lose their grip on the road.",
+   "s": 21.143,
+   "e": 22.503
+  },
+  {
+   "text": "People begin floating through buildings,",
+   "s": 22.823,
+   "e": 24.41
+  },
+  {
+   "text": "and anything not secured starts drifting around.",
+   "s": 24.841,
+   "e": 26.88
+  },
+  {
+   "text": "Even the oceans and atmosphere would begin responding to the loss of Earth's pull.",
+   "s": 27.323,
+   "e": 30.729
+  },
+  {
+   "text": "But here's something surprising:",
+   "s": 31.171,
+   "e": 32.156
+  },
+  {
+   "text": "you wouldn't instantly shoot into outer space.",
+   "s": 32.574,
+   "e": 34.626
+  },
+  {
+   "text": "You'd keep moving with whatever speed you already had.",
+   "s": 34.909,
+   "e": 37.071
+  },
+  {
+   "text": "And Earth's gravity isn't the only gravity in the universe,",
+   "s": 37.449,
+   "e": 39.979
+  },
+  {
+   "text": "so the planet wouldn't suddenly fly away from the Sun.",
+   "s": 40.184,
+   "e": 42.453
+  },
+  {
+   "text": "Then comes the real problem.",
+   "s": 42.961,
+   "e": 44.247
+  },
+  {
+   "text": "After ten seconds,",
+   "s": 44.651,
+   "e": 45.584
+  },
+  {
+   "text": "gravity switches back on.",
+   "s": 45.81,
+   "e": 46.998
+  },
+  {
+   "text": "Everything that was floating starts falling.",
+   "s": 47.438,
+   "e": 49.216
+  },
+  {
+   "text": "Your coffee comes crashing down.",
+   "s": 49.563,
+   "e": 51.017
+  },
+  {
+   "text": "Furniture slams into the floor.",
+   "s": 51.26,
+   "e": 52.724
+  },
+  {
+   "text": "And millions of people discover that falling is much less fun than floating.",
+   "s": 52.999,
+   "e": 56.488
+  },
+  {
+   "text": "And the atmosphere and oceans would still be responding to the sudden change.",
+   "s": 56.885,
+   "e": 60.049
+  },
+  {
+   "text": "So those ten seconds might feel like the greatest trampoline experience ever...",
+   "s": 60.392,
+   "e": 64.082
+  },
+  {
+   "text": "Until gravity reminds everyone who's in charge.",
+   "s": 64.454,
+   "e": 66.691
+  }
+ ]
+}
