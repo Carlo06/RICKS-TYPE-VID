@@ -316,7 +316,7 @@ for k_ in range(8): place(sfx, thump(), F(1606) + k_ * 0.09 + rng.random() * 0.0
 place(sfx, thump(), F(1662), 0.4); place(sfx, boing(), F(1663), 0.25)
 place(sfx, wind(3.5, 0.9), F(1707), 0.5); place(sfx, rumble(3.0, 100), F(1712), 0.45); place(sfx, wind(1.2, 0.8), F(1781), 0.4)
 place(sfx, shimmer(), F(1811), 0.35); place(sfx, cheer(1.4, 1.1), F(1862), 0.3); place(sfx, whoosh(0.6), F(1894), 0.45)
-place(sfx, cymbal(2.0), F(1934), 0.3); place(sfx, creak(0.7), F(1960), 0.25); place(sfx, whoosh(0.4), F(1978), 0.3); place(sfx, thump(), F(1986), 0.7); place(sfx, boing(), F(1987), 0.4)
+place(sfx, cymbal(2.0), F(1934), 0.3); place(sfx, creak(0.7), F(1960), 0.25); place(sfx, whoosh(0.4), F(1960), 0.3); place(sfx, thump(), F(1970), 0.7); place(sfx, boing(), F(1971), 0.4); place(sfx, thump(), F(1983), 0.25)
 for k_ in range(3): place(sfx, tick(), F(1989 + k_ * 4), 0.35)
 place(sfx, whoosh(0.6), F(1989), 0.4)   # whip back into the opening frame (loop)
 # reference-style transition swishes on hard cuts

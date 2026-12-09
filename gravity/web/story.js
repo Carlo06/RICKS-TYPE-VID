@@ -53,11 +53,11 @@ const sec = (f, f0) => Math.max(0, (f - f0) / 30);
 // apartment float state per shot
 const aptF = (f, id) => {
   switch (id) {
-    case 'h1': return { t: 3.2 + f / 30 };
+    case 'h1': return { t: 3.2 + f / 30, th: 0.4 + f / 60 };
     case 'h3': return { t: 4 };
     case 's1a': return f < 118 ? null : { t: sec(f, 118) * 0.4, th: 0 };
     case 's1b': return { t: 0.85 + sec(f, 140) * 0.8, th: 0 };
-    case 's2a': case 's2b': return { t: 3.0 + sec(f, 205), th: sec(f, 205) * 0.6 };
+    case 's2a': case 's2b': return { t: 3.0 + sec(f, 205), th: 0 };
     case 's3a': return null; case 's3b': return f < 352 ? null : { t: sec(f, 352), th: 0 };
     case 's4a': return { t: sec(f, 352), th: 0 }; case 's4b': case 's5a': case 's5b': return { t: sec(f, 352), th: sec(f, 436) };
     case 's9': return { t: 4.5 + sec(f, 745) };
@@ -79,8 +79,8 @@ const crowdAir = (f, id) => { const cf = cityF(f, id); if (!cf) return null; if 
 // ---------- hero placement (apartment local coords) ----------
 const HS = 0.85; // apartment character scale
 // standing-at-island, then lifting off and drifting up
-const s1Y = (f) => f < 146 ? 0.05 : f < 176 ? 0.05 + 0.03 * E.smooth((f - 146) / 10) : f < 183 ? 0.05 - 0.02 * Math.sin((f - 176) / 7 * Math.PI) : 0.05 + 0.3 * sec(f, 183);
-const s2Y = (f) => 0.5 + 0.22 * sec(f, 205);
+const s1Y = (f) => f < 146 ? 0.05 : f < 176 ? 0.05 + 0.03 * E.smooth((f - 146) / 10) : f < 183 ? 0.05 - 0.02 * Math.sin((f - 176) / 7 * Math.PI) : 0.05 + 0.45 * sec(f, 183);
+const s2Y = (f) => 1.05 + 0.22 * (1 - Math.exp(-0.8 * sec(f, 205)));
 
 // ---------- cameras ----------
 const K = (f, pos, look, fov = 50, ease) => ({ f, pos, look, fov, ...(ease ? { ease } : {}) });
@@ -94,14 +94,14 @@ const C = {
   h3: [K(63, ap(3.6, 1.85, -3.4), ap(4.98, 1.95, -3.6), 32), K(89, ap(3.8, 1.88, -3.45), ap(4.98, 1.95, -3.6), 30, 'linear')],
   s1a: [K(90, ap(-1.85, 1.4, -0.85), ap(-2.0, 1.32, -2.35), 38), K(139, ap(-1.88, 1.41, -1.0), ap(-2.0, 1.33, -2.35), 38, 'linear')],
   s1b: [K(140, ap(-1.88, 1.41, -1.0), ap(-2.0, 1.33, -2.35), 38), K(162, ap(1.9, 2.35, 2.4), ap(-1.2, 0.95, -3.0), 58, 'easeOut'), K(204, ap(1.6, 2.2, 2.0), ap(-1.4, 1.05, -3.0), 56, 'linear')],
-  s2a: [K(205, ap(0.4, 0.85, 0.75), ap(-0.3, 1.2, -1.8), 56), K(250, ap(0.3, 0.9, 0.5), ap(-0.3, 1.3, -1.8), 56, 'linear')],
-  s2b: [K(251, ap(-0.15, 2.18, -0.45), ap(-0.3, 2.15, -1.8), 40), K(281, ap(-0.16, 2.25, -0.6), ap(-0.3, 2.24, -1.8), 40, 'linear')],
+  s2a: [K(205, ap(0.35, 0.82, 0.7), ap(-0.3, 1.75, -1.8), 58), K(250, ap(0.25, 0.86, 0.45), ap(-0.3, 1.85, -1.8), 58, 'linear')],
+  s2b: [K(251, ap(-0.15, 2.3, -0.45), ap(-0.3, 2.3, -1.8), 40), K(281, ap(-0.16, 2.4, -0.6), ap(-0.3, 2.42, -1.8), 40, 'linear')],
   s3a: [K(282, ap(2.4, 0.98, -2.05), ap(0.9, 0.95, -3.3), 44), K(345, ap(1.35, 1.12, -2.0), ap(0.9, 1.15, -3.35), 44, 'smooth')],
   s3b: [K(346, ap(2.95, 0.2, -2.6), ap(1.6, 0.32, -3.35), 50), K(381, ap(2.85, 0.22, -2.7), ap(1.6, 0.42, -3.35), 50, 'linear')],
   s4a: [K(382, ap(1.5, 0.9, -2.55), ap(1.15, 0.92, -2.78), 40), K(433, ap(1.32, 0.95, -2.38), ap(1.15, 0.98, -2.78), 40, 'linear')],
-  s4b: [K(434, ap(2.55, 1.3, -1.15), ap(2.2, 1.1, -3.35), 50), K(482, ap(2.5, 1.4, -1.3), ap(2.2, 1.25, -3.35), 50, 'linear')],
+  s4b: [K(434, ap(2.6, 0.35, -1.15), ap(2.2, 1.4, -3.35), 54), K(482, ap(2.55, 0.4, -1.3), ap(2.2, 1.5, -3.35), 54, 'linear')],
   s5a: [K(483, ap(3.05, 1.2, -2.55), ap(3.45, 1.02, -5.0), 42), K(540, ap(3.15, 1.18, -2.85), ap(3.45, 1.05, -5.0), 42, 'linear')],
-  s5b: [K(541, ap(1.6, 1.6, 1.4), ap(3.7, 1.0, -4.4), 60), K(598, ap(1.9, 1.55, 0.9), ap(3.7, 1.05, -4.5), 60, 'linear')],
+  s5b: [K(541, ap(1.6, 1.35, 1.4), ap(3.7, 1.05, -4.4), 60), K(598, ap(1.9, 1.33, 0.9), ap(3.7, 1.1, -4.5), 60, 'linear')],
   s6: [K(599, c(2.5, 3.6, 12), c(0, 4, -30), 60), K(633, c(-6, 22, -6), c(0, 3, -55), 60, 'smooth')],
   s8a: [K(685, of(1.5, 1.4, 6), of(0, 16, -14), 62), K(714, of(0.5, 1.6, 4.5), of(0, 18, -14), 62, 'linear')],
   s8b: [K(715, of(-0.6, 8.7, -11.6), of(-1.2, 8.4, -16.2), 46), K(744, of(-0.1, 8.7, -11.9), of(-0.7, 8.4, -16.2), 46, 'linear')],
@@ -109,8 +109,8 @@ const C = {
   s10b: [K(878, un(-1.5, 2.6, 6), un(0, 3.6, -10), 56), K(934, un(0.6, 2.9, 4), un(0, 3.8, -10), 56, 'linear')],
   s11a: [K(935, c(-2.7, 0.5, -25.4), c(-5.4, 4.2, -31.5), 64), K(985, c(-2.85, 0.48, -26.0), c(-5.4, 5.4, -31.5), 62, 'linear')],
   s14a: [K(1288, ap(3.5, 1.92, -3.75), ap(4.98, 1.95, -3.6), 34), K(1310, ap(3.95, 1.94, -3.7), ap(4.98, 1.95, -3.6), 30, 'easeIn')],
-  s14b: [K(1311, ap(2.55, 1.95, -2.45), ap(2.6, 1.95, -3.3), 36), K(1326, ap(2.56, 1.95, -2.5), ap(2.6, 1.95, -3.3), 36, 'linear'), K(1338, ap(2.9, 1.9, -0.6), ap(2.6, 1.5, -3.3), 54, 'easeOut')],
-  s15: [K(1339, ap(-0.6, 2.5, 2.2), ap(1.6, 1.0, -3.4), 62), K(1372, ap(-0.5, 2.5, 2.0), ap(1.6, 1.05, -3.4), 62, 'linear'), K(1388, ap(-0.2, 1.05, 1.6), ap(1.6, 0.45, -3.2), 62, 'easeIn'), K(1422, ap(0.0, 1.0, 1.4), ap(1.6, 0.4, -3.2), 62, 'linear')],
+  s14b: [K(1311, ap(2.55, 1.6, -2.35), ap(2.6, 1.52, -3.3), 50), K(1326, ap(2.56, 1.6, -2.4), ap(2.6, 1.52, -3.3), 50, 'linear'), K(1338, ap(2.9, 1.9, -0.6), ap(2.6, 1.5, -3.3), 54, 'easeOut')],
+  s15: [K(1339, ap(0.0, 2.5, 2.2), ap(2.4, 1.0, -3.4), 62), K(1372, ap(0.1, 2.5, 2.0), ap(2.4, 1.05, -3.4), 62, 'linear'), K(1388, ap(0.4, 1.05, 1.6), ap(2.4, 0.45, -3.2), 62, 'easeIn'), K(1422, ap(0.6, 1.0, 1.4), ap(2.4, 0.4, -3.2), 62, 'linear')],
   s16a: [K(1423, ap(1.75, 1.45, -1.6), ap(1.1, 0.82, -2.75), 46), K(1440, ap(1.7, 1.38, -1.7), ap(1.1, 0.8, -2.75), 44, 'linear')],
   s16b: [K(1441, ap(0.95, 0.6, 0.7), ap(-0.3, 0.3, -1.2), 48), K(1456, ap(0.9, 0.55, 0.55), ap(-0.3, 0.28, -1.2), 48, 'linear')],
   s16c: [K(1457, ap(2.7, 0.7, -0.2), ap(4.1, 0.75, -2.4), 54), K(1470, ap(2.75, 0.66, -0.35), ap(4.1, 0.6, -2.4), 54, 'linear')],
@@ -122,7 +122,7 @@ const C = {
   s18a: [K(1707, co(-46, 10, 46), co(15, 0, -15), 58), K(1750, co(-40, 9, 38), co(15, 0, -18), 58, 'linear')],
   s18b: [K(1751, co(-150, 46, 70), co(-330, 0, -60), 60), K(1780, co(-165, 44, 60), co(-340, 0, -70), 60, 'linear')],
   s18c: [K(1781, c(2.5, 0.5, 8), c(0, 14, -40), 66), K(1810, c(2.2, 0.45, 6.5), c(0, 15, -40), 66, 'linear')],
-  p1: [K(1928, ap(1.3, 1.3, 1.45), ap(1.0, 1.1, -1.65), 50), K(1984, ap(1.1, 1.4, -0.35), ap(1.0, 1.32, -1.65), 42, 'smooth'), K(1990, ap(1.08, 1.4, -0.45), ap(1.0, 1.3, -1.65), 42, 'linear')],
+  p1: [K(1928, ap(2.8, 1.3, 1.5), ap(2.5, 1.1, -1.7), 50), K(1984, ap(2.6, 1.4, -0.4), ap(2.5, 1.32, -1.7), 42, 'smooth'), K(1990, ap(2.58, 1.4, -0.5), ap(2.5, 1.3, -1.7), 42, 'linear')],
 };
 // s7: tracking the car; s9: follow the phone; s11b: pull out to space; s13: orbit
 const H11 = vn([0.55, 0.62, 0.56]), D11 = vn(vs([-0.6, 0.2, 1], vm(H11, vd([-0.6, 0.2, 1], H11)))), P11 = va(S0, vm(H11, ER + 0.02));
@@ -138,18 +138,18 @@ const KICKS = [{ f: 0, a: 0.02 }, { f: 183, a: 0.012 }, { f: 1374, a: 0.05 }, { 
 const WHIPS = [{ f: -17, s: 1 }, { f: 1047, s: 1 }, { f: 37, s: 1 }, { f: 599, s: -1 }, { f: 820, s: 1 }, { f: 1123, s: -1 }, { f: 1590, s: 1 }, { f: 1707, s: -1 }, { f: 1861, s: 1 }];
 const yawAbout = (pos, look, a) => { const dx = look[0] - pos[0], dz = look[2] - pos[2], cs = Math.cos(a), sn = Math.sin(a); return [pos[0] + dx * cs - dz * sn, look[1], pos[2] + dx * sn + dz * cs]; };
 const camAt_ = (f) => { const S = shotAt_(f); let cm;
-  if (S.id === 's7') { const z = carZ(f); const pk = E.smooth(clamp((f - 652) / 26)); cm = { pos: c(4.4 - 2.3 * pk, 1.3 - 0.05 * pk, z - 0.3 - 0.6 * sec(f, 634)), look: c(-2, 1.0 + 0.2 * pk, z - 0.3 - 0.1 * pk), fov: 46 - 6 * pk }; }
+  if (S.id === 's7') { const z = carZ(f); const pk = E.smooth(clamp((f - 652) / 26)); cm = { pos: c(4.4 - 1.6 * pk, 1.3 - 0.75 * pk, z - 0.3 - 0.6 * sec(f, 634) * (1 - pk) - 7.2 * pk), look: c(-2, 1.0 + 0.5 * pk, z - 0.3 + 0.6 * pk), fov: 46 - 4 * pk }; }
   else if (S.id === 's9') { const P_ = phoneAt(f).p, t = clamp((f - 745) / 74); cm = { pos: va(P_, [-0.9 + 0.2 * t, 0.25, 1.35 - 0.2 * t]), look: va(P_, [0.05 - 0.25 * (1 - t), -0.15, 0]), fov: 54 }; }
   else if (S.id === 's11b') cm = pullOut(f);
   else if (S.id === 'diag') { const d = ER * (7.6 - 0.5 * clamp((f - 1047) / 75)); cm = { pos: va(S0, [0, d, 0.02 * d]), look: S0, fov: 50 }; }
-  else if (S.id === 's4a') { const t = sec(f, 352), cp = ap(1.15 + 0.02 * t, 0.83 + 0.1 * t, -2.78 + 0.04 * t), a = 0.5 - 0.6 * clamp((f - 382) / 51); cm = { pos: va(cp, [Math.sin(a) * 0.62, 0.1, Math.cos(a) * 0.62]), look: va(cp, [0, 0.07, 0]), fov: 40 }; }
+  else if (S.id === 's4a') { const t = sec(f, 352), cp = ap(1.15 - 0.075 * t, 0.83 + 0.1 * t, -2.78 + 0.11 * t), a = 0.5 - 0.6 * clamp((f - 382) / 51); cm = { pos: va(cp, [Math.sin(a) * 0.62, 0.1, Math.cos(a) * 0.62]), look: va(cp, [0, 0.07, 0]), fov: 40 }; }
   else if (S.id === 's13a' || S.id === 's13b') cm = orbitCam(f);
   else cm = camFromKeys(C[S.id], f, { kicks: KICKS });
   if (['s7', 's9', 's11b', 's13a', 's13b'].includes(S.id)) for (const kk of KICKS) { const d = f - kk.f; if (d >= 0 && d < 7) cm.roll = (cm.roll || 0) + (d % 2 ? -1 : 1) * kk.a * (1 - d / 7) * 20; }
   cm.flash = 0; cm.whip = 0; cm.roll = cm.roll || 0;
   if (S.id === 's7') { cm.pos = va(cm.pos, [0, 0.03 * Math.sin(f * 0.9), 0]); cm.roll += 0.8 * Math.sin(f * 0.31); }
   if (S.id === 's15' && f >= 1374 && f < 1380) cm.flash = 0.25 * (1 - (f - 1374) / 6);
-  if (S.id === 'p1' && f >= 1986 && f < 1991) cm.roll += (f % 2 ? -1 : 1) * 1.2 * (1 - (f - 1986) / 5);
+  if (S.id === 'p1' && f >= 1970 && f < 1977) cm.roll += (f % 2 ? -1 : 1) * 1.4 * (1 - (f - 1970) / 7);
   for (const w of WHIPS) { const d = f - w.f; if (d >= -3 && d < 0) { const kk = (d + 4) / 4; cm.look = yawAbout(cm.pos, cm.look, w.s * 0.45 * kk * kk); cm.whip = 90 * kk; } else if (d >= 0 && d < 3) { const kk = (3 - d) / 3; cm.look = yawAbout(cm.pos, cm.look, -w.s * 0.45 * kk * kk); cm.whip = 90 * kk; } }
   return cm; };
 
@@ -157,11 +157,11 @@ const camAt_ = (f) => { const S = shotAt_(f); let cm;
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 const dofAt_ = (f) => { const S = shotAt_(f), Cm = camAt_(f); const fo = (p, kk = 7) => ({ focus: dist(Cm.pos, p), cinf: kk });
   switch (S.id) {
-    case 'h1': return fo(ap(-0.6, 1.95, -2.25), 5); case 's1a': return fo(ap(-2.0, 1.42, -2.35), 5); case 's2b': return fo(ap(-0.3, 2.25, -1.8), 5);
-    case 's3a': return fo(ap(0.9, 1.1, -3.35), 6); case 's3b': return fo(ap(1.6, 0.3, -3.35), 6); case 's4a': return { focus: 0.63, cinf: 8 }; case 's4b': return fo(ap(2.2, 1.2, -3.35), 5);
+    case 'h1': return fo(ap(-0.6, 1.95, -2.25), 5); case 's1a': return fo(ap(-2.0, 1.42, -2.35), 5); case 's2b': return fo(ap(-0.3, 2.4, -1.8), 5);
+    case 's3a': return fo(ap(0.9, 1.1, -3.35), 6); case 's3b': return fo(ap(1.6, 0.3, -3.35), 6); case 's4a': return { focus: 0.63, cinf: 8 }; case 's4b': return fo(ap(2.2, 1.6, -3.35), 5);
     case 's5a': return fo(ap(3.45, 1.1, -5.0), 7); case 's8b': return fo(of(-1.2, 8.4, -16.0), 6); case 's9': return fo(phoneAt(f).p, 6); case 's14a': return fo(ap(4.98, 1.95, -3.6), 4); case 'h3': return fo(ap(4.98, 1.95, -3.6), 4);
-    case 's14b': return f < 1326 ? fo(ap(2.6, 1.95, -3.3), 6) : { focus: 10, cinf: 0 }; case 's16a': return fo(ap(1.15, 0.85, -2.75), 5); case 's16b': return fo(ap(-0.3, 0.3, -1.2), 5);
-    case 's17a': return fo(ap(0.95, 0.2, -1.95), 5); case 's17d': return fo(ap(2.5, 0.65, -3.0), 4); case 'p1': return fo(ap(1.0, 1.35, -1.65), 5); case 's11a': return fo(c(-5.0, 1.8, -29.6), 4);
+    case 's14b': return f < 1326 ? fo(ap(2.6, 1.65, -3.3), 6) : { focus: 10, cinf: 0 }; case 's16a': return fo(ap(1.15, 0.85, -2.75), 5); case 's16b': return fo(ap(-0.3, 0.3, -1.2), 5);
+    case 's17a': return fo(ap(0.95, 0.2, -1.95), 5); case 's17d': return fo(ap(2.5, 0.65, -3.0), 4); case 'p1': return fo(ap(2.5, 1.35, -1.7), 5); case 's11a': return fo(c(-5.0, 1.8, -29.6), 4);
     case 's11b': return f < 1000 ? { focus: dist(Cm.pos, P11), cinf: 6, near: 0.3 } : { focus: 10, cinf: 0 };
   }
   return { focus: 10, cinf: 0 }; };
@@ -176,8 +176,9 @@ const worldAt_ = (f) => { const S = shotAt_(f), W = {}, id = S.id;
   // coffee blob
   if (['s4a', 's4b'].includes(id)) W.coffee = { t: Math.max(0, sec(f, 388) * 1.6) };
   if (id === 'h1') W.coffee = { t: 2.5 + f / 30 };
-  if (['s14a', 's14b', 's15'].includes(id)) W.coffee = { t: 3.5, fall: id === 's15' && f >= 1374 ? clamp((f - 1374) / 15) : 0 };
-  if (id === 's17a') { const k = clamp((f - 1488) / 12); W.cupDrop = k; W.coffee = k < 1 ? { t: 3.5, fall: 0 } : null; W.puddle = k < 1 ? 0 : E.easeOut(clamp((f - 1500) / 10)); if (!W.coffee) delete W.coffee; }
+  if (['s14a', 's14b', 's15', 's16a', 's16b', 's16c', 's16d'].includes(id)) W.coffee = { t: 3.5, fall: 0 };
+  if ((id === 's15' && f >= 1374) || ['s16a', 's16b', 's16c', 's16d'].includes(id)) { W.cupDrop = 0; W.puddle = 0; W.shards = false; }
+  if (id === 's17a') { const k = clamp((f - 1488) / 12); W.cupDrop = k; W.coffee = k < 1 ? { t: 3.5, fall: 0 } : null; W.puddle = k < 1 ? 0 : E.easeOut(clamp((f - 1500) / 10)); W.shards = f >= 1500; if (!W.coffee) delete W.coffee; }
   if (id === 's9') W.phone = phoneAt(f);
   if (id === 'diag') { W.earthRot = 0.5 + (f - 1047) * 0.012; W.earthTilt = 0; W.moon = false; W.noCl = false; }
   // seas
@@ -189,7 +190,7 @@ const worldAt_ = (f) => { const S = shotAt_(f), W = {}, id = S.id;
   if (id === 's13a' || id === 's13b') { W.earthOff = earthPos(f); W.earthRot = 1.2 + f * 0.002; W.orbit = { op: 0.55 }; W.moon = false; }
   // wall clock: 10-second sector
   if (['h3', 's14b', 's15', 's5b', 's9', 's1b', 's2a'].includes(id)) { const sv = id === 'h3' ? 6 + (f - 63) * 0.12 : id === 's14a' ? 7.6 + (f - 1288) * 0.1 : id === 's14b' ? 9.9 : id === 's15' ? Math.min(10, 9.9 + (f - 1339) * 0.01) : Math.min(9, sec(f, 140) * 0.8 + 0.5);
-    W.aclock = { s: q(sv, 1), warn: id === 's14a' || id === 's14b' || id === 's15' }; }
+    W.aclock = { s: q(sv, 1), warn: id === 's14a' || id === 's14b' || id === 's15', timer: ['h3', 's14a', 's14b', 's15'].includes(id) }; }
   return W; };
 
 // ---------- 2D cards: people, dog, fish ----------
@@ -262,10 +263,10 @@ const actorsAt_ = (f, Tn) => {
     case 's3a': hero({ expr: f < 318 ? 'happy' : cyc(f, 9, ['smirk', 'happy'], 14), crouch: 0.9, L: 'hang', R: f % 40 < 18 ? 'spoon' : 'hang', look: 0.2 }, ap(0.9, 0.05, -3.16)); break;
     case 's3b': { const y = f < 352 ? 0 : Math.min(0.42, 0.08 * E.smooth((f - 352) / 8) + 0.3 * sec(f, 358)); hero({ expr: f < 360 ? 'curious' : 'amazed', crouch: f < 360 ? 0.9 : 0.4, L: f < 360 ? 'hang' : 'up', R: f < 360 ? 'hang' : 'wave', wv: f * 0.4, kick: f >= 360 ? f * 0.3 : undefined, kickAmp: 0.6 }, ap(1.6, 0.02 + y, -3.35), { ground: 0 }); break; }
     case 's4a': break;
-    case 's4b': hero({ expr: f < 450 ? 'amazed' : 'shock', lines: f > 450 ? f * 0.6 : 0, crouch: 0.6, L: 'up', R: 'hang', kick: f * 0.3, kickAmp: 0.6 }, ap(2.2, 0.42 + 0.12 * sec(f, 434), -3.35), { ground: 0, roll: q(0.06 * Math.sin(f * 0.1), 2) }); break;
+    case 's4b': hero({ expr: f < 450 ? 'amazed' : 'shock', lines: f > 450 ? f * 0.6 : 0, crouch: 0.6, L: 'up', R: 'hang', kick: f * 0.3, kickAmp: 0.6 }, ap(2.2, 0.72 + 0.12 * sec(f, 434), -3.35), { ground: 0, roll: q(0.06 * Math.sin(f * 0.1), 2) }); break;
     case 's5a': dog({ mode: 'float', ph: f * 0.55, expr: f < 515 ? 'confused' : 'worried', look: 0.8, lx: Math.sin(f * 0.05), blink: blinkAt(f, 61), q: f > 520 }, ap(3.45, 0.72 + 0.05 * Math.sin(f * 0.12), -5.0), 0.5, { roll: q(0.1 * Math.sin(f * 0.08), 2), ground: 0.55 }); break;
     case 's5b': dog({ mode: 'float', ph: f * 0.55, expr: 'worried', look: 0.8 }, ap(3.45, 0.78 + 0.05 * Math.sin(f * 0.12), -5.0), 0.5, { roll: q(0.1 * Math.sin(f * 0.08), 2), ground: 0.55 });
-      hero({ expr: cyc(f, 13, ['worried', 'curious'], 20), L: 'up', R: 'wave', wv: f * 0.5, kick: f * 0.3, kickAmp: 0.7 }, ap(2.4, 0.85, -1.9), { ground: 0, roll: q(-0.25 + 0.05 * Math.sin(f * 0.1), 2) }); break;
+      hero({ expr: cyc(f, 13, ['worried', 'curious'], 20), L: 'reach', R: 'wave', wv: f * 0.5, kick: f * 0.3, kickAmp: 0.7 }, ap(2.0, 1.25 + 0.03 * Math.sin(f * 0.15), -1.9), { ground: 0, roll: q(-0.25 + 0.05 * Math.sin(f * 0.1), 2) }); break;
     case 's6': floaters(10, [['jA', -5.2, 1.4, -12, 0.4, 2], ['jG', 5.4, 2.2, -20, -0.6, 4], ['jK', -5.6, 3.0, -30, 1.0, 6], ['jJ', 5.2, 1.0, -8, 0.2, 1], ['jB', 0.5, 2.6, -16, -0.3, 3], ['jM', -2.6, 0.8, -6, 0.5, 5], ['jD', 3.2, 3.6, -26, -1.1, 7], ['jI', -1.5, 4.2, -36, 0.8, 9]]); break;
     case 's7': { const z = carZ(f), cy_ = worldAt_(f).car.y; A('driver', 33, { expr: cyc(f, 33, ['scared', 'yell', 'shock'], 12), L: 'up', R: 'up', sweat: true, lines: f * 0.6 }, c(-1.65, cy_ + 0.48, z - 0.1), { s: 0.56, blob: false, shadow: false });
       floaters(20, [['jB', -5.8, 1.6, z - 6, 0.5, 2], ['jM', -6.0, 2.4, z - 12, -0.7, 5], ['jF', -5.4, 0.7, z - 3, 0.2, 1], ['jH', -6.4, 3.2, z - 16, 1.1, 4]]); break; }
@@ -279,16 +280,16 @@ const actorsAt_ = (f, Tn) => {
     case 's11b': { if (f > 989) break; const p = va(P11, [0, 0, 0]); A('hero', 11, { expr: 'curious', L: 'wave', R: 'hang', wv: f * 0.4 }, p, { s: 0.0011, blob: false, shadow: false, tint: '#ffffff' }); break; }
     case 's13a': case 's13b': break; case 's13_old': { const E_ = earthPos(f); const cm_ = camAt_(f), B_ = camBasis(cm_), hp = va(va(va(s(...E_), vm(B_.rt, -ER * 1.25)), vm(B_.up, ER * 0.55)), vm(B_.fw, -ER * 0.3)); A('hero', 11, { expr: 'amazed', L: 'wave', R: 'hang', wv: f * 0.3 }, hp, { s: 0.55, blob: false, shadow: false, tint: '#ffffff', roll: 0.3 }); break; }
     case 's14b': hero({ expr: f < 1320 ? 'laugh' : f < 1326 ? 'curious' : 'scared', lines: f >= 1326 ? f * 0.6 : 0, sweat: f >= 1326, L: f < 1320 ? 'up' : 'reach', R: f < 1320 ? 'wave' : 'up', wv: f * 0.4, kick: f * 0.3 }, ap(2.6, 0.45, -3.3), { ground: 0 }); break;
-    case 's15': { const fl = f < 1374 ? 0 : clamp((f - 1374) / 15), y = 0.55 * (1 - fl * fl); hero({ expr: f < 1374 ? 'scared' : 'yell', sweat: true, lines: f * 0.6, ...flail() }, ap(2.4, y + 0.03 * Math.sin(f * 0.2), -1.7), { ground: 0, roll: q(f < 1374 ? 0.1 * Math.sin(f * 0.1) : 0.4 * fl, 2) });
+    case 's15': { const fl = f < 1374 ? 0 : clamp((f - 1374) / 15), y = 0.55 * (1 - fl * fl); hero({ expr: f < 1374 ? 'scared' : 'yell', sweat: true, lines: f * 0.6, ...flail() }, ap(2.6, y + 0.03 * Math.sin(f * 0.2), -1.6), { ground: 0, roll: q(f < 1374 ? 0.1 * Math.sin(f * 0.1) : 0.4 * fl, 2) });
       dog({ mode: f < 1380 ? 'float' : 'land', ph: f * 0.6, expr: f < 1374 ? 'worried' : 'dazed' }, ap(3.45, 0.55 + 0.4 * (1 - fl * fl), -5.0), 0.5, { ground: 0.55 }); break; }
     case 's16d': { const fl = clamp((f - 1471) / 7), y = 0.7 * (1 - fl * fl); hero({ expr: f < 1478 ? 'yell' : 'dazed', crouch: f < 1478 ? 0 : 1, ...(f < 1478 ? flail() : { L: 'hang', R: 'hang' }) }, ap(2.85, f < 1478 ? 0.08 + y : 0, -3.9), { ground: 0, roll: q(f < 1478 ? 0.3 : 0.1 * Math.sin((f - 1478) * 0.8) * Math.exp(-(f - 1478) * 0.2), 2) }); break; }
     case 's17a': hero({ expr: f < 1502 ? 'dazed' : f < 1512 ? 'shock' : 'squint', crouch: 1, L: 'hang', R: f < 1502 ? 'hang' : 'temple' }, ap(1.22, 0, -1.75), { ground: 0, roll: q(0.04 * Math.sin(f * 0.2), 2) }); break;
     case 's17d': case 'p1': {
-      const sit = id === 's17d'; const ex = id === 's17d' ? (f < 1675 ? 'dazed' : 'squint') : (f < 1955 ? 'squint' : f < 1986 ? 'stubborn' : 'dazed');
-      const lk = id === 'p1' && f >= 1972 && f < 1986 ? -0.8 : 0; const pos = sit ? ap(2.45, 0, -3.0) : ap(1.0, 0, -1.7);
-      hero({ expr: ex, crouch: sit ? 1 : 0, L: 'hang', R: id === 'p1' && f < 1960 ? 'shrug' : 'hang', look: lk, headTilt: lk ? -8 : 0, sweat: id === 'p1', lines: id === 'p1' && f >= 1986 ? f * 0.6 : 0 }, pos, { ground: 0 });
+      const sit = id === 's17d'; const ex = id === 's17d' ? (f < 1675 ? 'dazed' : 'squint') : (f < 1955 ? 'squint' : f < 1970 ? 'stubborn' : 'dazed');
+      const lk = id === 'p1' && f >= 1958 && f < 1970 ? -0.8 : 0; const pos = sit ? ap(2.45, 0, -3.0) : ap(2.5, 0, -1.7);
+      hero({ expr: ex, crouch: sit ? 1 : 0, L: 'hang', R: id === 'p1' && f < 1960 ? 'shrug' : 'hang', look: lk, headTilt: lk ? -8 : 0, sweat: id === 'p1', lines: id === 'p1' && f >= 1970 ? f * 0.6 : 0, crouch: id === 'p1' && f >= 1970 && f < 1976 ? 0.25 * Math.sin((f - 1970) / 6 * Math.PI) : (sit ? 1 : 0) }, pos, { ground: 0 });
       const dl = id === 's17d' ? clamp((f - 1655) / 7) : 1; dog({ mode: id === 's17d' && f < 1668 ? (dl < 1 ? 'float' : 'land') : 'stand', ph: f * 0.5, expr: id === 's17d' && f < 1690 ? 'dazed' : 'worried', blink: blinkAt(f, 61), look: 0.3 }, ap(3.45, 0.6 + 0.9 * (1 - dl * dl), -4.9), 0.5, { ground: 0.55 }); break; }
-    case 's17c': { const L_ = [['jA', -1.2, -10, 0.5, 1], ['jF', 0.8, -12, -0.4, 3], ['jC', 2.2, -9, 0.7, 5], ['jH', -2.8, -15, -0.6, 2], ['jB', 3.8, -14, 0.4, 4], ['jK', -3.6, -20, -0.8, 6], ['jJ', 1.6, -18, 1.0, 7]];
+    case 's17c': { const L_ = [['jA', -2.45, -10, 0.5, 1], ['jF', 0.95, -12, -0.4, 3], ['jC', 3.65, -9, 0.7, 5], ['jH', -3.25, -16, -0.6, 2], ['jB', 4.9, -14, 0.4, 4], ['jK', -2.8, -21, -0.8, 6], ['jJ', 1.65, -18, 1.0, 7]];
       L_.forEach(([who, x, z, r, k], i) => { const t0 = 1594 + (i % 4) * 2, dr = clamp((f - t0) / 14), y = (1.0 + (i % 3) * 0.55) * (1 - dr * dr), down = dr >= 1;
         ped(who, 40 + i, c(x, y + 0.02, z), down ? { expr: ['dazed', 'squint', 'dazed', 'worried'][i % 4], crouch: i % 2 ? 1 : 0.8, L: i % 3 ? 'hang' : 'temple', R: 'hang' } : { expr: i % 2 ? 'yell' : 'scared', ...flail(k) }, down ? 0 : r); }); break; }
     case 's19a': hero({ expr: cyc(f, 19, ['laugh', 'happy', 'laugh'], 15), blush: true, L: 'up', R: 'reach', lift: 0.6, kick: f * 0.2, kickAmp: 0.5 }, ap(1.2 + 0.4 * sec(f, 1811), 0.5 + 0.08 * Math.sin(f * 0.08), -2.4), { ground: 0, roll: q(-0.3 + 0.3 * Math.sin(f * 0.05), 2) });
@@ -330,7 +331,9 @@ const diagFX = (u, r) => (p) => { const g = p.g, cx = 650, cy = 500; g.save(); g
     if (u > 26) txt(g, '1,000 MPH', cx - 110, top - 62, 64, '#f2c84a', 16); }
   if (u >= 10) { const k = q(E.back(clamp((u - 10) / 6)), 2), hr = 24 * k; g.fillStyle = '#f2c84a'; g.strokeStyle = INK; g.lineWidth = 6; g.beginPath(); g.roundRect(hx - 15 * k, top - 4, 30 * k, 34 * k, 10); g.fill(); g.stroke(); g.fillStyle = '#fbf7f2'; g.beginPath(); g.arc(hx, top - 20 * k, hr, 0, 7); g.fill(); g.stroke(); g.fillStyle = INK; for (const d of [-8, 8]) { g.beginPath(); g.arc(hx + d * k, top - 22 * k, 3.5 * k, 0, 7); g.fill(); } }
   g.restore(); };
-const timesUpFX = (k) => (p) => { const g = p.g; g.save(); g.translate(650, 500); g.scale(0.6 * k, 0.6 * k); g.rotate(-0.06); g.lineJoin = 'round';
+const timesUpFX = (k, ph = 0) => (p) => { const g = p.g; g.save(); const rg = g.createRadialGradient(650, 500, 80, 650, 500, 640); rg.addColorStop(0, 'rgba(40,8,8,0.35)'); rg.addColorStop(1, 'rgba(12,4,10,0.82)'); g.fillStyle = rg; g.fillRect(0, 0, 1300, 1000);
+  const rr = (i) => ((Math.sin(i * 12.9898 + ph * 7.1) * 43758.5453) % 1 + 1) % 1; for (let i = 0; i < 64; i++) { const a = i / 64 * Math.PI * 2 + (rr(i) - 0.5) * 0.08, r0 = 150 + 120 * rr(i + 3), r1 = 1100, w = 0.012 + 0.02 * rr(i + 9); g.fillStyle = ['rgba(255,210,74,0.85)', 'rgba(255,106,58,0.8)', 'rgba(255,255,255,0.7)'][i % 3]; g.beginPath(); g.moveTo(650 + Math.cos(a) * r0, 500 + Math.sin(a) * r0); g.lineTo(650 + Math.cos(a - w) * r1, 500 + Math.sin(a - w) * r1); g.lineTo(650 + Math.cos(a + w) * r1, 500 + Math.sin(a + w) * r1); g.closePath(); g.fill(); }
+  g.restore(); g.save(); g.translate(650, 500); g.scale(0.6 * k, 0.6 * k); g.rotate(-0.06); g.lineJoin = 'round';
   g.fillStyle = '#e8402a'; g.strokeStyle = INK; g.lineWidth = 22; g.beginPath(); g.roundRect(-430, -170, 860, 340, 40); g.fill(); g.stroke();
   g.strokeStyle = '#ffffff'; g.lineWidth = 8; g.setLineDash([26, 18]); g.beginPath(); g.roundRect(-400, -140, 800, 280, 28); g.stroke(); g.setLineDash([]);
   txt(g, "TIME'S UP!", 0, -40, 150, '#ffffff', 22); txt(g, 'GRAVITY: ON', 0, 85, 92, '#f2c84a', 18); g.restore(); };
@@ -348,11 +351,11 @@ const fxAt_ = (f, Tn) => { const S = shotAt_(f), out = [], id = S.id;
   if (id === 's16b') dust(ap(-0.3, 0.02, -1.35), 'c', 1446, 0.28);
   if (id === 's16c') dust(ap(4.2, 0.02, -2.5), 'b', 1462, 0.3);
   if (id === 's16d') { dust(ap(2.85, 0.05, -4.15), 'h', 1478, 0.38); stars(ap(2.6, 0.9, -3.8), 'h', 1480, 0.35); }
-  if (id === 's17a') { if (f >= 1500) { const t = q(clamp((f - 1500) / 14), 2); if (t < 1) out.push(FX('spl2' + t, splashFX(t), ap(0.45, 0.0, -2.45), 0.26, { order: 7 })); }
+  if (id === 's17a') { if (f >= 1500) { const t = q(clamp((f - 1500) / 14), 2); if (t < 1) out.push(FX('spl2' + t, splashFX(t), ap(0.6, 0.0, -1.78), 0.26, { order: 7 })); }
     stars(ap(1.95, 0.5, -1.9), 'a', 1488, 0.28); }
   if (id === 's17b') for (const [x, z, k] of [[0.9, -1.8, 0], [3.5, -3.5, 1], [-0.1, -2.6, 2], [0.9, -3.4, 3], [2.8, -3.8, 4]]) dust(ap(x, 0.02, z), 'fb' + k, 1547 + k, 0.42);
-  if (id === 's17c') for (let k = 0; k < 4; k++) dust(c([-1.2, 0.8, 2.2, -2.8][k], 0.02, [-10, -12, -9, -15][k]), 'cd' + k, 1606 + k, 0.7, '#d8d4cc');
-  if (id === 's17c' && f > 1612) stars(c(-1.2, 1.9, -10), 'c1', 1612, 0.35);
+  if (id === 's17c') for (let k = 0; k < 4; k++) dust(c([-2.45, 0.95, 3.65, -3.25][k], 0.02, [-10, -12, -9, -16][k]), 'cd' + k, 1606 + k, 0.7, '#d8d4cc');
+  if (id === 's17c' && f > 1612) stars(c(-2.45, 1.9, -10), 'c1', 1612, 0.35);
   if (id === 's17d' && f >= 1662) dust(ap(3.45, 0.6, -5.0), 'dg', 1662, 0.5);
   if (id === 's18c') for (let k = 0; k < 8; k++) { const t = ((f * 0.025 + k * 0.137) % 1), x = 9 - 18 * t; out.push(FX('lf' + k + Math.floor(f / 2) % 6, (p) => Tn.fxLeaf(p, ['#c8a040', '#f4f2ec', '#8a6a4a'][k % 3]), c(x, 2 + (k % 4) * 1.3 + Math.sin(f * 0.2 + k), -6 - k * 1.5), 0.2, { roll: f * 0.3 + k, order: 6 })); }
   if (id === 's11b' && f >= 992) { const cm = camAt_(f), B = camBasis(cm), L = 0.6, sc = 0.11 * pop(f, 992), tgt = va(va(cm.pos, vm(B.fw, L)), vm(B.up, L * 0.08));
@@ -362,12 +365,15 @@ const fxAt_ = (f, Tn) => { const S = shotAt_(f), out = [], id = S.id;
     out.push(FX('dg' + u + '_' + Math.round(r), diagFX(u, r), va(va(cm.pos, vm(B.fw, 0.6)), vm(B.up, -0.475 * 2.25 * 0.2487)), 0.2487, { wide: true, order: 9, face: true, over: true })); }
   if (id === 's10a') { for (let k = 0; k < 7; k++) { const t = sec(f, 820), y = 22 + (k % 3) * 9 + 5 * t; out.push(FX('cl' + k, cloudFX('#eef4fa', 0.85), co(-70 + k * 22, y, -10 - (k % 4) * 22), 14 + (k % 3) * 4, { order: 4 })); }
     for (let k = 0; k < 10; k++) { const t = sec(f, 820), y = 1 + ((k * 0.37) % 1) * 6 + 3.2 * t; out.push(FX('mi' + k, cloudFX('#dfeef8', 0.7), co(-95 + k * 13, y, 10 - (k % 5) * 14), 4 + (k % 3), { order: 4 })); } }
-  if (id === 's18a' || id === 's18b') for (let k = 0; k < 8; k++) { const t = sec(f, 1707), x = -120 + k * 32 + 14 * t; out.push(FX('sc' + k, cloudFX('#8a94a6', 0.92), co(x, 26 + (k % 3) * 7 + 2.5 * t, -30 - (k % 4) * 25), 16 + (k % 3) * 5, { order: 4 })); }
-  if (id === 'p1' && f >= 1974) { const k = clamp((f - 1974) / 12), y = k < 1 ? 2.0 - 0.56 * k * k : 1.44 + 0.12 * Math.sin(Math.min(1, (f - 1986) / 6) * Math.PI), x = k < 1 ? 1.0 : 1.0 + 0.025 * (f - 1986);
-    if (f < 1996) out.push(FX('bk' + (k < 1 ? 'a' : 'b' + Math.min(9, f - 1986)), bookFX('#2e5ea8'), ap(x, y, -1.65), 0.12, { order: 6, roll: q(k < 1 ? 0.3 * k : -0.6 - 0.25 * (f - 1986), 2) }));
-    if (f >= 1986) stars(ap(1.0, 1.5, -1.6), 'p', 1986, 0.3); }
+  if (id === 's18a' || id === 's18b') for (let k = 0; k < 8; k++) { const t = sec(f, 1707), x = -120 + k * 32 + 14 * t; out.push(FX('sc' + k, cloudFX('#eef4fa', 0.85), co(x, 26 + (k % 3) * 7 + 2.5 * t, -30 - (k % 4) * 25), 16 + (k % 3) * 5, { order: 4 })); }
+  if (id === 'p1' && f >= 1958) { const HX = 2.5, HY = 1.43; let x = HX, y, rl, sq = 1;
+    if (f < 1970) { const k = (f - 1958) / 12; y = 2.15 - (2.15 - HY) * k * k; rl = 0.25 * k; }
+    else if (f < 1980) { const u = f - 1970; y = HY + 0.07 * Math.abs(Math.sin(u / 10 * Math.PI * 1.5)) * Math.exp(-u * 0.25); rl = 0.12 * Math.sin(u * 0.9) * Math.exp(-u * 0.2); sq = u < 2 ? 0.8 : 1; }
+    else { const u = (f - 1980) / 30; x = HX + 0.35 * u * 30 / 10; y = HY - 0.5 * 9.8 * u * u * 1.6 - 0.05 * (f - 1980) / 10; rl = -0.35 - 0.18 * (f - 1980); }
+    out.push(FX('bk' + q(x, 2) + q(y, 2) + q(rl, 2) + sq, bookFX('#2e5ea8'), ap(x, y, -1.62), 0.12, { order: 6, roll: q(rl, 2), sy: sq }));
+    if (f >= 1970) stars(ap(HX, 1.62, -1.6), 'p', 1970, 0.3); }
   if (id === 's14a' && f >= 1290) { const cm = camAt_(f), B = camBasis(cm), k = pop(f, 1290, 5), sc = 2 * 0.6 * Math.tan(cm.fov * Math.PI / 360) / 2.25;
-    out.push(FX('tu' + k, timesUpFX(k), va(va(cm.pos, vm(B.fw, 0.6)), vm(B.up, -0.475 * 2.25 * sc)), sc, { wide: true, order: 9, face: true, over: true })); }
+    out.push(FX('tu' + k + '_' + (f % 3), timesUpFX(k, f % 3), va(va(cm.pos, vm(B.fw, 0.6)), vm(B.up, -0.475 * 2.25 * sc)), sc, { wide: true, order: 9, face: true, over: true })); }
   return out; };
 
 // ---------- v2 timeline: new (voice) frame -> story frame; the last 17 frames replay the hook so the video loops ----------

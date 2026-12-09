@@ -95,7 +95,7 @@ const moonM = add(new THREE.SphereGeometry(2.7, 40, 20), toon({ map: P.tex(P2.mo
 // sun + orbit ring (orbit shot)
 { const sp = PL.SUN.map((v, i) => v - PL.SPACE[i]); add(new THREE.SphereGeometry(7, 32, 16), new THREE.MeshBasicMaterial({ color: '#ffe8a0', fog: false }), ...sp, space, { cast: false });
   const sg = new THREE.Sprite(new THREE.SpriteMaterial({ map: P.tex(P.radial('255,220,140', 0.9)), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); sg.position.set(...sp); sg.scale.set(40, 40, 1); space.add(sg);
-  const R0 = Math.hypot(sp[0], sp[2]); const ring = add(new THREE.TorusGeometry(R0, 0.12, 6, 240), new THREE.MeshBasicMaterial({ color: '#9fc8ff', transparent: true, opacity: 0.8, fog: false }), ...sp, space, { cast: false }); ring.rotation.x = Math.PI / 2; ring.userData.ndSkip = true; window.__orbit = ring; }
+  const R0 = Math.hypot(sp[0], sp[2]); const ring = add(new THREE.TorusGeometry(R0 - 1.4 * PL.ER, 0.12, 6, 360), new THREE.MeshBasicMaterial({ color: '#9fc8ff', transparent: true, opacity: 0.8, fog: false }), ...sp, space, { cast: false }); ring.rotation.x = Math.PI / 2; ring.userData.ndSkip = true; window.__orbit = ring; }
 // balance scale
 const scaleG = new THREE.Group(); scaleG.position.set(...PL.SCALE.c.map((v, i) => v - PL.SPACE[i])); space.add(scaleG);
 const beamG = new THREE.Group(); scaleG.add(beamG); const pans = [];
