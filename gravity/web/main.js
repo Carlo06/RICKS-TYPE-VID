@@ -518,7 +518,7 @@ const apt = new THREE.Group(); apt.position.set(...PL.APT); world.add(apt); G3.a
   add(box(1.9, 0.88, 0.8), sm('#e9e2d6'), -2.4, 0.44, -3.2, apt); add(box(2.0, 0.05, 0.9), TOP, -2.4, 0.905, -3.2, apt);
   // stools
   for (const x of [-3.0, -1.2]) { const s_ = grpAt(apt, x, 0, -2.55); add(cyl(0.19, 0.17, 0.09), sm('#c8553d'), 0, 0.69, 0, s_); add(cyl(0.025, 0.025, 0.66, 6), STEEL, 0, 0.34, 0, s_); add(cyl(0.14, 0.15, 0.02), STEEL, 0, 0.01, 0, s_);
-    prop(s_, 'apt', { heavy: true, v: [x < -2 ? -0.06 : 0.08, 0.2, 0.08], w: [0.15, 0.35, 0.1], wk: [x + 0.3, 0.2, -2.2, 0, 0.6, 1.5], top: 1.9 }); }
+    prop(s_, 'apt', { heavy: true, v: [x < -2 ? -0.06 : 0.0, 0.2, x < -2 ? 0.08 : 0.0], w: [0.15, 0.35, 0.1], wk: [x + 0.3, 0.2, -2.2, 0, 0.6, 1.5], top: 1.9 }); }
   // breakfast props on the island (scene 1): bowl, mug, toast plate, juice
   const ib = (m, v, w, wk) => prop(m, 'apt', { v, w, wk });
   ib(add(new THREE.SphereGeometry(0.11, 18, 10, 0, 7, Math.PI / 2, Math.PI / 2), sm('#e8402a', { side: THREE.DoubleSide }), -2.1, 1.04, -3.05, apt), [0.02, 0.16, 0.05], [0.3, 0.2, 0.4], [-1.5, 0.02, -2.2, 1.4, 0, 0.3]);
@@ -528,8 +528,8 @@ const apt = new THREE.Group(); apt.position.set(...PL.APT); world.add(apt); G3.a
   const tw = toon({ map: P.tex(woodT(7)), roughness: 0.55 }), tt = add(box(1.6, 0.06, 0.95), tw, 0.9, 0.75, -2.6, apt); for (const [dx, dz] of [[-0.72, -0.4], [0.72, -0.4], [-0.72, 0.4], [0.72, 0.4]]) add(box(0.06, 0.72, 0.06), tw, 0.9 + dx, 0.36, -2.6 + dz, apt);
   const chair = (x, z, ry, name, v, w, wk) => { const g = grpAt(apt, x, 0, z, ry); add(box(0.46, 0.05, 0.44), tw, 0, 0.46, 0, g); for (const [dx, dz] of [[-0.2, -0.19], [0.2, -0.19], [-0.2, 0.19], [0.2, 0.19]]) add(box(0.04, 0.46, 0.04), tw, dx, 0.23, dz, g);
     add(box(0.46, 0.5, 0.04), tw, 0, 0.74, -0.2, g); prop(g, 'apt', { v, w, wk, top: 1.9, heavy: true }); G3[name] = g; return g; };
-  chair(0.9, -3.4, 0, 'chairHero', [0.05, 0.11, 0.06], [0.12, 0.25, 0.18], [1.3, 0.22, -3.9, -1.45, 0.3, 0]);
-  chair(0.9, -1.8, Math.PI, 'chairNear', [-0.12, 0.16, 0.1], [0.3, 0.35, 0.25], [-0.3, 0.22, -1.2, 1.45, 1.2, 0]);
+  chair(0.9, -3.4, 0, 'chairHero', [0.05, 0.11, -0.05], [0.12, 0.25, 0.18], [1.3, 0.22, -3.9, -1.45, 0.3, 0]);
+  chair(0.9, -1.8, Math.PI, 'chairNear', [-0.12, 0.16, 0.12], [0.12, 0.2, 0.1], [-0.3, 0.22, -1.2, 1.45, 1.2, 0]);
   chair(-0.1, -2.6, Math.PI / 2, 'chairSide', [-0.15, 0.13, -0.05], [0.2, 0.4, 0.3], [-0.6, 0.0, -2.4, 0, 2.2, 1.5]);
   // table settings: plate + toast, coffee cup (separate liquid), cereal bowl, spoon
   const tp = (m, v, w, wk) => prop(m, 'apt', { v, w, wk });
@@ -552,7 +552,7 @@ const apt = new THREE.Group(); apt.position.set(...PL.APT); world.add(apt); G3.a
   cush(2.75, 0.82, -5.05, '#f2c84a', [-0.06, 0.18, 0.12], [0.4, 0.3, 0.5], [2.4, 0.08, -3.7, -1.5, 0.4, 0]); cush(4.15, 0.82, -5.05, '#e86a9a', [0.05, 0.15, 0.1], [0.3, 0.6, 0.2], [3.7, 0.08, -3.3, -1.5, -0.7, 0]);
   cush(3.45, 0.84, -5.1, '#f4f2ec', [0, 0.22, 0.05], [0.6, 0.2, 0.4], [3.0, 0.08, -4.2, -1.6, 1.2, 0]);
   const ct = grpAt(apt, 3.45, 0, -3.65); add(box(1.1, 0.05, 0.6), tw, 0, 0.42, 0, ct); for (const [dx, dz] of [[-0.5, -0.25], [0.5, -0.25], [-0.5, 0.25], [0.5, 0.25]]) add(box(0.04, 0.4, 0.04), tw, dx, 0.2, dz, ct);
-  prop(ct, 'apt', { heavy: true, v: [0.03, 0.07, 0.05], w: [0.06, 0.12, 0.09], wk: [3.5, 0.3, -3.5, 0, 0.5, 2.9], top: 1.6 });
+  prop(ct, 'apt', { heavy: true, v: [0.03, 0.07, 0.1], w: [0.03, 0.05, 0.04], wk: [3.5, 0.3, -3.5, 0, 0.5, 2.9], top: 1.6 });
   const bs = grpAt(apt, 4.8, 0, -2.4); add(box(0.4, 2.0, 1.3), tw, 0, 1.0, 0, bs); for (let k = 0; k < 4; k++) add(box(0.36, 0.03, 1.24), sm('#6a4428'), -0.02, 0.35 + k * 0.48, 0, bs, { cast: false });
   const BC = ['#c8302a', '#2e5ea8', '#3a9a5a', '#f2c84a', '#8a5ad0', '#e08a3a', '#2b2f3a', '#e86a9a'];
   for (let k = 0; k < 14; k++) { const sh = k % 3, i = Math.floor(k / 3), bk = add(box(0.22, 0.32, 0.06), sm(BC[k % 8]), 4.72, 0.55 + sh * 0.48, -2.9 + i * 0.22 + (k % 2) * 0.07, apt); bk.rotation.y = Math.PI / 2;
@@ -576,7 +576,8 @@ const apt = new THREE.Group(); apt.position.set(...PL.APT); world.add(apt); G3.a
   if (0) lightBeam(3.2, 1.3, -4.4, 4.2, [1.05, 0, -0.2], apt, 0.8, new THREE.MeshBasicMaterial({ color: '#fff0cc', transparent: true, opacity: 0.06, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false }));
 }
 // coffee blob + droplets (scene 4 / falling)
-{ const brown = toon({ color: '#5a2e14', roughness: 0.15 }); const b = add(new THREE.SphereGeometry(0.04, 24, 16), brown, 0, 0, 0, apt, { cast: false }); b.visible = false; G3.blob = b;
+{ const brown = new THREE.MeshPhysicalMaterial({ color: '#7a4220', roughness: 0.06, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.05, transparent: true, opacity: 0.86, emissive: '#2a1206', emissiveIntensity: 0.35, sheen: 0.4, sheenColor: '#c8844a' }); const b = add(new THREE.SphereGeometry(0.04, 32, 24), brown, 0, 0, 0, apt, { cast: false }); b.visible = false; G3.blob = b;
+  const hl = new THREE.Mesh(new THREE.SphereGeometry(0.009, 10, 8), new THREE.MeshBasicMaterial({ color: '#fff4e0', transparent: true, opacity: 0.85 })); hl.position.set(-0.016, 0.022, 0.026); b.add(hl);
   G3.drops = []; for (let k = 0; k < 14; k++) { const d = add(new THREE.SphereGeometry(0.006 + (k % 4) * 0.003, 10, 8), brown, 0, 0, 0, apt, { cast: false }); d.visible = false; G3.drops.push(d); } }
 
 // ================= HALLWAY =================
@@ -721,8 +722,8 @@ window.__ws3 = (Wd, f, L) => {
   G3.cupLiquid.visible = !(F.apt && (F.apt.t > 0.4 || wr));
   // coffee blob
   { const C = Wd.coffee; G3.blob.visible = !!C; G3.drops.forEach((d) => { d.visible = !!C; }); if (C) { const cp = G3.cup.position, base = [cp.x, cp.y + 0.1, cp.z], t = C.t;
-      G3.blob.position.set(base[0] + 0.01 * t, base[1] + 0.06 * t + (C.fall ? -C.fall * C.fall * (base[1] + 0.06 * t - 0.78) : 0), base[2] + 0.01 * t); G3.blob.scale.set(1 + 0.08 * Math.sin(t * 5), 1 - 0.07 * Math.sin(t * 5 + 1), 1 + 0.06 * Math.cos(t * 4));
-      G3.drops.forEach((d, k) => { const a = k * 2.4, r_ = 0.05 + (k % 5) * 0.02 * Math.min(t, 2); d.position.set(G3.blob.position.x + Math.cos(a) * r_, G3.blob.position.y + Math.sin(k * 1.7) * 0.05 + (k % 3) * 0.01 * t, G3.blob.position.z + Math.sin(a) * r_); }); } }
+      G3.blob.position.set(base[0] + 0.01 * t, base[1] + 0.06 * t + (C.fall ? -C.fall * C.fall * (base[1] + 0.06 * t - 0.78) : 0), base[2] + 0.01 * t); G3.blob.scale.set(1.15 + 0.16 * Math.sin(t * 4.2), 0.95 - 0.14 * Math.sin(t * 4.2 + 1), 1.1 + 0.12 * Math.cos(t * 3.3)); G3.blob.rotation.set(0.3 * t, 0.5 * t, 0.2 * t);
+      G3.drops.forEach((d, k) => { const a = k * 2.4, r_ = 0.05 + (k % 5) * 0.02 * Math.min(t, 2); d.position.set(G3.blob.position.x + Math.cos(a + 0.3 * t) * r_, G3.blob.position.y + Math.sin(k * 1.7) * 0.05 + (k % 3) * 0.01 * t, G3.blob.position.z + Math.sin(a + 0.3 * t) * r_); const w_ = Math.sin(t * 6 + k); d.scale.set(1 + 0.25 * w_, 1.35 - 0.25 * w_, 1 + 0.2 * w_); d.rotation.set(a, k, 0); }); } }
   if (Wd.cupDrop !== undefined) { const k = Wd.cupDrop, e = k * k; G3.cup.position.set(0.42 + 0.1 * (1 - k), 1.9 - 1.85 * e, -2.5); G3.cup.rotation.set(k < 1 ? 0.3 + k * 2.2 : 1.57, 0.4, k < 1 ? k * 1.5 : 0); }
   if (Wd.phone) { G3.phone.position.set(...Wd.phone.p); G3.phone.rotation.set(...Wd.phone.r); } else { G3.phone.position.set(1.3, 0.79, -2.4); G3.phone.rotation.set(-Math.PI / 2, 0, 0); }
   if (Wd.ball) G3.ball.position.set(...Wd.ball.p), G3.ball.rotation.set(Wd.ball.r, Wd.ball.r * 0.4, 0);

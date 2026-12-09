@@ -300,6 +300,7 @@ place(sfx, thump(), F(1064), 0.45); place(sfx, whoosh(0.6), F(1066), 0.35); plac
 place(sfx, shimmer(), F(1125), 0.4); place(sfx, whoosh(1.2), F(1206), 0.35); place(sfx, shimmer(), F(1240), 0.3)
 for k_ in range(14): place(sfx, tick(), F(1290) + k_ * max(0.22, 0.7 - k_ * 0.04), 0.5)
 place(sfx, beep(1760, 0.25), F(1372), 0.4)
+place(sfx, thump(), F(1290), 0.8); place(sfx, buzzer(), F(1291), 0.45)   # TIME'S UP slam card
 # gravity returns: the big slam
 place(sfx, boom(2.5, 55), F(1374), 1.0); place(sfx, crash(1.4, 150, 4500), F(1375), 0.6); place(sfx, thump(), F(1374), 0.9)
 for k_ in range(6): place(sfx, thump(), F(1380) + k_ * 0.11 + rng.random() * 0.05, 0.35)
@@ -335,6 +336,10 @@ def warp(x, fade_ms=40):
     return out
 music = warp(music); sfx = warp(sfx)
 N = int(1890 / 30 * SR); music = np.pad(music, (0, max(0, N - len(music))))[:N]; sfx = np.pad(sfx, (0, max(0, N - len(sfx))))[:N]
+# music drops out for 0.3 s right before the two pivots ("But here's something surprising", "Then comes the real problem")
+for tw in (31.304, 43.094):
+    a_, b_, fd = int((tw - 0.3) * SR), int(tw * SR), int(0.02 * SR)
+    music[a_ - fd:a_] *= np.linspace(1, 0, fd, dtype=np.float32); music[a_:b_] = 0; music[b_:b_ + fd] *= np.linspace(0, 1, fd, dtype=np.float32)
 # ---------------- voice-first mix ----------------
 voice = load("voice.wav")
 def gated_rms(x, thr_db=-40):
