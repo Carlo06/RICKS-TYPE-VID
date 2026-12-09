@@ -3,7 +3,7 @@ const G3 = {};
 // ---- generic floating props: rest pose, drift velocity (per second of weightlessness), spin, landed (wreck) pose ----
 const props = []; window.__props = props;
 const prop = (mesh, grp, o = {}) => { const r = mesh.rotation; props.push({ m: mesh, grp, p0: mesh.position.clone(), r0: [r.x, r.y, r.z], v: o.v || [0, 0.15, 0], w: o.w || [0.2, 0.3, 0.1],
-  wk: o.wk || null, top: o.top ?? 2.55, keepRest: !!o.keep }); return mesh; };
+  wk: o.wk || null, top: o.top ?? 2.55, keepRest: !!o.keep, heavy: !!o.heavy }); return mesh; };
 const sm = (col, ex = {}) => toon({ color: col, ...ex });
 const cyl = (r0, r1, h, n = 20) => new THREE.CylinderGeometry(r0, r1, h, n);
 const grpAt = (parent, x, y, z, ry = 0) => { const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry; parent.add(g); return g; };
@@ -47,7 +47,7 @@ const apt = new THREE.Group(); apt.position.set(...PL.APT); world.add(apt); G3.a
   add(box(1.9, 0.88, 0.8), sm('#e9e2d6'), -2.4, 0.44, -3.2, apt); add(box(2.0, 0.05, 0.9), TOP, -2.4, 0.905, -3.2, apt);
   // stools
   for (const x of [-3.0, -1.2]) { const s_ = grpAt(apt, x, 0, -2.55); add(cyl(0.19, 0.17, 0.09), sm('#c8553d'), 0, 0.69, 0, s_); add(cyl(0.025, 0.025, 0.66, 6), STEEL, 0, 0.34, 0, s_); add(cyl(0.14, 0.15, 0.02), STEEL, 0, 0.01, 0, s_);
-    prop(s_, 'apt', { v: [x < -2 ? -0.06 : 0.08, 0.2, 0.08], w: [0.15, 0.35, 0.1], wk: [x + 0.3, 0.2, -2.2, 0, 0.6, 1.5], top: 1.9 }); }
+    prop(s_, 'apt', { heavy: true, v: [x < -2 ? -0.06 : 0.08, 0.2, 0.08], w: [0.15, 0.35, 0.1], wk: [x + 0.3, 0.2, -2.2, 0, 0.6, 1.5], top: 1.9 }); }
   // breakfast props on the island (scene 1): bowl, mug, toast plate, juice
   const ib = (m, v, w, wk) => prop(m, 'apt', { v, w, wk });
   ib(add(new THREE.SphereGeometry(0.11, 18, 10, 0, 7, Math.PI / 2, Math.PI / 2), sm('#e8402a', { side: THREE.DoubleSide }), -2.1, 1.04, -3.05, apt), [0.02, 0.16, 0.05], [0.3, 0.2, 0.4], [-1.5, 0.02, -2.2, 1.4, 0, 0.3]);
@@ -56,7 +56,7 @@ const apt = new THREE.Group(); apt.position.set(...PL.APT); world.add(apt); G3.a
   // ---- dining table + chairs (wooden) ----
   const tw = toon({ map: P.tex(woodT(7)), roughness: 0.55 }), tt = add(box(1.6, 0.06, 0.95), tw, 0.9, 0.75, -2.6, apt); for (const [dx, dz] of [[-0.72, -0.4], [0.72, -0.4], [-0.72, 0.4], [0.72, 0.4]]) add(box(0.06, 0.72, 0.06), tw, 0.9 + dx, 0.36, -2.6 + dz, apt);
   const chair = (x, z, ry, name, v, w, wk) => { const g = grpAt(apt, x, 0, z, ry); add(box(0.46, 0.05, 0.44), tw, 0, 0.46, 0, g); for (const [dx, dz] of [[-0.2, -0.19], [0.2, -0.19], [-0.2, 0.19], [0.2, 0.19]]) add(box(0.04, 0.46, 0.04), tw, dx, 0.23, dz, g);
-    add(box(0.46, 0.5, 0.04), tw, 0, 0.74, -0.2, g); prop(g, 'apt', { v, w, wk, top: 1.9 }); G3[name] = g; return g; };
+    add(box(0.46, 0.5, 0.04), tw, 0, 0.74, -0.2, g); prop(g, 'apt', { v, w, wk, top: 1.9, heavy: true }); G3[name] = g; return g; };
   chair(0.9, -3.4, 0, 'chairHero', [0.05, 0.11, 0.06], [0.12, 0.25, 0.18], [1.3, 0.22, -3.9, -1.45, 0.3, 0]);
   chair(0.9, -1.8, Math.PI, 'chairNear', [-0.12, 0.16, 0.1], [0.3, 0.35, 0.25], [-0.3, 0.22, -1.2, 1.45, 1.2, 0]);
   chair(-0.1, -2.6, Math.PI / 2, 'chairSide', [-0.15, 0.13, -0.05], [0.2, 0.4, 0.3], [-0.6, 0.0, -2.4, 0, 2.2, 1.5]);
@@ -67,7 +67,7 @@ const apt = new THREE.Group(); apt.position.set(...PL.APT); world.add(apt); G3.a
   const toast2 = add(box(0.11, 0.015, 0.11), sm('#c88a3a'), 0.66, 0.83, -2.88, apt); toast2.rotation.y = -0.3; tp(toast2, [0.05, 0.24, 0.02], [1.1, 0.3, 0.6], [1.6, 0.01, -2.0, 0, -0.6, 0]);
   const cupG = grpAt(apt, 1.15, 0.78, -2.78); add(cyl(0.045, 0.038, 0.1, 20), sm('#ffffff'), 0, 0.05, 0, cupG); const hnd = add(new THREE.TorusGeometry(0.03, 0.008, 6, 14), sm('#ffffff'), 0.05, 0.05, 0, cupG); hnd.rotation.y = 0;
   add(cyl(0.041, 0.041, 0.006, 20), sm('#4a2a14'), 0, 0.09, 0, cupG, { cast: false }); G3.cupLiquid = cupG.children[cupG.children.length - 1];
-  prop(cupG, 'apt', { v: [0.02, 0.1, 0.04], w: [0.15, 0.2, 0.25], wk: [1.5, 0.02, -2.25, 1.57, 0.4, 0] }); G3.cup = cupG;
+  prop(cupG, 'apt', { v: [0.02, 0.1, 0.04], w: [0.15, 0.2, 0.25], wk: [0.42, 0.05, -2.5, 1.57, 0.4, 0] }); G3.cup = cupG;
   const bowl = add(new THREE.SphereGeometry(0.09, 18, 10, 0, 7, Math.PI / 2, Math.PI / 2), sm('#3a8ad0', { side: THREE.DoubleSide }), 0.42, 0.87, -2.75, apt); bowl.rotation.x = Math.PI; bowl.position.y = 0.87;
   prop(bowl, 'apt', { v: [-0.05, 0.12, 0.03], w: [0.4, 0.2, 0.3], wk: [-0.1, 0.05, -2.0, Math.PI - 1.2, 0, 0.3] });
   const spoon = add(box(0.02, 0.006, 0.16), STEEL, 0.55, 0.79, -2.66, apt); prop(spoon, 'apt', { v: [0.03, 0.18, 0.05], w: [1.1, 0.4, 0.8], wk: [0.9, 0.01, -1.4, 0, 1.0, 0] });
@@ -81,15 +81,15 @@ const apt = new THREE.Group(); apt.position.set(...PL.APT); world.add(apt); G3.a
   cush(2.75, 0.82, -5.05, '#f2c84a', [-0.06, 0.18, 0.12], [0.4, 0.3, 0.5], [2.4, 0.08, -3.7, -1.5, 0.4, 0]); cush(4.15, 0.82, -5.05, '#e86a9a', [0.05, 0.15, 0.1], [0.3, 0.6, 0.2], [3.7, 0.08, -3.3, -1.5, -0.7, 0]);
   cush(3.45, 0.84, -5.1, '#f4f2ec', [0, 0.22, 0.05], [0.6, 0.2, 0.4], [3.0, 0.08, -4.2, -1.6, 1.2, 0]);
   const ct = grpAt(apt, 3.45, 0, -3.65); add(box(1.1, 0.05, 0.6), tw, 0, 0.42, 0, ct); for (const [dx, dz] of [[-0.5, -0.25], [0.5, -0.25], [-0.5, 0.25], [0.5, 0.25]]) add(box(0.04, 0.4, 0.04), tw, dx, 0.2, dz, ct);
-  prop(ct, 'apt', { v: [0.03, 0.07, 0.05], w: [0.06, 0.12, 0.09], wk: [3.5, 0.3, -3.5, 0, 0.5, 2.9], top: 1.6 });
+  prop(ct, 'apt', { heavy: true, v: [0.03, 0.07, 0.05], w: [0.06, 0.12, 0.09], wk: [3.5, 0.3, -3.5, 0, 0.5, 2.9], top: 1.6 });
   const bs = grpAt(apt, 4.8, 0, -2.4); add(box(0.4, 2.0, 1.3), tw, 0, 1.0, 0, bs); for (let k = 0; k < 4; k++) add(box(0.36, 0.03, 1.24), sm('#6a4428'), -0.02, 0.35 + k * 0.48, 0, bs, { cast: false });
   const BC = ['#c8302a', '#2e5ea8', '#3a9a5a', '#f2c84a', '#8a5ad0', '#e08a3a', '#2b2f3a', '#e86a9a'];
   for (let k = 0; k < 14; k++) { const sh = k % 3, i = Math.floor(k / 3), bk = add(box(0.22, 0.32, 0.06), sm(BC[k % 8]), 4.72, 0.55 + sh * 0.48, -2.9 + i * 0.22 + (k % 2) * 0.07, apt); bk.rotation.y = Math.PI / 2;
     prop(bk, 'apt', { v: [-0.12 - (k % 4) * 0.05, 0.1 + (k % 5) * 0.04, (k % 3 - 1) * 0.06], w: [0.5 + (k % 3) * 0.3, 0.4, 0.3 + (k % 4) * 0.2], wk: [3.9 - (k % 5) * 0.3, 0.03, -2.0 - (k % 4) * 0.35, Math.PI / 2, (k * 0.9) % 3, 0] }); }
   const plant = grpAt(apt, 4.4, 0, -0.4); add(cyl(0.2, 0.15, 0.4), sm('#d8c8b0'), 0, 0.2, 0, plant); for (let k = 0; k < 7; k++) { const lf = add(new THREE.SphereGeometry(0.18, 8, 6), sm(['#4f8a3a', '#5c9a42', '#6aa84a'][k % 3]), Math.sin(k * 2.4) * 0.15, 0.55 + (k % 3) * 0.17, Math.cos(k * 2.4) * 0.15, plant); lf.scale.set(1, 1.5, 0.5); lf.rotation.y = k; }
-  prop(plant, 'apt', { v: [-0.06, 0.09, 0.04], w: [0.15, 0.3, 0.2], wk: [4.2, 0.18, -0.2, 0, 0.4, 1.5], top: 1.8 });
+  prop(plant, 'apt', { heavy: true, v: [-0.06, 0.09, 0.04], w: [0.15, 0.3, 0.2], wk: [4.2, 0.18, -0.2, 0, 0.4, 1.5], top: 1.8 });
   const lamp = grpAt(apt, -0.2, 0, -5.4); add(cyl(0.015, 0.015, 1.5, 6), sm('#2b2f36'), 0, 0.75, 0, lamp); add(new THREE.ConeGeometry(0.2, 0.25, 16, 1, true), sm('#f4ecd8', { side: THREE.DoubleSide }), 0, 1.55, 0, lamp); add(cyl(0.16, 0.16, 0.03), sm('#2b2f36'), 0, 0.015, 0, lamp);
-  const bp = add(box(0.32, 0.42, 0.18), sm('#3a9a5a'), 2.1, 0.21, -1.0, apt); prop(bp, 'apt', { v: [0.02, 0.16, 0.03], w: [0.2, 0.4, 0.3], wk: [2.3, 0.1, -1.2, 1.5, 0.3, 0] });
+  const bp = add(box(0.32, 0.42, 0.18), sm('#b8483a'), 2.05, 0.21, -4.75, apt); prop(bp, 'apt', { v: [0.02, 0.12, 0.02], w: [0.2, 0.4, 0.3], wk: [2.2, 0.1, -4.5, 1.5, 0.3, 0] });
   const phone = add(box(0.075, 0.15, 0.01), sm('#1e2026', { roughness: 0.3 }), 1.3, 0.79, -2.4, apt); phone.rotation.x = -Math.PI / 2; G3.phone = phone; // driven directly by the story in scene 9
   add(box(0.068, 0.135, 0.002), new THREE.MeshBasicMaterial({ color: '#5ab0f0' }), 0, 0, 0.006, phone, { cast: false });
   // utensils + extra drifting kitchen things
@@ -98,11 +98,11 @@ const apt = new THREE.Group(); apt.position.set(...PL.APT); world.add(apt); G3.a
   // wall clock (right wall, faces -x) - 10-second sector
   window.__aclock = dynBoard(0.62, 0.62, 512, 512, apt, 4.985, 1.95, -3.6, -Math.PI / 2, 'basic'); window.__aclock.mesh.material.transparent = true;
   // wreck decals: coffee puddle, broken plate shards, cereal
-  const pud = add(new THREE.CircleGeometry(0.5, 24), toon({ color: '#5a321a', roughness: 0.15 }), 1.45, 0.004, -2.1, apt, { cast: false }); pud.rotation.x = -Math.PI / 2; pud.scale.set(1, 0.7, 1); G3.puddle = pud;
+  const pud = add(new THREE.CircleGeometry(0.5, 24), toon({ color: '#5a321a', roughness: 0.15 }), 0.62, 0.004, -2.4, apt, { cast: false }); pud.rotation.x = -Math.PI / 2; pud.scale.set(0.8, 0.56, 1); G3.puddle = pud;
   const shards = new THREE.Group(); apt.add(shards); G3.shards = shards; for (let k = 0; k < 9; k++) { const sh = add(new THREE.CircleGeometry(0.05 + (k % 3) * 0.02, 3), sm('#f8f6f0', { side: THREE.DoubleSide }), 0.1 + (k % 5) * 0.12, 0.006, -1.5 + Math.floor(k / 5) * 0.2, shards, { cast: false }); sh.rotation.set(-Math.PI / 2, 0, k * 1.3); }
   // dust motes in the sunbeams
-  lightBeam(1.6, 1.3, -4.4, 4.2, [1.05, 0, -0.25], apt, 0.9, new THREE.MeshBasicMaterial({ color: '#fff0cc', transparent: true, opacity: 0.07, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false }));
-  lightBeam(3.2, 1.3, -4.4, 4.2, [1.05, 0, -0.2], apt, 0.8, new THREE.MeshBasicMaterial({ color: '#fff0cc', transparent: true, opacity: 0.06, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false }));
+  if (0) lightBeam(1.6, 1.3, -4.4, 4.2, [1.05, 0, -0.25], apt, 0.9, new THREE.MeshBasicMaterial({ color: '#fff0cc', transparent: true, opacity: 0.07, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false }));
+  if (0) lightBeam(3.2, 1.3, -4.4, 4.2, [1.05, 0, -0.2], apt, 0.8, new THREE.MeshBasicMaterial({ color: '#fff0cc', transparent: true, opacity: 0.06, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false }));
 }
 // coffee blob + droplets (scene 4 / falling)
 { const brown = toon({ color: '#5a2e14', roughness: 0.15 }); const b = add(new THREE.SphereGeometry(0.04, 24, 16), brown, 0, 0, 0, apt, { cast: false }); b.visible = false; G3.blob = b;
@@ -138,7 +138,7 @@ G3.cars = [];
     const bar = (a, b) => { const v = new THREE.Vector3(...b).sub(new THREE.Vector3(...a)), m = add(cyl(0.025, 0.025, v.length(), 6), fr, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, g); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v.normalize()); };
     bar([0, 0.36, -0.52], [0, 0.42, 0]); bar([0, 0.42, 0], [0, 0.82, 0.38]); bar([0, 0.82, 0.38], [0, 0.36, 0.52]); bar([0, 0.42, 0], [0, 0.88, -0.1]); bar([0, 0.88, -0.1], [0, 0.82, 0.38]); bar([0, 0.36, -0.52], [0, 0.88, -0.1]);
     add(box(0.12, 0.05, 0.25), sm('#222'), 0, 0.92, -0.12, g); add(box(0.5, 0.03, 0.03), sm('#222'), 0, 0.98, 0.42, g); return g; };
-  G3.bikes = [['#3a8ad0', 5.2, -14], ['#e86a9a', -5.0, -30], ['#f2c84a', 5.4, -46], ['#3a9a5a', -5.3, -9]].map(([c, x, z], i) => { const b = bikeMesh(c); b.position.set(x, 0.18, z); return { g: b, p0: b.position.clone(), k: i }; });
+  G3.bikes = [['#3a8ad0', 5.2, -14], ['#e86a9a', -5.0, -44], ['#f2c84a', 5.4, -46], ['#3a9a5a', -5.3, -9]].map(([c, x, z], i) => { const b = bikeMesh(c); b.position.set(x, 0.18, z); return { g: b, p0: b.position.clone(), k: i }; });
   // loose junk drifting between buildings
   const JC = ['#f4f2ec', '#e8402a', '#3a8ad0', '#f2c84a', '#3a9a5a', '#e86a9a', '#8a6a4a'];
   for (let k = 0; k < 46; k++) { const r = P.rng(300 + k), x = (r() - 0.5) * 11, z = 8 - r() * 70, kind = k % 5;
@@ -165,7 +165,7 @@ const office = new THREE.Group(); office.position.set(...PL.OFFICE); world.add(o
       const ch = grpAt(T0, dx + 0.2, y + 0.3, dz + 0.7); add(box(0.5, 0.08, 0.5), chairM, 0, 0.48, 0, ch); add(box(0.5, 0.55, 0.06), chairM, 0, 0.8, 0.24, ch); add(cyl(0.03, 0.03, 0.45, 6), legM, 0, 0.23, 0, ch);
       if (k >= 1 && k <= 6) prop(ch, 'office', { v: [(i % 3 - 1) * 0.08, 0.12 + (i % 2) * 0.08, 0.06], w: [0.2, 0.5, 0.3], top: FH - 0.7 }); } }
   // curtain wall: glass + mullions (front face at z = 0 of the tower group)
-  markGlass(add(new THREE.PlaneGeometry(TW, NF * FH), glassM('#a8d0ec', 0.2), 0, NF * FH / 2, 0.02, T0, { cast: false }));
+  markGlass(add(new THREE.PlaneGeometry(TW, NF * FH), new THREE.MeshStandardMaterial({ color: '#a8d0ec', roughness: 0.6, metalness: 0, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide }), 0, NF * FH / 2, 0.02, T0, { cast: false }));
   const mul = sm('#3a4250', { roughness: 0.4, metalness: 0.4 }); for (let x = -TW / 2; x <= TW / 2 + 0.01; x += 2.6) add(box(0.12, NF * FH, 0.2), mul, x, NF * FH / 2, 0.08, T0, { cast: false });
   for (let k = 0; k <= NF; k++) add(box(TW, 0.3, 0.24), mul, 0, k * FH + 0.15, 0.08, T0, { cast: false });
   // papers (instanced) drifting inside
@@ -200,7 +200,7 @@ const coastH = (x, z) => { const d = x - xc(z); if (d < 0) return -1.5 + d * 0.0
   G3.sea = { geo, base, depth, im, D };
 }
 const seaH = (x, z, t, S) => { let h = 0.35 * Math.sin(x * 0.09 + t * 1.6 + z * 0.02) + 0.22 * Math.sin(x * 0.17 - z * 0.06 + t * 2.3) + 0.12 * Math.sin(z * 0.21 + t * 1.2);
-  h *= 1 + 2.4 * (S.storm || 0); if (S.g) h += S.g * (1.6 * Math.sin(x * 0.05 + z * 0.04 + 1) * Math.sin(z * 0.035 - x * 0.02) + 0.9 * Math.sin(x * 0.13 + z * 0.11 + t * 0.4)) * (S.gt || 1); return h; };
+  h *= 1 + 3.2 * (S.storm || 0); if (S.storm) h += S.storm * 2.6 * Math.sin(x * 0.04 + z * 0.015 + t * 1.1) * Math.max(0, Math.sin(x * 0.02 - t * 0.5)); if (S.g) h += S.g * (S.gt || 1) * (5.5 * Math.max(0, Math.sin(x * 0.05 + z * 0.04 + 1) * Math.sin(z * 0.035 - x * 0.02)) ** 1.5 + 1.6 * Math.sin(x * 0.13 + z * 0.11 + t * 0.8)); return h; };
 window.__seaUpdate = (S, f) => { const Q = G3.sea, pos = Q.geo.attributes.position, col = Q.geo.attributes.color, t = f / 30;
   for (let i = 0; i < pos.count; i++) { const x = Q.base[i * 2], z = Q.base[i * 2 + 1], dp = Q.depth[i]; const sh = Math.max(0, Math.min(1, dp / 6)); const h = seaH(x, z, t, S) * (0.25 + 0.75 * sh); pos.setY(i, h);
     const foam = Math.max(0, Math.min(1, (h - 0.35 - (S.g ? 0.8 : 0)) * 1.4)) + (dp < 1.2 ? 0.6 * (1 - dp / 1.2) : 0); const c0 = [0.18 + 0.35 * (1 - sh), 0.42 + 0.35 * (1 - sh), 0.62 + 0.12 * (1 - sh)];
@@ -227,13 +227,13 @@ const under = new THREE.Group(); under.position.set(...PL.UNDER); world.add(unde
   const B = []; for (let k = 0; k < nb; k++) B.push({ x: (r() - 0.5) * 14, y: 0.6 + r() * 7, z: -1 - r() * 18, s: 0.02 + r() * r() * 0.16, ph: r() * 6.3 }); G3.bub = { im, B };
 }
 window.__underUpdate = (U, f) => { const t = f / 30, Q = G3.bub, m4 = new THREE.Matrix4();
-  Q.B.forEach((b, k) => { const y = b.y + (U.fall ? -U.fall * 0 : 0) + 0.08 * Math.sin(t * 0.8 + b.ph); m4.makeScale(b.s, b.s, b.s).setPosition(b.x + 0.15 * Math.sin(t * 0.5 + b.ph * 2), y + (U.rise || 0) * b.ph * 0.05 * t, b.z + 0.1 * Math.cos(t * 0.4 + b.ph)); Q.im.setMatrixAt(k, m4); }); Q.im.instanceMatrix.needsUpdate = true;
+  Q.B.forEach((b, k) => { const vx = 0.35 * Math.cos(b.ph * 3.1), vy = 0.25 * Math.sin(b.ph * 1.7), vz = 0.3 * Math.sin(b.ph * 2.3), wob = 1 + 0.18 * Math.sin(t * 6 + b.ph * 5); m4.makeScale(b.s * wob, b.s / wob, b.s * wob).setPosition(b.x + vx * t + 0.12 * Math.sin(t * 2.1 + b.ph * 2), b.y + vy * t + 0.15 * Math.sin(t * 1.6 + b.ph), b.z + vz * t + 0.1 * Math.cos(t * 1.9 + b.ph)); Q.im.setMatrixAt(k, m4); }); Q.im.instanceMatrix.needsUpdate = true;
   for (const w of G3.weed) { const a = w.g.attributes.position.array; for (let i = 0; i < a.length; i += 3) { const y = w.base[i + 1]; a[i] = w.base[i] + 0.25 * (y / 3) * (y / 3) * Math.sin(t * 1.1 + w.ph + y * 0.6); } w.g.attributes.position.needsUpdate = true; } };
 
 // ================= per-frame state for the gravity sets =================
 const _e = new THREE.Euler(), _m4 = new THREE.Matrix4(), _q = new THREE.Quaternion(), _v = new THREE.Vector3(), _s = new THREE.Vector3();
 const floatPose = (pr, S) => { // S = {t: seconds weightless, fall: 0..1 (gravity back), wreck: bool}
-  const t = S.t || 0, p0 = pr.p0, v = pr.v, w = pr.w, lim = (y) => Math.min(y, pr.top); const ft = Math.min(t, 7);
+  const t = pr.heavy && S.th !== undefined ? S.th : (S.t || 0), p0 = pr.p0, v = pr.v, w = pr.w, lim = (y) => Math.min(y, pr.top); const ft = Math.min(t, 7);
   const fp = [p0.x + v[0] * ft, lim(p0.y + v[1] * ft + 0.03 * Math.sin(t * 1.3 + p0.x * 3)), p0.z + v[2] * ft], fr = [pr.r0[0] + w[0] * ft, pr.r0[1] + w[1] * ft, pr.r0[2] + w[2] * ft];
   if (S.fall === undefined && !S.wreck) return [fp, fr];
   const k = S.wreck ? 1 : S.fall, W_ = pr.wk || [p0.x, p0.y, p0.z, ...pr.r0], e = k * k;
@@ -246,12 +246,13 @@ window.__ws3 = (Wd, f, L) => {
       if (S) { const t = Math.min(S.t || 0, 7), fp = [h0[0] + Math.cos(a) * 0.06 * t, h0[1] + (0.1 + (k % 5) * 0.035) * t, h0[2] + Math.sin(a) * 0.06 * t]; p = fp;
         const k_ = S.wreck ? 1 : S.fall ?? 0; if (k_ > 0) { const wp = [-0.4 + Math.cos(a * 1.7) * (0.3 + (k % 9) * 0.12), 0.012, -2.2 + Math.sin(a * 1.3) * (0.3 + (k % 7) * 0.1)]; p = [fp[0] + (wp[0] - fp[0]) * Math.min(1, k_ * 1.4), fp[1] + (wp[1] - fp[1]) * k_ * k_, fp[2] + (wp[2] - fp[2]) * Math.min(1, k_ * 1.4)]; } }
       _m4.makeRotationFromEuler(_e.set(k, k * 2, 0)).setPosition(p[0], p[1], p[2]); im.setMatrixAt(k, _m4); } im.instanceMatrix.needsUpdate = true; }
-  const wr = !!(F.apt && F.apt.wreck), fa = F.apt && F.apt.fall; G3.puddle.visible = wr || (fa > 0.85); G3.puddle.scale.set(wr ? 1 : 0.2 + (fa - 0.85) * 5, (wr ? 1 : 0.2 + (fa - 0.85) * 5) * 0.7, 1); G3.shards.visible = wr;
+  const wr = !!(F.apt && F.apt.wreck), fa = F.apt && F.apt.fall; G3.puddle.visible = wr || (fa > 0.85); { const ps = Wd.puddle ?? (wr ? 1 : 0.2 + (fa - 0.85) * 5); G3.puddle.visible = ps > 0.02 && (wr || fa > 0.85 || Wd.puddle !== undefined); G3.puddle.scale.set(0.8 * ps, 0.56 * ps, 1); } G3.shards.visible = wr;
   G3.cupLiquid.visible = !(F.apt && (F.apt.t > 0.4 || wr));
   // coffee blob
   { const C = Wd.coffee; G3.blob.visible = !!C; G3.drops.forEach((d) => { d.visible = !!C; }); if (C) { const cp = G3.cup.position, base = [cp.x, cp.y + 0.1, cp.z], t = C.t;
       G3.blob.position.set(base[0] + 0.01 * t, base[1] + 0.06 * t + (C.fall ? -C.fall * C.fall * (base[1] + 0.06 * t - 0.78) : 0), base[2] + 0.01 * t); G3.blob.scale.set(1 + 0.08 * Math.sin(t * 5), 1 - 0.07 * Math.sin(t * 5 + 1), 1 + 0.06 * Math.cos(t * 4));
       G3.drops.forEach((d, k) => { const a = k * 2.4, r_ = 0.05 + (k % 5) * 0.02 * Math.min(t, 2); d.position.set(G3.blob.position.x + Math.cos(a) * r_, G3.blob.position.y + Math.sin(k * 1.7) * 0.05 + (k % 3) * 0.01 * t, G3.blob.position.z + Math.sin(a) * r_); }); } }
+  if (Wd.cupDrop !== undefined) { const k = Wd.cupDrop, e = k * k; G3.cup.position.set(0.42 + 0.1 * (1 - k), 1.9 - 1.85 * e, -2.5); G3.cup.rotation.set(k < 1 ? 0.3 + k * 2.2 : 1.57, 0.4, k < 1 ? k * 1.5 : 0); }
   if (Wd.phone) { G3.phone.position.set(...Wd.phone.p); G3.phone.rotation.set(...Wd.phone.r); } else { G3.phone.position.set(1.3, 0.79, -2.4); G3.phone.rotation.set(-Math.PI / 2, 0, 0); }
   if (Wd.ball) G3.ball.position.set(...Wd.ball.p), G3.ball.rotation.set(Wd.ball.r, Wd.ball.r * 0.4, 0);
   // clock: seconds hand + 10-s sector
@@ -260,7 +261,7 @@ window.__ws3 = (Wd, f, L) => {
     g.fillStyle = '#2b2f36'; for (let i = 0; i < 60; i++) { const a = i / 60 * Math.PI * 2, L_ = i % 5 ? 14 : 30; g.save(); g.translate(256, 256); g.rotate(a); g.fillRect(-3, -222, 6, L_); g.restore(); }
     g.font = '900 54px Arial Black, Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; for (let i = 1; i <= 12; i++) { const a = i / 12 * Math.PI * 2; g.fillText(String(i), 256 + Math.sin(a) * 160, 256 - Math.cos(a) * 160); }
     const hand = (a, L_, w_, c) => { g.save(); g.translate(256, 256); g.rotate(a); g.fillStyle = c; g.fillRect(-w_ / 2, -L_, w_, L_ + 24); g.restore(); };
-    hand(0.9, 120, 16, '#2b2f36'); hand(4.4, 170, 11, '#2b2f36'); hand(Wd.aclock.s / 60 * Math.PI * 2, 205, 6, '#e8402a'); g.fillStyle = '#e8402a'; g.beginPath(); g.arc(256, 256, 14, 0, 7); g.fill(); });
+    hand((7 + 50 / 60) / 12 * Math.PI * 2, 120, 16, '#2b2f36'); hand(50 / 60 * Math.PI * 2, 170, 11, '#2b2f36'); hand(Wd.aclock.s / 60 * Math.PI * 2, 205, 6, '#e8402a'); g.fillStyle = '#e8402a'; g.beginPath(); g.arc(256, 256, 14, 0, 7); g.fill(); });
   // cars + bikes
   if (Wd.car) { const c = G3.heroCar; c.visible = true; c.position.set(Wd.car.x, Wd.car.y, Wd.car.z); c.rotation.set(Wd.car.pitch || 0, Wd.car.yaw || 0, Wd.car.roll || 0); } else G3.heroCar.visible = false;
   const ct = F.city; for (const c of G3.cars) { if (!ct) { c.g.position.copy(c.p0); c.g.rotation.set(0, c.r0, 0); continue; } const t = Math.min(ct.t || 0, 7), k_ = ct.fall ?? (ct.wreck ? 1 : 0), lift = 0.06 * t * (1 - k_ * k_) + 0.04 * Math.sin(t * 2 + c.k);

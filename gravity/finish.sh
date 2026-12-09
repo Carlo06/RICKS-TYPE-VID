@@ -1,5 +1,5 @@
 #!/bin/bash
-# Normalise mix to -14 LUFS, encode clean + subtitled 1080x1920@30 (hook text in both), QA.
+# Normalise mix to -14 LUFS, encode the subtitled 1080x1920@30 version only (user uses only that one), QA.
 set -e
 cd "$(dirname "$0")"
 J=$(ffmpeg -hide_banner -i mix_raw.wav -af loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json -f null - 2>&1 | sed -n '/^{/,/^}/p')
@@ -9,9 +9,8 @@ I=$(ffmpeg -hide_banner -i mix.wav -af ebur128 -f null - 2>&1 | grep -A3 Summary
 D=$(python3 -c "print(round(-14.0-($I),2))"); echo "mix I=$I -> gain $D dB"
 ffmpeg -y -v error -i mix.wav -af "volume=${D}dB" mix14.wav
 ENC="-c:v libx264 -preset slow -crf 18 -maxrate 14M -bufsize 28M -pix_fmt yuv420p -c:a aac -b:a 192k -shortest -movflags +faststart"
-ffmpeg -y -v error -framerate 30 -i frames/f%04d.jpg -i mix14.wav -map 0:v -map 1:a -vf "scale=1080:1920:flags=lanczos,ass=subs/hook.ass" $ENC "out/Gravity.mp4"
 ffmpeg -y -v error -framerate 30 -i frames/f%04d.jpg -i mix14.wav -map 0:v -map 1:a -vf "scale=1080:1920:flags=lanczos,ass=subs/words.ass,ass=subs/hook.ass" $ENC "out/Gravity (subtitles).mp4"
-for OUT in "out/Gravity.mp4" "out/Gravity (subtitles).mp4"; do
+for OUT in "out/Gravity (subtitles).mp4"; do
   echo "== $OUT"; ls -la "$OUT" | awk '{print $5/1e6 " MB"}'
   ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate,nb_frames -show_entries format=duration -of compact "$OUT"
   ffmpeg -hide_banner -i "$OUT" -af ebur128=peak=true -f null - 2>&1 | grep -A12 Summary | grep -E "I:|Peak:"

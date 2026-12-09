@@ -253,7 +253,6 @@ place(music, pad([48, 55, 60, 64], 4.0, 0.3, 0.8), F(1811), 0.4)
 cut = int(F(1928) * SR); fade = int(0.04 * SR); music[cut - fade:cut] *= np.linspace(1, 0, fade); music[cut:] = 0   # music cuts before the twist
 for k_, (n, d) in enumerate([(55, 0.35), (54, 0.35), (53, 1.6)]): place(music, brass(n, d), F(1934) + 0.05 + k_ * 0.38, 0.45); place(music, brass(n - 12, d), F(1934) + 0.05 + k_ * 0.38, 0.32)
 place(music, drum(1.4, 42), F(1934), 0.9)
-music[int(F(2002) * SR):] = 0
 
 # ---------------- sfx ----------------
 def cheer(d, bright=1.0):
@@ -304,7 +303,7 @@ place(sfx, beep(1760, 0.25), F(1372), 0.4)
 # gravity returns: the big slam
 place(sfx, boom(2.5, 55), F(1374), 1.0); place(sfx, crash(1.4, 150, 4500), F(1375), 0.6); place(sfx, thump(), F(1374), 0.9)
 for k_ in range(6): place(sfx, thump(), F(1380) + k_ * 0.11 + rng.random() * 0.05, 0.35)
-place(sfx, splash(), F(1429), 0.55); place(sfx, splat(), F(1430), 0.4)
+place(sfx, thump(), F(1429), 0.45); place(sfx, rustle(0.4), F(1430), 0.3)
 place(sfx, crash(0.5, 120, 2500), F(1446), 0.55); place(sfx, thump(), F(1446), 0.6)
 for k_ in range(5): place(sfx, thump(), F(1462) + k_ * 0.07, 0.4)
 place(sfx, thump(), F(1478), 0.55); place(sfx, boing(), F(1479), 0.3)
@@ -316,20 +315,37 @@ for k_ in range(8): place(sfx, thump(), F(1606) + k_ * 0.09 + rng.random() * 0.0
 place(sfx, thump(), F(1662), 0.4); place(sfx, boing(), F(1663), 0.25)
 place(sfx, wind(3.5, 0.9), F(1707), 0.5); place(sfx, rumble(3.0, 100), F(1712), 0.45); place(sfx, wind(1.2, 0.8), F(1781), 0.4)
 place(sfx, shimmer(), F(1811), 0.35); place(sfx, cheer(1.4, 1.1), F(1862), 0.3); place(sfx, whoosh(0.6), F(1894), 0.45)
-place(sfx, cymbal(2.0), F(1934), 0.3); place(sfx, creak(0.7), F(1960), 0.25); place(sfx, clink(), F(1985), 0.2)
+place(sfx, cymbal(2.0), F(1934), 0.3); place(sfx, creak(0.7), F(1960), 0.25); place(sfx, whoosh(0.4), F(1978), 0.3); place(sfx, thump(), F(1986), 0.7); place(sfx, boing(), F(1987), 0.4)
+for k_ in range(3): place(sfx, tick(), F(1989 + k_ * 4), 0.35)
+place(sfx, whoosh(0.6), F(1989), 0.4)   # whip back into the opening frame (loop)
+# reference-style transition swishes on hard cuts
+for fc in [37, 63, 90, 140, 205, 251, 282, 346, 382, 434, 483, 541, 599, 634, 685, 715, 745, 820, 878, 935, 986, 1047, 1123, 1206, 1288, 1311, 1339, 1423, 1441, 1457, 1471, 1487, 1538, 1590, 1651, 1707, 1751, 1781, 1928]: place(sfx, swish(), F(fc) - 0.08, 0.22)
+
+# ---------------- v2 timeline: old story frames -> new voice frames ----------------
+def warp(x, fade_ms=40):
+    g = lambda a, b_: x[int(round(F(a) * SR)):int(round(F(b_) * SR))].copy()
+    parts = [g(0, 680), g(680, 744), g(740, 1806), g(1928, 2008)]
+    nf = int(fade_ms / 1000 * SR); out = parts[0]
+    for k, p_ in enumerate(parts[1:]):
+        if k == 1:  # 4-frame overlap: crossfade
+            c = int(0.03 * SR); r = np.linspace(0, 1, c, dtype=np.float32); p_[:c] = p_[:c] * r + out[-c:] * (1 - r); out = out[:-c]
+        if k == 2:  # hard cut into the payoff: short fade so nothing clicks
+            out[-nf:] *= np.linspace(1, 0, nf, dtype=np.float32)
+        out = np.concatenate([out, p_])
+    return out
+music = warp(music); sfx = warp(sfx)
+N = int(1890 / 30 * SR); music = np.pad(music, (0, max(0, N - len(music))))[:N]; sfx = np.pad(sfx, (0, max(0, N - len(sfx))))[:N]
 # ---------------- voice-first mix ----------------
-voice = load("voice.mp3")
+voice = load("voice.wav")
 def gated_rms(x, thr_db=-40):
     n = int(0.4 * SR); blocks = [x[i:i + n] for i in range(0, len(x) - n, n // 2)]
     r = np.array([np.sqrt(np.mean(b ** 2)) for b in blocks]); ab = r[r > 10 ** (thr_db / 20)]; return np.sqrt(np.mean(ab ** 2))
 vr = gated_rms(voice); vp = np.abs(voice).max()
-mus_g = (vr * 10 ** (-22 / 20)) / gated_rms(music, -70)   # music bed -22 dB under the voice
+mus_g = (vr * 10 ** (-20.1 / 20)) / gated_rms(music, -70)   # music bed -22 dB under the voice
 music *= mus_g
 # duck music gently under speech (envelope follower on the voice)
 env_v = filt(np.abs(voice), hi=4); env_v = np.clip(env_v / (vr + 1e-9), 0, 1)
 music *= (1 - 0.35 * env_v)
-# reference-style transition swishes on hard cuts
-for fc in [37, 63, 90, 140, 205, 251, 282, 346, 382, 434, 483, 541, 599, 634, 685, 715, 745, 820, 878, 935, 986, 1047, 1123, 1206, 1288, 1311, 1339, 1423, 1441, 1457, 1471, 1487, 1538, 1590, 1651, 1707, 1751, 1781, 1811, 1861, 1896]: place(sfx, swish(), F(fc) - 0.08, 0.22)
 sfx_g = (vp * 0.5) / (np.abs(sfx).max() + 1e-9)      # SFX peaks capped at 0.5x the voice peak
 sfx *= sfx_g
 mix = voice + music + sfx
