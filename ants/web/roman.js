@@ -32,6 +32,8 @@ export const OUTFITS = {
   workB: { tunic: "#3f6a6f", skin: "#ecd0b6", cap: "#5b4a8a", moustache: "#4a3020" },
   // ---- modern cast (second moon) ----
   hero: { tunic: "#3f6fb5", pants: "#2e3550", skin: "#fbf7f2", hair: "#4a3022", hood: true, shoes: "#f1efe9" },
+  // ---- MILO: the channel's permanent main character (picked by the user). Use in EVERY video. ----
+  milo: { tunic: "#e86a3a", pants: "#2e3550", skin: "#fbf7f2", hair: "#3a2418", hood: true, scarf: "#2f9e8f", shoes: "#f1efe9" },
   antHero: { tunic: "#e86a3a", pants: "#2e3550", skin: "#fbf7f2", hair: "#3a2418", hood: true, shoes: "#f1efe9" },
   photo: { tunic: "#e9a93a", pants: "#3b3f52", skin: "#fbf7f2", hair: "#2b211c", dress: "#c25a7a", shoes: "#5a3b2a" },
   astro: { tunic: "#f4f6f8", pants: "#3b3f52", skin: "#fbf7f2", hair: "#c9c9cf", coat: true, glasses: true, shoes: "#2b2b30", moustache: "#c9c9cf" },
