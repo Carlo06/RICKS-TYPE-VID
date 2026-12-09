@@ -1,0 +1,12 @@
+export const CITY = [0, 0, 0]; export const SPACE = [5000, 0, 0]; export const CLASS = [10000, 0, 0]; export const FIELD = [15000, 0, 0];
+export const ER = 10;                                   // Earth radius (space set)
+export const SCALE = { c: [5080, 0, 0], half: 13, hang: 7 };   // balance-scale pivot (world coords)
+export const ATOM = [5000, 300, 0];
+export const SUN = [4930, 0, -45];                       // sun for the orbit shot
+export const STAGE = [15000, 0, 6];                     // stage faces -z (toward the crowd)
+export const PARK = [20000, 0, 0]; export const BEACH = [25000, 0, 0]; export const STAD = [30000, 0, 0];
+export const PLAT = [35000, 0, 0]; export const STUDIO = [40000, 0, 0]; export const CUT = [45000, 0, 0]; export const CR = 3;
+// gravity sets
+export const APT = [50000, 0, 0]; export const HALL = [50000, 0, 40]; export const OFFICE = [55000, 0, 0]; export const COAST = [60000, 0, 0]; export const UNDER = [65000, 0, 0];
+// ants sets
+export const SUB = [70000, 0, 0]; export const KIT = [70000, 0, 400]; export const CX = [75000, 0, 0]; export const MAC = [80000, 0, 0]; export const LAB = [85000, 0, 0];
