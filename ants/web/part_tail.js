@@ -1,7 +1,8 @@
 // ---------- cards ----------
 const CW = 1200, CH = 2000, CM = 2.25; // canvas px, card height in metres (design 600x1000 -> 2.25 m)
 const cardGeo = new THREE.PlaneGeometry(CM * 0.6, CM); cardGeo.translate(0, CM / 2 - CM * 0.025, 0);
-const blobTex = P.tex(P.radial('16,10,20', 0.88));
+const blobTex = P.tex((() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  gr.addColorStop(0, 'rgba(14,9,16,0.95)'); gr.addColorStop(0.45, 'rgba(14,9,16,0.78)'); gr.addColorStop(0.75, 'rgba(14,9,16,0.3)'); gr.addColorStop(1, 'rgba(14,9,16,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); return c; })());
 class Card {
   constructor(scale = 1) {
     [this.c, this.g] = (() => { const c = document.createElement('canvas'); c.width = CW; c.height = CH; return [c, c.getContext('2d')]; })();
@@ -147,7 +148,7 @@ function drawActors(list, cam) {
     c.mat.color.set(a.tint || '#ffffff'); c.mat.opacity = a.alpha ?? 1; c.mat.depthTest = !a.over; c.mat.depthWrite = !a.over;
     c.mesh.castShadow = a.shadow !== false;
     c.mesh.renderOrder = a.order || 2;
-    if (a.blob !== false && a.blob !== 0) { c.blob.visible = true; c.blob.position.set(a.x, (a.ground ?? a.y) + 0.03, a.z); c.blob.scale.set((a.wide ? 2.8 : 1.2) * s, 0.62 * s, 1); }
+    if (a.blob !== false && a.blob !== 0) { c.blob.visible = true; c.blob.position.set(a.x, (a.ground ?? a.y) + 0.03, a.z); c.blob.scale.set((a.wide ? 2.8 : 0.8) * s, (a.wide ? 0.62 : 0.34) * s, 1); }
   });
 }
 

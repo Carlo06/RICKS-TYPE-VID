@@ -108,11 +108,11 @@ const sub = new THREE.Group(); sub.position.set(...PL.SUB); world.add(sub); G4.s
   for (const z of [-10, 10, -30, 30, -50]) { const f_ = add(woodFence(12), FENCEB, 23, 0.155, z, sub); }
   for (const z of [-16, 4, -36, -56]) { const f_ = add(woodFence(10), FENCEB, -24, 0.155, z, sub); }
   // mailboxes, streetlights, drains
-  for (const [x, z] of [[5.95, -4.2], [5.95, 15.5], [5.95, -24.5], [-5.95, 1.5], [-5.95, -18.5], [-5.95, -38]]) { const m = grpAt(sub, x, 0.16, z); add(box(0.08, 1.05, 0.08), MAT.woodD, 0, 0.52, 0, m); add(box(0.28, 0.24, 0.48), toon({ color: '#2b2f36' }), 0, 1.15, 0, m); }
+  for (const [x, z] of [[5.95, -0.8], [5.95, 15.5], [5.95, -24.5], [-5.95, 1.5], [-5.95, -18.5], [-5.95, -38]]) { const m = grpAt(sub, x, 0.16, z); add(box(0.08, 1.05, 0.08), MAT.woodD, 0, 0.52, 0, m); add(box(0.28, 0.24, 0.48), toon({ color: '#2b2f36' }), 0, 1.15, 0, m); }
   for (let z = 30; z > -120; z -= 24) { streetLight(sub, 5.7, z, 1); streetLight(sub, -5.7, z - 12, -1); }
   for (const [x, z] of [[4.12, -6], [-4.12, -30], [4.12, -46], [-4.12, 18]]) { add(box(0.06, 0.12, 1.2), toon({ color: '#1a1a1e' }), x + Math.sign(x) * 0.07, 0.07, z, sub, { cast: false }); const gr = add(new THREE.PlaneGeometry(0.7, 1.2), toon({ color: '#2a2a30' }), x - Math.sign(x) * 0.4, 0.028, z, sub, { cast: false }); gr.rotation.x = -Math.PI / 2; }
   // parked cars
-  G4.subCars = [[2.75, -10, '#e8e4dc', Math.PI], [2.75, -36, '#2e5ea8', Math.PI], [2.75, 27, '#3a3d44', Math.PI], [-2.75, 7, '#c8302a', 0], [-2.75, -22, '#f2c84a', 0], [-2.75, -52, '#3a9a5a', 0], [-2.75, -78, '#8a8a92', 0], [2.75, -64, '#c86a3a', Math.PI]]
+  G4.subCars = [[2.75, -92, '#e8e4dc', Math.PI], [2.75, -36, '#2e5ea8', Math.PI], [2.75, 27, '#3a3d44', Math.PI], [-2.75, 7, '#c8302a', 0], [-2.75, -42, '#f2c84a', 0], [-2.75, -52, '#3a9a5a', 0], [-2.75, -78, '#8a8a92', 0], [2.75, -64, '#c86a3a', Math.PI]]
     .map(([x, z, col, ry]) => { const c = carMesh(col, sub); c.position.set(x, 0.02, z); c.rotation.y = ry; return c; });
   // backyard tree rows + hills behind houses
   for (let z = 50; z > -125; z -= 7) for (const s of [-1, 1]) { const x = s * (33 + ((z * 13) % 9)); if (((z * 7) % 3) === 0) pine(sub, x, z, 1.4 + ((z * 3) % 4) * 0.15, '#3f6b3a'); else treeAt(sub, x, z, 1.6 + ((z * 5) % 3) * 0.2); }
@@ -235,7 +235,7 @@ const cx = new THREE.Group(); cx.position.set(...PL.CX); world.add(cx); G4.cx = 
   // parking lot: x -42..-10, z 12..42
   { const lot = add(new THREE.PlaneGeometry(32, 30), toon({ map: texR(P2.asphalt(25), 4, 4), color: '#8a8a92' }), -26, 0.17, 27, cx, { cast: false }); lot.rotation.x = -Math.PI / 2;
     for (let k = 0; k < 10; k++) for (const z of [17, 35]) { const l = add(new THREE.PlaneGeometry(0.12, 5), zeb, -40 + k * 3, 0.18, z, cx, { cast: false }); l.rotation.x = -Math.PI / 2; }
-    G4.lotCars = [[-38.5, 17, '#3a3d44'], [-35.5, 17, '#c8302a'], [-29.5, 17, '#f2f2f2'], [-23.5, 17, '#2e5ea8'], [-17.5, 17, '#8a8a92'], [-38.5, 35, '#3a9a5a'], [-32.5, 35, '#f2c84a'], [-26.5, 35, '#2b2f36'], [-14.5, 35, '#e8e4dc']].map(([x, z, col]) => { const c = carMesh(col, cx); c.position.set(x, 0.18, z); return c; });
+    G4.lotCars = [[-38.5, 17, '#3a3d44'], [-35.5, 17, '#c8302a'], [-29.5, 17, '#f2f2f2'], [-23.5, 17, '#2e5ea8'], [-44.5, 17, '#8a8a92'], [-38.5, 35, '#3a9a5a'], [-32.5, 35, '#f2c84a'], [-26.5, 35, '#2b2f36'], [-14.5, 35, '#e8e4dc']].map(([x, z, col]) => { const c = carMesh(col, cx); c.position.set(x, 0.18, z); return c; });
     G4.liftCar = carMesh('#e8402a', cx); G4.liftCar.position.set(-26, 0.18, 26);
     const cont = grpAt(cx, -14, 0.18, 27); const ct = document.createElement('canvas'); ct.width = 1024; ct.height = 256; { const g = ct.getContext('2d'); g.fillStyle = '#c8402e'; g.fillRect(0, 0, 1024, 256); for (let k = 0; k < 40; k++) { g.fillStyle = k % 2 ? 'rgba(0,0,0,.18)' : 'rgba(255,255,255,.08)'; g.fillRect(k * 26, 0, 13, 256); } g.fillStyle = '#f4f1ea'; g.font = '900 90px Arial Black, Arial'; g.textAlign = 'center'; g.fillText('CARGO', 512, 160); }
     add(box(2.44, 2.6, 6.1), toon({ map: P.tex(ct) }), 0, 1.3, 0, cont); G4.container = cont;
@@ -277,7 +277,7 @@ const lab = new THREE.Group(); lab.position.set(...PL.LAB); world.add(lab); G4.l
   G4.hypo = dynBoard(3.4, 0.7, 1024, 210, lab, 0, 3.4, -3.6, 0, 'basic'); setBoard(G4.hypo, 'h', (g, w, h) => { g.fillStyle = '#1a1020'; g.fillRect(0, 0, w, h); g.strokeStyle = '#ff7a3a'; g.lineWidth = 12; g.strokeRect(10, 10, w - 20, h - 20); g.fillStyle = '#ffb35a'; g.font = '900 118px Arial Black, Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('HYPOTHETICAL', w / 2, h / 2 + 6); });
   add(cyl(0.01, 0.01, 1.6, 4), toon({ color: '#222' }), -1.4, 4.55, -3.6, lab, { cast: false }); add(cyl(0.01, 0.01, 1.6, 4), toon({ color: '#222' }), 1.4, 4.55, -3.6, lab, { cast: false });
   // diagram screen
-  G4.diag = dynBoard(3.2, 4.4, 720, 990, lab, 0, 2.6, -6.5, 0, 'basic');
+  G4.diag = dynBoard(3.2, 4.4, 1440, 1980, lab, 0, 2.6, -6.5, 0, 'basic');
   // lamps + beams
   for (const [x, z] of [[-2.6, -2], [2.0, -2]]) { add(new THREE.ConeGeometry(0.35, 0.5, 16, 1, true), toon({ color: '#2b2f36', side: THREE.DoubleSide }), x, 5.2, z, lab, { cast: false }); lightBeam(x, 2.6, z, 5.0, [0, 0, 0], lab, 1.6, new THREE.MeshBasicMaterial({ color: '#cfe8ff', transparent: true, opacity: 0.06, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false })); }
 }
@@ -345,7 +345,7 @@ window.__ws4 = (Wd, f, L) => {
   if (Wd.container) { const [x, y, z, ry] = Wd.container; G4.container.position.set(x, y, z); G4.container.rotation.set(0, ry, 0); }
   // hotel sign pop
   const hs = Wd.hotel ?? 0; G4.hotelSign.visible = hs > 0.001; G4.hotelSign.scale.setScalar(Math.max(0.001, hs));
-  if (Wd.diag) setBoard(G4.diag, JSON.stringify(Wd.diag), (g, w, h) => drawDiag(g, w, h, Wd.diag));
+  if (Wd.diag) setBoard(G4.diag, JSON.stringify(Wd.diag), (g, w, h) => { g.save(); g.scale(2, 2); drawDiag(g, w / 2, h / 2, Wd.diag); g.restore(); });
   G4.hypo.mesh.visible = Wd.hypo !== false; G4.diag.mesh.visible = !!Wd.diag;
   G4.macLeaf.visible = true; G4.labTable.visible = !!Wd.labTable;
 };

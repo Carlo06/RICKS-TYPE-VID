@@ -342,6 +342,9 @@ place(sfx, drum(0.6, 45), F(2086), 0.7)
 for fc in [46, 73, 205, 242, 296, 330, 362, 470, 497, 528, 552, 646, 715, 806, 872, 914, 1015, 1075, 1142, 1261, 1380, 1426, 1518, 1541, 1580, 1640, 1740, 1776, 1815, 1915, 2058]: place(sfx, swish(), F(fc) - 0.08, 0.22)
 # ---------------- voice-first mix ----------------
 voice = load("voice.wav")
+# soften the trailing "ts" burst after "ants" (read as a stutter at 60.1 s)
+_i0, _i1 = int(60.085 * SR), int(60.175 * SR); _g = np.ones(N, np.float32); _r = int(0.008 * SR)
+_g[_i0:_i1] = 0.3; _g[_i0 - _r:_i0] = np.linspace(1, 0.3, _r); _g[_i1:_i1 + _r] = np.linspace(0.3, 1, _r); voice *= _g
 def gated_rms(x, thr_db=-40):
     n = int(0.4 * SR); blocks = [x[i:i + n] for i in range(0, len(x) - n, n // 2)]
     r = np.array([np.sqrt(np.mean(b ** 2)) for b in blocks]); ab = r[r > 10 ** (thr_db / 20)]; return np.sqrt(np.mean(ab ** 2))
@@ -361,3 +364,19 @@ print(json.dumps({"music_vs_voice_dB": round(float(db(gated_rms(music, -70), vr)
 for name, x in [("work/music.wav", music), ("work/sfx.wav", sfx), ("mix_raw.wav", mix)]:
     w = wave.open(name, "wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(x, -1, 1) * 32767).astype(np.int16).tobytes()); w.close()
 
+
+# ---------------- v2 retime: drop dead air at the cuts (10 ms crossfades), then 1.05x tempo ----------------
+CJ = json.load(open("work/cuts.json")); XF = int(0.01 * SR)
+def cut(x):
+    out, pos = [], 0
+    for a, b in CJ["segs"]:
+        ia, ib = int(a * SR), int(b * SR); out.append(x[pos:ia + XF].copy()); pos = ib
+    out.append(x[pos:].copy()); y = out[0]
+    for seg in out[1:]:
+        r = np.linspace(0, 1, XF, dtype=np.float32); y[-XF:] = y[-XF:] * (1 - r) + seg[:XF] * r; y = np.concatenate([y, seg[XF:]])
+    return y
+for name, x in [("work/voice_cut.wav", voice), ("work/mix_cut.wav", mix)]:
+    y = cut(x); w = wave.open(name, "wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(y, -1, 1) * 32767).astype(np.int16).tobytes()); w.close()
+for a_, b_ in [("work/voice_cut.wav", "work/voice2.wav"), ("work/mix_cut.wav", "mix_raw.wav")]:
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", a_, "-af", f"atempo={CJ['spd']}", b_], check=True)
+print("retimed", round(len(cut(voice)) / SR / CJ["spd"], 2), "s")
