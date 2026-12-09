@@ -2,7 +2,7 @@
 const CW = 1200, CH = 2000, CM = 2.25; // canvas px, card height in metres (design 600x1000 -> 2.25 m)
 const cardGeo = new THREE.PlaneGeometry(CM * 0.6, CM); cardGeo.translate(0, CM / 2 - CM * 0.025, 0);
 const blobTex = P.tex((() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
-  gr.addColorStop(0, 'rgba(14,9,16,0.95)'); gr.addColorStop(0.45, 'rgba(14,9,16,0.78)'); gr.addColorStop(0.75, 'rgba(14,9,16,0.3)'); gr.addColorStop(1, 'rgba(14,9,16,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); return c; })());
+  gr.addColorStop(0, 'rgba(14,9,16,0.92)'); gr.addColorStop(0.5, 'rgba(14,9,16,0.8)'); gr.addColorStop(0.78, 'rgba(14,9,16,0.32)'); gr.addColorStop(1, 'rgba(14,9,16,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); return c; })());
 class Card {
   constructor(scale = 1) {
     [this.c, this.g] = (() => { const c = document.createElement('canvas'); c.width = CW; c.height = CH; return [c, c.getContext('2d')]; })();
@@ -10,7 +10,7 @@ class Card {
     this.mat = new THREE.MeshBasicMaterial({ map: this.t, transparent: true, alphaTest: 0.02, side: THREE.DoubleSide, fog: true });
     this.mesh = new THREE.Mesh(cardGeo, this.mat); this.mesh.userData.nd = cardNd(this.t); this.mesh.castShadow = true;
     this.mesh.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: this.t, alphaTest: 0.5 });
-    this.blob = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false, fog: false }));
+    this.blob = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 }));
     this.blob.rotation.x = -Math.PI / 2; this.blob.userData.ndSkip = true; this.blob.renderOrder = 1;
     scene.add(this.mesh); scene.add(this.blob); this.key = ''; this.mesh.visible = this.blob.visible = false;
   }
@@ -26,6 +26,7 @@ class CardW extends Card { constructor() { super(); this.c.width = 2600; this.c.
     this.mat.map = this.t; this.mesh.geometry = cardGeoW; this.mesh.userData.nd = cardNd(this.t); this.mesh.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: this.t, alphaTest: 0.5 }); }
   draw(key, fn) { if (key === this.key) return; this.key = key; const g = this.g; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 2600, 2000); g.setTransform(2, 0, 0, 2, 0, 0); const p = new T.Pen(g); fn(p); this.t.needsUpdate = true; } }
 const cardsW = []; const getCardW = (i) => cardsW[i] || (cardsW[i] = new CardW());
+window.__cardsDbg2 = () => { const c = cards.find(c => c.mesh.visible); const m = c.blob.material; const w = new THREE.Vector3(); c.blob.getWorldPosition(w); return { vis: c.blob.visible, layers: c.blob.layers.mask, camLayers: camera.layers.mask, map: !!m.map, img: m.map && m.map.image && m.map.image.width, op: m.opacity, side: m.side, frustum: c.blob.frustumCulled, wpos: w.toArray(), mvis: c.mesh.visible, parentIsScene: c.blob.parent === scene, sceneHas: scene.children.includes(c.blob), mat: m.type, colorWrite: m.colorWrite, depthTest: m.depthTest, blend: m.blending }; };
 
 // ---------- render targets & post ----------
 const rtColor = new THREE.WebGLRenderTarget(W, H, { samples: 4, type: THREE.HalfFloatType });
@@ -148,7 +149,9 @@ function drawActors(list, cam) {
     c.mat.color.set(a.tint || '#ffffff'); c.mat.opacity = a.alpha ?? 1; c.mat.depthTest = !a.over; c.mat.depthWrite = !a.over;
     c.mesh.castShadow = a.shadow !== false;
     c.mesh.renderOrder = a.order || 2;
-    if (a.blob !== false && a.blob !== 0) { c.blob.visible = true; c.blob.position.set(a.x, (a.ground ?? a.y) + 0.03, a.z); c.blob.scale.set((a.wide ? 2.8 : 0.8) * s, (a.wide ? 0.62 : 0.34) * s, 1); }
+    if (a.blob !== false && a.blob !== 0) { c.blob.visible = true; const by = (a.ground ?? a.y) + (a.blobLift ?? 0.012), dx = cam.position.x - a.x, dz = cam.position.z - a.z, hd = Math.hypot(dx, dz) || 1, dy = Math.max(0.001, cam.position.y - by);
+      const sinE = dy / Math.hypot(hd, dy), kk = Math.min(3.2, Math.max(1, 0.4 / Math.max(sinE, 0.05)));   // stretch along the view ray so low cameras still see it
+      c.blob.position.set(a.x, by, a.z); c.blob.rotation.set(-Math.PI / 2, 0, Math.atan2(-dx, -dz)); c.blob.scale.set((a.wide ? 2.3 : 0.72) * s, (a.wide ? 0.55 : 0.24) * s * kk, 1); }
   });
 }
 
