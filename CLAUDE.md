@@ -16,6 +16,6 @@
   - Voice at 1.2x (atempo); music about -22 dB under the voice with ducking; SFX peaks no more than 0.5x the voice peak.
   - The music cuts before the twist and a sting plays. Music also drops to silence for 0.3 s right before each pivot line ("But here's...", "Then comes...").
   - Loop: the final frame must match frame 0's camera distance and framing (no close-up end into a wide start); no stray voice tails at splices. Vary the lighting between scenes. Master to -14 LUFS.
-  - Run QA, and send progress contact sheets during production.
+  - Run QA. Progress updates: send the user ONLY ONE image per update (one combined contact sheet), never several files (user: it uses up their weekly limit). Keep sends to a minimum. No render progress updates: give one estimated finish time (in Philippine time, PHT = UTC+8, plus minutes left), then stay silent until the video is delivered (saves the user's limits).
   - Deliver ONLY the subtitled version (user: "do not add anymore the NO Subtitle, I only use the w/ subtitle one"). No clean version.
   - Report the exact time from receipt to delivery.
