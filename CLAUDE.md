@@ -11,7 +11,8 @@
   (needs the `shorts` and `nocap` support in roman.js/antdraw.js from the heat project). Never recoloured or restyled; other cast must not wear this outfit. Milo (`milo` key) is retired as the hero.
 - Look: cinematic 3D environments with simple 2D cartoon characters (smooth lit materials, no world outlines, no toy geometry, all characters and animals are 2D cards). True stories stay factual: no supernatural figures. Evidence shots show exactly what the narration names. See the v3-review rules at the end of tools/REF_STYLE.md.
 - Hook (every video): voice and motion start on frame 0, the most gripping factual image, a hook text of 6 words or fewer for 0–2.5 s, the first cut by 2 s, a sound hit at frame 0, and a first-3-s QA sheet. Full checklist in tools/REF_STYLE.md.
-- Scripts: for every "WHAT IF" topic, write the script + storyboard with tools/SCRIPT_FORMULA.md (~30-35 s, EXACTLY 20 scenes, one 3-8 word line each, pain-first close-up hook, one character, mid-thought loop ending, exact output format).
+- Scripts: for every "WHAT IF" topic, write the script + storyboard with tools/SCRIPT_FORMULA.md (45-60 s, EXACTLY 20 scenes, pain-first close-up hook, one character, mid-thought loop ending, exact output format).
+- VIDEO LENGTH (user, 2026-12-10): every video is 45-60 s long. Size scripts, cuts and pacing to land the final video in that range.
 - Standing rules:
   - Voice at 1.2x (atempo); music about -22 dB under the voice with ducking; SFX peaks no more than 0.5x the voice peak.
   - The music cuts before the twist and a sting plays. Music also drops to silence for 0.3 s right before each pivot line ("But here's...", "Then comes...").

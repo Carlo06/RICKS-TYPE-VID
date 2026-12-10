@@ -1,9 +1,9 @@
 # WHAT IF script + storyboard formula (user standing rule, 2026-12-10, v2: 20 scenes)
-When the user gives a "WHAT IF" topic: write a ~30-35 s high-retention script split into EXACTLY 20 fast scenes.
+When the user gives a "WHAT IF" topic: write a 45-60 s high-retention script (about 160-215 words; the 194-word Amazon script came out at 55 s after the 1.2x voice speed-up) split into EXACTLY 20 fast scenes.
 
 SCRIPT
 1. Zero intro/filler: frame 1 = visceral physical danger or pain. Banned: generic hooks, questions, transition words ("imagine", "suddenly", "however", "at first", "but this is only the beginning").
-2. Rapid-fire rhythm: every scene has ONE spoken line of 3-8 words, so a cut every ~1.5 s. Vary sentence length (never a repetitive list). Never start two consecutive lines with the same word.
+2. Rapid-fire rhythm: every scene has ONE or two short spoken sentences of about 8-11 words, so a cut every ~2.5 s (new setup or camera move inside a scene every ~2 s). Vary sentence length (never a repetitive list). Never start two consecutive lines with the same word.
 3. Single-character survival: one human character start to finish. No global stats, society or climate talk.
 4. Seamless loop: Scene 20 ends mid-thought ("...where—") and flows into Scene 1's first word.
 
