@@ -1,0 +1,19 @@
+# WHAT IF script + storyboard formula (user standing rule, 2026-12-10, v2: 20 scenes)
+When the user gives a "WHAT IF" topic: write a ~30-35 s high-retention script split into EXACTLY 20 fast scenes.
+
+SCRIPT
+1. Zero intro/filler: frame 1 = visceral physical danger or pain. Banned: generic hooks, questions, transition words ("imagine", "suddenly", "however", "at first", "but this is only the beginning").
+2. Rapid-fire rhythm: every scene has ONE spoken line of 3-8 words, so a cut every ~1.5 s. Vary sentence length (never a repetitive list). Never start two consecutive lines with the same word.
+3. Single-character survival: one human character start to finish. No global stats, society or climate talk.
+4. Seamless loop: Scene 20 ends mid-thought ("...where—") and flows into Scene 1's first word.
+
+STORYBOARD / VISUAL PROMPTS (20 scenes)
+1. Rapid escalation: every scene is a NEW physical action, escalation or reaction. No repeated actions; no pointless leaving/re-entering a room.
+2. Scene 1 = urgent close-up of active pain, shock or danger (never a calm wide walk).
+3. One action per prompt: under 35 words, ONE camera angle, ONE physical action.
+4. Style lock, repeated in every prompt: "flat 2D cartoon man with a white oval head, thick black outline, expressive eyebrows, yellow shirt, blue shorts, red cap" inside a "cinematic 3D low-poly environment, 9:16 vertical aspect ratio."
+
+OUTPUT FORMAT (all 20 scenes, nothing else)
+SCENE [1-20]
+VOICEOVER: [Line]
+VISUAL PROMPT: [Single-shot prompt]
