@@ -114,7 +114,7 @@ def inflate(d=1.7):
     t = tt(d); f = 300 + 500 * (t / d) ** 1.5; ph = 2 * np.pi * np.cumsum(f) / SR
     return filt((np.sin(ph) * (0.5 + 0.5 * np.sin(2 * np.pi * 7 * t)) * 0.15).astype(np.float32), hi=2000)
 def swish():
-    t = tt(0.3); return filt(rng.standard_normal(len(t)).astype(np.float32), lo=1500, hi=6000) * np.sin(np.pi * t / 0.3) ** 2 * 0.5
+    t = tt(0.3); return filt(rng.standard_normal(len(t)).astype(np.float32), lo=500, hi=3000) * np.sin(np.pi * t / 0.3) ** 2 * 0.5
 def ding():
     t = tt(1.4); return (np.sin(2 * np.pi * 1568 * t) + 0.4 * np.sin(2 * np.pi * 3136 * t)) * np.exp(-t * 3) * 0.4
 
@@ -155,7 +155,7 @@ def crunch():
 def woodstep():
     c = creak(0.35) * 0.4; st = filt(step(), hi=400) * 1.6; out = np.zeros(max(len(c), len(st)), np.float32); out[:len(c)] += c; out[:len(st)] += st; return out
 def rustle(d=0.5):
-    t = tt(d); return filt((rng.standard_normal(len(t)) * np.minimum(1, t / 0.05) * np.exp(-t / (d / 3))).astype(np.float32), lo=2000, hi=8000)
+    t = tt(d); return filt((rng.standard_normal(len(t)) * np.minimum(1, t / 0.05) * np.exp(-t / (d / 3))).astype(np.float32), lo=700, hi=3500)
 def moo(d=1.3, f0=118):
     t = tt(d); f = f0 * (1 + 0.15 * np.sin(np.pi * t / d)); ph = 2 * np.pi * np.cumsum(f) / SR; s = sum(np.sin(k * ph) / k for k in range(1, 12))
     return filt((s * np.minimum(1, t / 0.15) * np.minimum(1, (d - t) / 0.3).clip(0)).astype(np.float32), hi=1100)
@@ -321,27 +321,27 @@ for tw in (F(117), F(724), F(946), F(1587)):
     music[a_ - fd:a_] *= np.linspace(1, 0, fd, dtype=np.float32); music[a_:b_] = 0; music[b_:b_ + fd] *= np.linspace(0, 1, fd, dtype=np.float32)
 # ================= AMAZON: sfx =================
 def bird(t0, g=0.25):
-    f0 = 2400 + rng.random() * 1800; n = 2 + int(rng.random() * 4)
-    for k in range(n): place(sfx, chirp(f0 * (1 + 0.08 * k * (1 if rng.random() > 0.5 else -1))), t0 + k * (0.09 + 0.05 * rng.random()), g)
+    f0 = 1300 + rng.random() * 900; n = 2 + int(rng.random() * 3)
+    for k in range(n): place(sfx, filt(chirp(f0 * (1 + 0.08 * k * (1 if rng.random() > 0.5 else -1))), hi=2600), t0 + k * (0.09 + 0.05 * rng.random()), g * 0.45)
 def ambience(t0, t1, g=0.12, birds=0.6, ins=0.0, crk=0.0):
     d = t1 - t0; place(sfx, wind(d, 1.0), t0, g)
     t = t0
     while t < t1 - 0.4:
         if rng.random() < birds: bird(t, 0.12 + 0.12 * rng.random())
-        if rng.random() < crk: place(sfx, cricket(), t, 0.18 + 0.1 * rng.random())
+        if rng.random() < crk: place(sfx, filt(cricket(), hi=3000), t, 0.06 + 0.04 * rng.random())
         t += 0.35 + rng.random() * 0.5
     if ins > 0: place(sfx, buzz(d) * 0.3, t0, ins)
-ambience(0, F(1058), 0.12, 0.35)
-ambience(F(1058), F(1370), 0.1, 0.0, 0.0, 0.85)
-ambience(F(1370), F(1661), 0.12, 0.7)
+ambience(0, F(1058), 0.12, 0.2)
+ambience(F(1058), F(1370), 0.1, 0.0, 0.0, 0.5)
+ambience(F(1370), F(1661), 0.12, 0.35)
 place(sfx, boom(1.2, 60), 0, 0.85); place(sfx, drum(0.8, 50), 0, 1.0); place(sfx, rustle(0.6), 0, 0.4)            # hook hit
 place(sfx, whoosh(0.6), F(24), 0.4); place(sfx, whoosh(0.7), F(48), 0.45)
 place(sfx, rustle(0.8), F(62), 0.4); place(sfx, shimmer(), F(64), 0.25)                                            # guide vanishes
 place(sfx, whoosh(0.5), F(87), 0.45); place(sfx, drum(0.5, 55), F(89), 0.6)                                        # shout
 for k_ in range(3): bird(F(140 + 8 * k_), 0.3)                                                                     # only birds answer
 place(sfx, swish(), F(173), 0.4); place(sfx, swish(), F(205), 0.3)                                                # spin around
-place(sfx, glitch(), F(268), 0.45); place(sfx, beep(880, 0.12), F(291), 0.35); place(sfx, beep(660, 0.12), F(295), 0.3)   # no signal / no map
-for k_ in range(3): place(sfx, beep(520 - 60 * k_, 0.1), F(313 + 6 * k_), 0.3)                                   # dying battery
+place(sfx, beep(440, 0.14), F(268), 0.3); place(sfx, beep(370, 0.18), F(273), 0.28); place(sfx, beep(520, 0.12), F(291), 0.25); place(sfx, beep(440, 0.12), F(295), 0.22)   # no signal / no map
+for k_ in range(3): place(sfx, beep(480 - 50 * k_, 0.1), F(313 + 6 * k_), 0.22)                                   # dying battery
 place(sfx, swish(), F(349), 0.4)
 for k_ in range(13): place(sfx, crunch(), F(352 + 5 * k_), 0.45)                                                  # walking on leaves
 place(sfx, rustle(0.9), F(415), 0.5); place(sfx, rustle(0.7), F(432), 0.45); place(sfx, rustle(0.6), F(446), 0.4)   # vines
@@ -360,16 +360,16 @@ place(sfx, rustle(0.8), F(875), 0.5); place(sfx, whoosh(0.8), F(880), 0.35)     
 for k_, fr in enumerate([926, 938, 950]): place(sfx, crunch(), F(fr), 0.4)                                         # back away
 place(sfx, squelch(), F(958), 0.7); place(sfx, squelch(), F(964), 0.5)                                             # foot sinks
 place(sfx, whoosh(0.5), F(996), 0.5); place(sfx, land(1.0), F(1008), 0.9); place(sfx, crunch(), F(1009), 0.5)     # fall
-place(sfx, scratch(0.5), F(1012), 0.45); place(sfx, thump(), F(1044), 0.4)                                         # scrape, root
+place(sfx, filt(scratch(0.5), hi=3500), F(1012), 0.2); place(sfx, thump(), F(1044), 0.4)                                         # scrape, root
 place(sfx, swish(), F(1058), 0.4); place(sfx, wind(2.5, 1.0), F(1060), 0.2)                                       # night falls
-place(sfx, drum(0.6, 45), F(1123), 0.6); place(sfx, buzz(3.0), F(1150), 0.18); place(sfx, buzz(2.0), F(1165), 0.12)   # pitch black, insects
-place(sfx, groan(1.8, 58), F(1198), 0.4); place(sfx, screech(0.9), F(1222), 0.12); place(sfx, groan(1.4, 50), F(1236), 0.35)   # unseen predators
+place(sfx, drum(0.6, 45), F(1123), 0.6); place(sfx, filt(buzz(3.0), hi=1200), F(1150), 0.12); place(sfx, filt(buzz(2.0), hi=1200), F(1165), 0.08)   # pitch black, insects
+place(sfx, groan(1.8, 58), F(1198), 0.4); place(sfx, groan(1.2, 64), F(1222), 0.25); place(sfx, groan(1.4, 50), F(1236), 0.35)   # unseen predators
 for k_, fr in enumerate([1256, 1266, 1276, 1286]): place(sfx, crunch(), F(fr), 0.35)
 place(sfx, rustle(1.0), F(1290), 0.4); place(sfx, rustle(0.6), F(1306), 0.3)                                       # curl up
 place(sfx, whoosh(0.7), F(1368), 0.35); place(sfx, shimmer(), F(1370), 0.35)                                       # morning
 for k_ in range(5): bird(F(1374 + 9 * k_), 0.3)
 for k_ in range(3): place(sfx, click(1.0), F(1414 + 7 * k_), 0.4)                                                  # dead phone
-place(sfx, ping(1800), F(1494), 0.3); place(sfx, drum(0.5, 55), F(1490), 0.5)                                      # distant voice
+place(sfx, filt(ping(1100), hi=3000), F(1494), 0.2); place(sfx, drum(0.5, 55), F(1490), 0.5)                                      # distant voice
 place(sfx, swish(), F(1517), 0.45)
 for k_ in range(23): place(sfx, crunch(), F(1520 + 3 * k_), 0.45)                                                  # sprint
 for fr in (1550, 1562, 1574): place(sfx, rustle(0.5), F(fr), 0.5)                                                  # pushing through brush
@@ -383,6 +383,7 @@ voice = load("work/voice_t.wav")
 def gated_rms(x, thr_db=-40):
     n = int(0.4 * SR); blocks = [x[i:i + n] for i in range(0, len(x) - n, n // 2)]
     r = np.array([np.sqrt(np.mean(b ** 2)) for b in blocks]); ab = r[r > 10 ** (thr_db / 20)]; return np.sqrt(np.mean(ab ** 2))
+sfx = filt(sfx, hi=4500); music = filt(music, hi=5000)   # no piercing highs (user: less screechy)
 vr = gated_rms(voice); vp = np.abs(voice).max()
 music *= (vr * 10 ** (-20.1 / 20)) / gated_rms(music, -70)   # music bed ~-22 dB under the voice after ducking
 env_v = filt(np.abs(voice), hi=4); env_v = np.clip(env_v / (vr + 1e-9), 0, 1)

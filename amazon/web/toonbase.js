@@ -667,6 +667,32 @@ const eye = (p, kind, x, ey, u, side, look, skin)=>{
                 ], 2.6 * u);
             }
             break;
+        case "teary":
+            p.ell(x, ey, 11 * u, 11 * u, WHITE, 2.6 * u);
+            p.ell(lx - side * u, ey + 1.5 * u, 5.4 * u, 6 * u, INK, 0);
+            p.ell(lx - side * 2.8 * u, ey - 1.2 * u, 2 * u, 2 * u, WHITE, 0);
+            p.ell(lx + side * 0.6 * u, ey + 3.6 * u, 1.1 * u, 1.1 * u, WHITE, 0);
+            p.ell(x, ey + 7.5 * u, 9.5 * u, 3.2 * u, "rgba(140,205,255,0.8)", 0);
+            p.stroke([[x + side * 5 * u, ey + 9 * u], [x + side * 7 * u, ey + 18 * u], [x + side * 6 * u, ey + 28 * u]], 3.6 * u, "#8fd0ff");
+            break;
+        case "sad":
+            p.ell(lx, ey + 1.5 * u, 6.5 * u, 5 * u, INK, 0, 0, 180);
+            p.stroke([[x - side * 9 * u, ey - 2.5 * u], [x + side * 9 * u, ey + 2 * u]], lw);
+            break;
+        case "wide":
+            p.ell(x, ey, 12 * u, 12.5 * u, WHITE, 2.6 * u);
+            p.dot(lx, ey, 2 * u);
+            break;
+        case "tired":
+            p.ell(lx, ey + 2 * u, 6.5 * u, 3.8 * u, INK, 0, 0, 180);
+            p.stroke([[x - 9 * u, ey + 2 * u], [x + 9 * u, ey + 2 * u]], lw);
+            p.arc(x, ey + 6.5 * u, 6.5 * u, 3 * u, 25, 155, 1.6 * u);
+            break;
+        case "sparkle":
+            p.ell(lx, ey, 6.5 * u, 8 * u, INK, 0);
+            p.ell(lx - 2 * u, ey - 3 * u, 2.5 * u, 2.7 * u, WHITE, 0);
+            p.ell(lx + 2.2 * u, ey + 2.8 * u, 1.3 * u, 1.3 * u, WHITE, 0);
+            break;
         default:
             {
                 const s = [];
@@ -787,6 +813,34 @@ const mouth = (p, kind, mx, my, u, k = 1)=>{
         case "lick":
             p.arc(mx, my - 3 * u, 8 * u * k, 4.5 * u, 20, 160, mw);
             p.ell(mx + 6 * u * k, my + 3 * u, 3.6 * u, 4.6 * u, TONGUE, 2.4 * u);
+            break;
+        case "cry":
+            p.poly([[mx - 11 * u * k, my + 6 * u], [mx - 7 * u * k, my - 2 * u], [mx, my - 3.5 * u], [mx + 7 * u * k, my - 2 * u], [mx + 11 * u * k, my + 6 * u], [mx + 4 * u * k, my + 4 * u], [mx - 4 * u * k, my + 4.6 * u]], MOUTH, 3 * u);
+            p.ell(mx, my + 3.4 * u, 4 * u * k, 1.5 * u, TONGUE, 0);
+            break;
+        case "gasp":
+            p.ell(mx, my + u, 5 * u * k, 8 * u, MOUTH, 3 * u);
+            p.ell(mx, my + 5 * u, 3 * u * k, 2.4 * u, TONGUE, 0);
+            break;
+        case "grit":
+            p.poly([[mx - 13 * u * k, my + 3 * u], [mx - 9 * u * k, my - 4 * u], [mx + 9 * u * k, my - 4 * u], [mx + 13 * u * k, my + 3 * u], [mx + 9 * u * k, my + 5 * u], [mx - 9 * u * k, my + 5 * u]], WHITE, 3 * u);
+            p.stroke([[mx - 11 * u * k, my + 0.5 * u], [mx + 11 * u * k, my + 0.5 * u]], 1.5 * u);
+            for (const j of [-2, -1, 0, 1, 2]) p.stroke([[mx + j * 4.5 * u * k, my - 4 * u], [mx + j * 4.5 * u * k, my + 5 * u]], 1.4 * u);
+            break;
+        case "pout":
+            p.arc(mx, my + 4 * u, 4.5 * u * k, 3 * u, 200, 340, mw);
+            break;
+        case "dry":
+            {
+                const s = [];
+                for(let i = 0; i <= 10; i++)s.push([mx - 8 * u * k + i * 1.6 * u * k, my + 1.2 * u * Math.sin(i * 1.7)]);
+                p.stroke(s, 3.4 * u);
+                for (const j of [-1, 0.4, 1]) p.stroke([[mx + j * 5 * u, my - 2.6 * u], [mx + j * 5 * u + u, my + 2.6 * u]], 1.2 * u);
+                break;
+            }
+        case "pant":
+            dmouth(p, mx, my, 9 * u * k, 9 * u, u, true);
+            p.ell(mx + u, my + 9 * u, 4 * u, 5 * u, TONGUE, 2.2 * u);
             break;
     }
 };

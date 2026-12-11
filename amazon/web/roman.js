@@ -17,6 +17,18 @@ FACE.worried = { eye: ["small", "small"], brow: [-4, 3], mouth: "frown" };
 FACE.curious = { eye: ["dot", "dot"], brow: [-4, 2], mouth: "o" };
 FACE.focused = { eye: ["slit", "lid"], brow: [3, -1], mouth: "dash" };
 FACE.angry = { eye: ["lid", "lid"], brow: [6, -3], mouth: "teeth" };
+FACE.sob = { eye: ["teary", "teary"], brow: [-7, 6], mouth: "cry" };
+FACE.pleading = { eye: ["teary", "teary"], brow: [-7, 6], mouth: "pout" };
+FACE.despair = { eye: ["sad", "sad"], brow: [-7, 6], mouth: "wave" };
+FACE.weary = { eye: ["sad", "sad"], brow: [-3, 4], mouth: "frown" };
+FACE.grimace = { eye: ["squeeze", "squeeze"], brow: [6, -4], mouth: "grit" };
+FACE.exhausted = { eye: ["tired", "tired"], brow: [-2, 4], mouth: "pant" };
+FACE.thirsty = { eye: ["tired", "tired"], brow: [-4, 4], mouth: "dry" };
+FACE.hopeful = { eye: ["sparkle", "sparkle"], brow: [-6, -5], mouth: "smile" };
+FACE.horror = { eye: ["wide", "wide"], brow: [-8, 6], mouth: "gasp" };
+FACE.dread = { eye: ["wide", "wide"], brow: [-6, 5], mouth: "grit" };
+FACE.desperate = { eye: ["wide", "wide"], brow: [-7, 6], mouth: "cry" };
+FACE.startled = { eye: ["shock", "shock"], brow: [-7, -7], mouth: "gasp" };
 FACE.yawn = { eye: ["dash", "dash"], brow: [3, 3], mouth: "O" };
 
 // ---------------- Roman-era cast (our own designs), built on the Pen / blob / face helpers above ----------------

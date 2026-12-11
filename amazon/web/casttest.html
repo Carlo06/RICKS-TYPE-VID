@@ -1,0 +1,9 @@
+<!doctype html><html><body style="margin:0;background:#4a6a3a"><canvas id="c" width="1800" height="1000"></canvas>
+<script type="module">
+import * as T from './toon.js';
+const c=document.getElementById('c'),g=c.getContext('2d');
+const E=['sob','pleading','despair','weary','grimace','exhausted','thirsty','hopeful','horror','dread','desperate','startled'];
+E.forEach((e,i)=>{const cv=document.createElement('canvas');cv.width=600;cv.height=1000;const p=new T.Pen(cv.getContext('2d'));T.romanFront(p,'capman',{seed:3,expr:e,L:'hang',R:'hang'});
+g.drawImage(cv,60,0,480,560,(i%6)*300,Math.floor(i/6)*500,300,350);g.fillStyle='#fff';g.font='bold 34px sans-serif';g.fillText(e,(i%6)*300+20,Math.floor(i/6)*500+400);});
+window.ready=true;
+</script></body></html>
