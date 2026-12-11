@@ -2,7 +2,7 @@
 import numpy as np, subprocess, wave, json
 
 SR = 48000
-DUR = 1354 / 30
+DUR = 1349 / 30   # v2: trimmed to the end of the voice
 N = int(DUR * SR)
 rng = np.random.default_rng(7)
 t_all = np.arange(N) / SR
@@ -334,7 +334,7 @@ place(sfx, whoosh(0.4), F(186), 0.35); place(sfx, land(0.4), F(192), 0.35)      
 place(sfx, drum(0.4, 70), F(222), 0.4); place(sfx, drum(0.4, 70), F(238), 0.4)      # GET OPEN / TAKE THE SHOT
 for k_ in range(6): place(sfx, step(), F(272 + 6 * k_), 0.4)                         # onto the court
 place(sfx, bounce(0.6), F(334), 1.0)                                               # ball handed over
-place(sfx, whistle(), F(362), 0.55); place(sfx, cheer(1.4, 0.9), F(364), 0.25)      # play starts
+place(sfx, whistle(), 10.0, 0.55); place(sfx, cheer(1.4, 0.9), F(364), 0.25)      # play starts
 place(sfx, drum(0.5, 50), F(395), 0.5); place(sfx, squeak(), F(400), 0.5)           # defender drops into a stance
 for k_ in range(16): place(sfx, step(), F(466 + 3 * k_), 0.45)                       # sprint
 place(sfx, squeak(), F(512), 0.6)
@@ -367,7 +367,7 @@ music *= (vr * 10 ** (-20.1 / 20)) / gated_rms(music, -70)   # music bed ~-22 dB
 env_v = filt(np.abs(voice), hi=4); env_v = np.clip(env_v / (vr + 1e-9), 0, 1)
 music *= (1 - 0.35 * env_v)                                    # duck under speech
 sfx *= (vp * 0.5) / (np.abs(sfx).max() + 1e-9)                 # SFX peaks capped at 0.5x the voice peak
-fo = int(0.25 * SR); env = np.ones(N, np.float32); env[-fo:] = np.linspace(1, 0, fo); music *= env; sfx *= env   # clean loop tail
+fo = int(0.02 * SR); env = np.ones(N, np.float32); env[-fo:] = np.linspace(1, 0, fo); music *= env; sfx *= env   # clean loop tail
 mix = voice + music + sfx
 pk = np.abs(mix).max()
 if pk > 0.98: mix *= 0.98 / pk

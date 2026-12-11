@@ -2,7 +2,7 @@
 // Hero: MILO (outfit 'milo'; sports stories use Milo). Set: packed arena ARN (part_world9.js). Teams: GOLD (us) vs VIOLET. No real league marks.
 import { camFromKeys, idle, blinkAt, q, M as E, lerp, clamp } from './motion.js';
 import { ARN } from './places.js';
-export const FPS = 30, DECK = 0, TOTAL = 1354;
+export const FPS = 30, DECK = 0, TOTAL = 1349;   // v2 patch: tail trimmed to the end of the voice (was 1354)
 const off = (o) => (x, y, z) => [o[0] + x, o[1] + y, o[2] + z];
 const al = off(ARN);
 const va = (a, b) => a.map((v, i) => v + b[i]), vs = (a, b) => a.map((v, i) => v - b[i]), vm = (a, m) => a.map((v) => v * m), vl = (a) => Math.hypot(...a), vn = (a) => vm(a, 1 / (vl(a) || 1));
@@ -30,7 +30,7 @@ const T = [
   ['o1', 1047, 1091, 'tense'],
   ['p1', 1092, 1152, 'hot'], ['q1', 1153, 1217, 'hot'],
   ['r1', 1218, 1287, 'cool'],
-  ['s1', 1288, 1353, 'tense'],
+  ['s1', 1288, 1348, 'tense'],
 ];
 export const SHOTS = T.map(([id, a, b, light]) => ({ id, a, b, light }));
 export const shotAt = (f) => SHOTS.find((x) => f >= x.a && f <= x.b) || SHOTS[SHOTS.length - 1];
@@ -64,6 +64,9 @@ const DJUMP = (f) => (f < 1124 ? 0 : f < 1205 ? 0.55 * E.easeOut(ramp(f, 1124, 1
 const REL = [11.45, 2.62, 6.98], RIM = [12.75, 3.22, 0.0];
 const shotU = (f) => (f < 1176 ? -1 : 0.85 * Math.pow((f - 1176) / 177, 1.25));
 const shotPos = (u) => [lerp(REL[0], RIM[0], u), lerp(REL[1], RIM[1], u) + 4 * 2.6 * u * (1 - u), lerp(REL[2], RIM[2], u)];
+// r1 only: the ball path is laid out on screen so it stays inside the frame, peaks, then drops toward the board/rim at the right
+const shotPosR = (f) => { const cm = camAt(f), B = camBasis(cm), t = ramp(f, 1218, 1287), sx = -0.15 + 0.62 * t, sy = -1.556 * t * t + 1.856 * t, d = 7.0 - 3.1 * t, hh = d * Math.tan(cm.fov * Math.PI / 360);
+  const P = va(va(va(cm.pos, vm(B.fw, d)), vm(B.rt, sx * hh * 0.5625)), vm(B.up, sy * hh)); return [P[0] - ARN[0], P[1] - ARN[1], P[2] - ARN[2]]; };
 // the pass: 770 -> 822
 const PA = [10.3, 1.55, 0.75], PB = [12.24, 1.3, 6.85];
 const passPos = (f) => { const u = E.linear(ramp(f, 770, 822)); return [lerp(PA[0], PB[0], u), lerp(PA[1], PB[1], u) + 0.35 * 4 * u * (1 - u), lerp(PA[2], PB[2], u)]; };
@@ -114,7 +117,7 @@ export const camAt = (f) => { const S = shotAt(f), id = S.id; let cm;
   if (typeof window !== 'undefined' && window.__cam) return { flash: 0, whip: 0, roll: 0, ...window.__cam };
   if (id === 'a1') cm = a1cam(f);
   else if (id === 's1') cm = a1cam(f - TOTAL);
-  else if (id === 'd1') { const z = DZ(f); cm = { pos: al(-3.0, 0.55, z + 4.4), look: al(-3.05, 1.35, z), fov: 56 }; }
+  else if (id === 'd1') { const z = DZ(f), cz = -7.7 + 1.35 * ramp(f, 269, 306); cm = { pos: al(-3.0, 0.55, cz + 4.4), look: al(-3.05, 1.35, (cz + z) / 2), fov: 56 }; }
   else if (id === 'g1') { const [x, z] = runP(f); const P = [x, 0, z]; cm = { pos: al(...va(va(P, vm(RN, 4.6)), [-0.4 * RD[0], 1.3, -0.4 * RD[2]])), look: al(...va(va(P, vm(RD, 0.5)), [0, 1.05, 0])), fov: 52 }; }
   else if (id === 'j2') { const B = passPos(f), u = ramp(f, 777, 819), ud = E.smooth(ramp(f, 780, 822)), Dx = lerp(10.9, 11.95, ud), Dz = lerp(1.3, 5.5, ud); cm = { pos: al(6.9 + 0.4 * u, 1.8, 3.2 + 1.2 * u), look: al((B[0] + Dx) / 2, 1.3, (B[2] + Dz) / 2 + 0.3), fov: 64 }; }
   else cm = camFromKeys(C[id], f, { kicks: KICKS });
@@ -130,6 +133,32 @@ const camBasis = (cm) => { const fw = vn(vs(cm.look, cm.pos)); let rt = vn(vx(fw
   return { fw, rt: va(vm(rt, c), vm(up, s)), up: va(vm(up, c), vm(rt, -s)) }; };
 const scr = (cm, sx, sy, hFrac, d = 3) => { const B = camBasis(cm), hh = d * Math.tan(cm.fov * Math.PI / 360), s = hFrac * 2 * hh / 2.25;
   const P = va(va(va(cm.pos, vm(B.fw, d)), vm(B.rt, sx * hh * 0.5625)), vm(B.up, sy * hh - 1.125 * s)); return { pos: P, s }; };
+// screen <-> world helpers (pixels on the 1080 x 1920 frame)
+const vd = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const proj = (cm, P) => { const B = camBasis(cm), r = vs(P, cm.pos), z = vd(r, B.fw), hh = z * Math.tan(cm.fov * Math.PI / 360); return [540 + 540 * vd(r, B.rt) / (hh * 0.5625), 960 - 960 * vd(r, B.up) / hh]; };
+const unproj = (cm, px, py, P0) => { const B = camBasis(cm), d = vd(vs(P0, cm.pos), B.fw), hh = d * Math.tan(cm.fov * Math.PI / 360); return va(va(va(cm.pos, vm(B.fw, d)), vm(B.rt, (px - 540) / 540 * hh * 0.5625)), vm(B.up, (960 - py) / 960 * hh)); };
+// c1: the coach's arm reaching onto Milo's collar, drawn over both cards (points in frame pixels)
+let C1A = null;
+const c1Anchors = () => { if (!C1A) { const c = camAt(200); C1A = [unproj(c, 505, 1040, al(-4.95, 1.4, -8.8)), unproj(c, 552, 1192, al(-4.6, 1.3, -8.45)), unproj(c, 645, 1214, al(-4.25, 1.4, -8.15))]; } return C1A; };
+const coachArmFX = (pts, k = 1) => (p) => { const g = p.g, c = pts.map(([x, y]) => [650 + (x - 540) / 1.92, y / 1.92]); g.save(); g.lineCap = 'round'; g.lineJoin = 'round';
+  const [S, E_, H] = c, Hx = S[0] + (H[0] - S[0]) * k, Hy = S[1] + (H[1] - S[1]) * k, Ex = S[0] + (E_[0] - S[0]) * Math.min(1, k * 1.4), Ey = S[1] + (E_[1] - S[1]) * Math.min(1, k * 1.4);
+  const path = () => { g.beginPath(); g.moveTo(S[0], S[1]); g.quadraticCurveTo(Ex, Ey, Hx, Hy); };
+  path(); g.strokeStyle = INK; g.lineWidth = 10; g.stroke(); path(); g.strokeStyle = '#3c4152'; g.lineWidth = 5.5; g.stroke();
+  g.fillStyle = '#fbf7f2'; g.strokeStyle = INK; g.lineWidth = 2.6; g.beginPath(); g.ellipse(Hx, Hy, 9, 8, -0.3, 0, 7); g.fill(); g.stroke();      // fist on the collar
+  for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(Hx + 3 + i * 3.2, Hy - 6 + i * 1.5); g.quadraticCurveTo(Hx + 12 + i * 3, Hy - 1 + i * 2, Hx + 6 + i * 3.4, Hy + 6 + i * 1.2); g.lineWidth = 6; g.strokeStyle = INK; g.stroke(); g.lineWidth = 3; g.strokeStyle = '#fbf7f2'; g.stroke(); }
+  g.restore(); };
+// q1: the defender's contesting arm, from his shoulder to the reaching hand (frame pixels; ppm = pixels per metre at the hand)
+const ARMX = 0.52;
+const armFX = (S, P, ppm, HD) => (p) => { const g = p.g, c = (v) => [650 + (v[0] - 540) / 1.92, v[1] / 1.92], s = c(S), h = c(P), m = ppm / 1.92; g.save(); g.lineCap = 'round'; g.lineJoin = 'round';
+  if (HD) { const hc = c(HD), r = HD[2] / 1.92; g.beginPath(); g.rect(0, 0, 1300, 1000); g.ellipse(hc[0], hc[1], r * 1.04, r * 1.04, 0, 0, Math.PI * 2, true); g.clip('evenodd'); }   // the arm passes behind his head
+  const dx = h[0] - s[0], dy = h[1] - s[1], L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, e = [h[0] - ux * 0.035 * m, h[1] - uy * 0.035 * m];
+  g.strokeStyle = INK; g.lineWidth = 0.062 * m; g.beginPath(); g.moveTo(s[0], s[1]); g.lineTo(e[0], e[1]); g.stroke(); g.strokeStyle = '#fbf7f2'; g.lineWidth = 0.047 * m; g.stroke();
+  const w0 = [e[0] - ux * 0.16 * m, e[1] - uy * 0.16 * m], w1 = [e[0] - ux * 0.11 * m, e[1] - uy * 0.11 * m];
+  g.strokeStyle = INK; g.lineWidth = 0.065 * m; g.beginPath(); g.moveTo(...w0); g.lineTo(...w1); g.stroke(); g.strokeStyle = '#4a2a7a'; g.lineWidth = 0.05 * m; g.stroke();   // violet wristband
+  for (const [a, l] of [[-1.25, 120], [-0.95, 140], [-0.65, 132], [-0.35, 110], [0.35, 80]]) { const fx_ = h[0] + Math.cos(a) * l * 0.000675 * m, fy = h[1] + Math.sin(a) * l * 0.000675 * m;
+    g.strokeStyle = INK; g.lineWidth = 0.03 * m; g.beginPath(); g.moveTo(h[0], h[1]); g.lineTo(fx_, fy); g.stroke(); g.strokeStyle = '#fbf7f2'; g.lineWidth = 0.018 * m; g.stroke(); }
+  g.fillStyle = '#fbf7f2'; g.strokeStyle = INK; g.lineWidth = 0.008 * m; g.beginPath(); g.ellipse(h[0], h[1], 0.04 * m, 0.035 * m, 0, 0, 7); g.fill(); g.stroke();
+  g.restore(); };
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 export const dofAt = (f) => { const S = shotAt(f), Cm = camAt(f), fo = (p, k = 3) => ({ focus: dist(Cm.pos, p), cinf: k });
   switch (S.id) {
@@ -145,7 +174,7 @@ export const dofAt = (f) => { const S = shotAt(f), Cm = camAt(f), fo = (p, k = 3
     case 'k1': return fo(al(MX, 1.4, MZ), 3.5); case 'l1': return fo(al(12.0, 1.1, 6.3), 1.5);
     case 'm1': return fo(al(12.2, 1.4, 6.5), 2.5); case 'm2': return fo(al(12.15, 1.65, 5.95), 4); case 'n1': return fo(al(SX(f), 1.1, MZ), 2.5);
     case 'o1': return fo(al(MX2, 0.4, MZ), 5); case 'p1': return fo(al(11.3, 1.9, 6.6), 2.5); case 'q1': return fo(al(11.4, 2.75, 6.7), 4.5);
-    case 'r1': return fo(al(...shotPos(Math.max(0, shotU(f)))), 2);
+    case 'r1': return fo(al(...shotPosR(f)), 2);
     default: return { focus: 10, cinf: 0 };
   } };
 
@@ -159,7 +188,7 @@ export const worldAt = (f) => { const S = shotAt(f), id = S.id; const W = { hypo
   W.crowd = new Proxy({}, { get: (t, k) => (k === 'arena' ? CR : { hide: true }) });
   let ball = null, glow = 0;
   if (f >= 770 && f < 822 && (id === 'j1' || id === 'j2' || id === 'k1')) { ball = passPos(f); glow = id === 'j2' ? 0.5 : 0.3; }
-  if (shotU(f) >= 0 && id !== 's1') { ball = shotPos(shotU(f)); glow = id === 'r1' ? 0.35 : 0.2; }
+  if (shotU(f) >= 0 && id !== 's1') { ball = id === 'r1' ? shotPosR(f) : shotPos(shotU(f)); glow = id === 'r1' ? 0.35 : 0.2; }
   W.arena = { on: true, clock: clockTxt(f), home: 98, away: 99, msg: f < 361 ? 'DOWN BY 1' : 'GAME 7', msgCol: f < 361 ? '#ff5a4a' : '#ffffff', buzz: f >= 1325, flashes: f >= 361, beams: id === 'a1' || id === 's1' ? 0.04 : 0.025,
     ball: ball ? ball : null, ballGlow: glow };
   return W; };
@@ -232,8 +261,10 @@ export const actorsAt = (f, Tn) => { const S = shotAt(f), out = [], id = S.id, t
       man({ expr: 'dread', sweat: true, drip: ph(0.06), flush: 0.45, L: 'hang', R: 'hang', step: f < 146 ? stepW(1.4, 130) : 0, facing: 0.5, look: 0.6 }, al(x, 0, z));
       P('ref', 51, { expr: 'focused', L: 'hang', R: 'wave', facing: -0.4, look: -0.5 }, al(-3.3, 0, -8.0)); break; }
     case 'b2': break;
-    case 'c1': man({ L: 'hang', R: 'hang' }, al(-4.25, 0, -8.15), { back: true });
-      P('coach', 41, { expr: 'yell', L: 'grab', R: 'hang', facing: 0.3, look: 0.4, tilt: 4 }, al(-4.95, 0, -8.8)); break;
+    case 'c1': { man({ L: 'hang', R: 'hang' }, al(-4.25, 0, -8.15), { back: true });
+      P('coach', 41, { expr: 'yell', L: 'hang', R: 'hang', facing: 0.3, look: 0.4, tilt: 4 }, al(-4.95, 0, -8.8));
+      const k = q(E.back(ramp(f, 186, 194)), 2), pts = c1Anchors().map((P_) => proj(cm, P_).map((v) => Math.round(v)));
+      out.push(OV('ca' + k + pts.flat().join(','), coachArmFX(pts, k), cm, 0, 0, 1, { wide: true, order: 9, tint })); break; }
     case 'c2': { const pt = f >= 236; P('coach', 41, { expr: pt ? 'angry' : 'yell', L: 'grab', R: pt ? 'point' : 'hang', facing: 0.2, look: pt ? 0.7 : 0.2, headTilt: pt ? 5 : 0 }, al(-5.0, 0, -8.75));
       const b1 = pop(f, 222), b2 = pop(f, 238);
       if (f < 238) out.push(OV('gb' + b1, bubbleFX('GET OPEN!', b1, 1, -1), cm, 0.1, 0.62, 0.32, { wide: true }));
@@ -250,8 +281,8 @@ export const actorsAt = (f, Tn) => { const S = shotAt(f), out = [], id = S.id, t
     case 'f2': D({ expr: f < 446 ? 'smirk' : 'sly', L: 'defend', R: 'defend', crouch: 0.22, facing: -0.3, look: -0.5 }, al(10.0, 0, 4.65));
       out.push(OVT('bd' + pop(f, 436), cm, 0, 0.66, 0.06, 'BEST DEFENDER', '#4a2a7a', '#ffffff', pop(f, 436))); break;
     case 'g1': { const [x, z, u] = runP(f), runs = u < 0.98, Pm = [x, 0, z], Dp = va(va(Pm, vm(RN, 0.6)), vm(RD, 1.05));
-      man({ expr: f < 490 ? 'desperate' : 'grimace', sweat: true, drip: ph(0.1), flush: 0.6, L: runs ? 'run' : 'hang', R: runs ? 'run' : 'hang', step: runs ? stepW(7, 464) : 0, tilt: runs ? -6 : 0, facing: 0.8, look: 0.8 }, al(...Pm));
-      D({ expr: 'glare', L: runs ? 'run' : 'defend', R: runs ? 'run' : 'defend', step: runs ? stepW(7, 470) : 0, crouch: runs ? 0 : 0.2, facing: 0.6, look: 0.4 }, al(...Dp)); break; }
+      man({ expr: f < 490 ? 'desperate' : 'grimace', sweat: true, drip: ph(0.1), flush: 0.6, L: runs ? 'run' : 'hang', R: runs ? 'run' : 'hang', step: runs ? stepW(7, 464) : 0, tilt: runs ? -11 : 0, facing: 0.8, look: 0.8 }, al(...Pm));
+      D({ expr: 'glare', solidArm: true, L: runs ? 'run' : 'defend', R: runs ? 'run' : 'defend', step: runs ? stepW(7, 470) : 0, crouch: runs ? 0 : 0.2, facing: 0.6, look: 0.4 }, al(...Dp)); break; }
     case 'g2': { const s = SHUF(f), s2 = SHUF(f - 3);
       man({ L: 'hang', R: 'hang', step: q(((f - 529) * 0.03) % 1, 2), crouch: 0.1 }, al(MX + s, 0, MZ), { back: true });
       D({ expr: f < 560 ? 'glare' : 'smirk', L: 'defend', R: 'defend', crouch: 0.22, step: q(((f - 526) * 0.03) % 1, 2), facing: 0, look: q(0.3 * Math.sign(s2), 1) }, al(MX + s2, 0, 5.95)); break; }
@@ -263,7 +294,7 @@ export const actorsAt = (f, Tn) => { const S = shotAt(f), out = [], id = S.id, t
       D({ expr: 'glare', L: runs ? 'run' : u >= 0.98 ? 'block' : 'defend', R: runs ? 'run' : u >= 0.98 ? 'defend' : 'defend', step: runs ? stepW(6, 652) : 0, crouch: runs ? 0 : 0.18, facing: -0.6, look: -0.6 }, al(...dp));
       P('mate', 21, { expr: 'grimace', L: 'hold', R: 'hold', ball: 'chest', facing: 0.4, look: 0.5 }, al(10.1, 0, 0.35));
       P('opp2', 33, { expr: 'angry', L: 'block', R: 'defend', crouch: 0.12, facing: 0.4, look: 0.4 }, al(9.55, 0, 0.95)); break; }
-    case 'i1': man({ expr: f < 722 ? 'desperate' : 'hopeful', sweat: true, drip: ph(0.08), flush: 0.55, L: 'wave', R: 'wave', tilt: q(4 * Math.sin(f * 0.5), 1), lines: lines(712, 735), facing: -0.3, look: -0.4 }, al(MX, 0, MZ)); break;
+    case 'i1': man({ expr: f < 722 ? 'desperate' : 'hopeful', sweat: true, drip: ph(0.08), flush: 0.55, L: 'wave', R: 'wave', wv: q(f * 0.55, 2), bob: q(0.035 * Math.abs(Math.sin(f * 0.275)), 3), tilt: q(4 * Math.sin(f * 0.5), 1), lines: lines(712, 735), facing: -0.3, look: -0.4 }, al(MX, 0, MZ)); break;
     case 'j1': { const thrown = f >= 770;
       P('mate', 21, { expr: thrown ? 'yell' : 'grimace', L: thrown ? 'reach' : 'hold', R: thrown ? 'point' : 'hold', ball: thrown ? undefined : 'chest', facing: 0.5, look: 0.7 }, al(10.15, 0, 0.4));
       D({ expr: 'angry', L: 'block', R: 'defend', crouch: 0.1, facing: -0.4, look: -0.4 }, al(10.75, 0, 0.75));
@@ -274,25 +305,29 @@ export const actorsAt = (f, Tn) => { const S = shotAt(f), out = [], id = S.id, t
     case 'k1': { const got = f >= 822; man({ expr: got ? (f < 832 ? 'startled' : 'focused') : 'startled', sweat: true, drip: ph(0.08), flush: 0.55, L: 'catch', R: 'catch', ball: got ? 'catch' : undefined, lines: lines(822, 834), facing: 0.1, look: 0.2 }, al(MX, 0, MZ)); break; }
     case 'l1': { const u = E.smooth(ramp(f, 866, 902)), runs = u < 0.97;
       man({ expr: f < 885 ? 'scared' : 'horror', sweat: true, drip: ph(0.08), flush: 0.6, L: 'hold', R: 'hold', ball: 'chest', facing: -0.4, look: -0.5 }, al(MX, 0, MZ));
-      D({ expr: 'angry', L: runs ? 'run' : 'block', R: runs ? 'run' : 'grab', step: runs ? stepW(8, 866) : 0, tilt: runs ? -7 : 0, facing: 0.5, look: 0.5 }, al(lerp(12.0, 12.15, u), 0, lerp(2.6, 5.95, u)));
+      D({ expr: 'angry', bandUp: true, L: runs ? 'run' : 'block', R: runs ? 'run' : 'grab', step: runs ? stepW(8, 866) : 0, tilt: runs ? -7 : 0, facing: 0.5, look: 0.5 }, al(lerp(12.0, 12.15, u), 0, lerp(2.6, 5.95, u)));
       P('mate', 21, { expr: 'worried', L: 'hang', R: 'hang' }, al(9.9, 0, 0.6)); P('opp2', 33, { expr: 'glare', L: 'hip', R: 'hip' }, al(9.3, 0, 0.1)); break; }
     case 'm1': { const fk = f >= 917 && f < 931;
       man({ expr: fk ? 'focused' : 'dread', sweat: true, drip: ph(0.08), flush: 0.6, L: fk ? 'shoot' : 'hold', R: fk ? 'shoot' : 'hold', ball: fk ? 'up' : 'chest', crouch: fk ? 0 : 0.1, facing: -0.5, look: -0.6 }, al(MX, 0, MZ));
       D({ expr: f < 928 ? 'glare' : 'smirk', L: f >= 922 ? 'block' : 'defend', R: 'defend', crouch: 0.2, facing: 0.5, look: 0.6 }, al(12.15, 0, 6.05)); break; }
     case 'm2': D({ expr: f < 956 ? 'smirk' : 'sly', L: 'defend', R: f >= 950 ? 'no' : 'defend', crouch: 0.18, headTilt: q(6 * Math.sin(f * 0.4), 1), facing: 0.3, look: 0.4 }, al(12.15, 0, 5.95)); break;
-    case 'n1': { const x = SX(f), dr = f >= 1004 && f < 1022, bo = dr ? q(Math.sin(Math.PI * ramp(f, 1004, 1022)), 2) : 0, lunge = E.easeOut(ramp(f, 1026, 1044));
+    case 'n1': { const x = SX(f), dr = false, bo = dr ? q(Math.sin(Math.PI * ramp(f, 1004, 1022)), 2) : 0, lunge = E.easeOut(ramp(f, 1026, 1044));
       man({ expr: f < 1010 ? 'focused' : f < 1030 ? 'grimace' : 'dread', sweat: true, drip: ph(0.08), flush: 0.6, L: dr ? 'hang' : 'hold', R: dr ? 'dribble' : 'hold', ball: dr ? 'dribble' : 'chest', bounce: dr ? bo : undefined, step: f > 1015 && f < 1032 ? stepW(4, 1015) : 0, crouch: 0.1, tilt: f > 1015 && f < 1032 ? 8 : 0, facing: -0.3, look: -0.4 }, al(x, 0, MZ));
-      D({ expr: f < 1030 ? 'smirk' : 'startled', L: 'defend', R: lunge > 0.2 ? 'block' : 'defend', crouch: 0.2, tilt: q(-6 * lunge, 1), facing: 0.4, look: 0.4 }, al(lerp(12.15, 11.55, lunge), 0, 5.95)); break; }
+      D({ expr: f < 1030 ? 'smirk' : 'startled', solidArm: true, L: 'defend', R: lunge > 0.2 ? 'block' : 'defend', crouch: 0.2, tilt: q(-6 * lunge, 1), facing: 0.4, look: 0.4 }, al(lerp(12.15, 11.55, lunge), 0, 5.95)); break; }
     case 'o1': { const jit = 0.007 * Math.sin(f * 2.3), cc = f >= 1066;
       man({ expr: 'dread', sweat: true, flush: 0.6, L: 'hold', R: 'hold', ball: 'chest', crouch: 0.12, concrete: cc, tilt: q(1.2 * Math.sin(f * 1.9), 1) }, al(MX2 + jit, 0, MZ));
       fx('sh' + ph(0.25), shakeFX(ph(0.25)), al(MX2, 0, MZ + 0.04), HS, { face: true, order: 7 });
       if (cc) out.push(OVT('cc' + pop(f, 1068), cm, 0, 0.62, 0.06, 'CONCRETE', '#8a8a86', '#ffffff', pop(f, 1068))); break; }
-    case 'p1': { const y = JUMP(f), up = f >= 1119; man({ expr: f < 1119 ? 'dread' : f < 1136 ? 'grimace' : 'focused', sweat: true, drip: ph(0.08), flush: 0.6, L: up ? 'shoot' : 'hold', R: up ? 'shoot' : 'hold', ball: up ? 'up' : 'chest', crouch: f < 1116 ? q(0.25 * ramp(f, 1100, 1116), 2) : 0, facing: -0.3, look: -0.5 }, al(MX2, y, MZ));
-      D({ expr: 'angry', L: f >= 1122 ? 'block' : 'defend', R: 'defend', crouch: f < 1124 ? 0.2 : 0, facing: 0.4, look: 0.5 }, al(MX2 - 0.05, DJUMP(f), 5.95)); break; }
+    case 'p1': { const y = JUMP(f), up = f >= 1119, ri = f >= 1110 && !up, rk = q(E.smooth(ramp(f, 1110, 1119)), 2); man({ expr: f < 1119 ? 'dread' : f < 1136 ? 'grimace' : 'focused', sweat: true, drip: ph(0.08), flush: 0.6, L: up ? 'shoot' : ri ? 'rise' : 'hold', R: up ? 'shoot' : ri ? 'rise' : 'hold', ball: up ? 'up' : ri ? 'rise' : 'chest', rk: ri ? rk : undefined, crouch: f < 1116 ? q(0.25 * ramp(f, 1100, 1116), 2) : 0, facing: -0.3, look: -0.5 }, al(MX2, y, MZ));
+      D({ expr: 'angry', solidArm: true, L: f >= 1122 ? 'block' : 'defend', R: 'defend', crouch: f < 1124 ? 0.2 : 0, facing: 0.4, look: 0.5 }, al(MX2 - 0.05, DJUMP(f), 5.95)); break; }
     case 'q1': { const y = JUMP(f), rel = f >= 1176; man({ expr: rel ? 'startled' : 'focused', sweat: true, drip: ph(0.06), flush: 0.6, L: 'shoot', R: 'shoot', ball: rel ? undefined : 'up', facing: -0.3, look: -0.4 }, al(MX2, y, MZ));
-      D({ expr: f < 1185 ? 'angry' : 'horror', L: 'block', R: 'defend', facing: 0.4, look: 0.5 }, al(MX2 + 0.1, DJUMP(f), 6.5));
+      const rz = 0.35 * E.smooth(ramp(f, 1162, 1176)), Dq = al(MX2 + 0.1, DJUMP(f) + rz, 6.5);   // raised so his head + shoulder stay in frame under the contesting arm
+      D({ expr: f < 1185 ? 'angry' : 'horror', solidArm: true, L: f >= 1178 ? 'hang' : 'block', R: 'defend', facing: 0.4, look: 0.5 }, Dq);
       if (f >= 1178) { const b = shotPos(shotU(Math.min(f, 1192))), B = camBasis(cm), hp = va(al(...b), va(vm(B.rt, -0.22), [0, -0.13, 0])), k = q(E.smooth(ramp(f, 1178, 1190)), 2);
-        fx('hand' + k, handFX(k), hp, 0.3, { face: true, order: 7 });
+        const M = 0.000675, palm = va(hp, va(vm(B.rt, (330 + 110 * k - 300) * M - 0.14), vm(B.up, (1000 - (560 - 60 * k)) * M - 0.16))), sh = va(Dq, va([0, 1.2, 0], vm(B.rt, ARMX))),
+          z = vd(vs(palm, cm.pos), B.fw), ppm = 960 / (z * Math.tan(cm.fov * Math.PI / 360)), S_ = proj(cm, sh).map(Math.round), P_ = proj(cm, palm).map(Math.round), pp = q(ppm, 0);
+        const hw = va(Dq, [0, 1.636, 0]), hz = vd(vs(hw, cm.pos), B.fw), HD = [...proj(cm, hw).map(Math.round), Math.round(0.28 * 960 / (hz * Math.tan(cm.fov * Math.PI / 360)))];
+        out.push(OV('arm' + S_.join(',') + ',' + P_.join(',') + ',' + pp + ',' + HD.join(','), armFX(S_, P_, pp, HD), cm, 0, 0, 1, { wide: true, order: 7 }));
         if (f >= 1192) fx('in' + pop(f, 1192), inchFX(pop(f, 1192) * 0.9), va(al(...b), va(vm(B.rt, -0.1), [0, 0.16, 0])), 0.16, { face: true, wide: true, order: 8 }); } break; }
     case 'r1': man({ expr: 'horror', L: f < 1240 ? 'shoot' : 'hang', R: f < 1240 ? 'shoot' : 'hang' }, al(MX2, JUMP(f), MZ));
       D({ expr: 'horror', L: 'hang', R: 'hang' }, al(MX2 - 0.6, DJUMP(f), 6.1)); break;

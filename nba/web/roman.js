@@ -440,6 +440,8 @@ export const romanFront = (p, key, opts = {}) => {
       case "hold": return { pts: [s, [X(4), s[1] + 0.34 * HH], [tcx + side * 0.5 * T.a, s[1] + 0.3 * HH]], front: true };
       case "catch": return { pts: [s, [X(12), s[1] + 0.22 * HH], [tcx + side * 0.55 * T.a, s[1] + 0.06 * HH]], front: true };
       case "shoot": return { pts: [s, [X(14), s[1] - 0.25 * HH], [cx + side * 0.42 * H.a, hc - 1.22 * H.b]], front: false, over: true };
+      case "rise": { const k = opts.rk || 0, A0 = [X(4), s[1] + 0.34 * HH], A1 = [tcx + side * 0.5 * T.a, s[1] + 0.3 * HH], B0 = [X(14), s[1] - 0.25 * HH], B1 = [cx + side * 0.42 * H.a, hc - 1.22 * H.b], m = (P, Q) => [P[0] + (Q[0] - P[0]) * k, P[1] + (Q[1] - P[1]) * k];
+        return { pts: [s, m(A0, B0), m(A1, B1)], front: k < 0.35, over: k >= 0.35 }; }
       case "dribble": return { pts: [s, [X(16), s[1] + 0.3 * HH], [X(26), s[1] + 0.62 * HH]], front: false };
       case "defend": return { pts: [s, [X(34), s[1] + 0.06 * HH], [X(70), s[1] - 0.06 * HH]], front: false, flat: side };
       case "block": return { pts: [s, [X(10), s[1] - 0.4 * HH], [X(8), s[1] - 1.0 * HH]], front: false };
@@ -450,7 +452,8 @@ export const romanFront = (p, key, opts = {}) => {
   };
   const arms = [arm(-1, L), arm(1, R)];
   const drawArm = (a) => {
-    p.stroke(curve(a.pts[0], a.pts[1], a.pts[2]), 5.2 * u, armCol);
+    if (opts.solidArm) { const cv = curve(a.pts[0], a.pts[1], a.pts[2]); p.stroke(cv, 10 * u, INK); p.stroke(cv, 6 * u, opts.skin ?? O.skin ?? SKIN); }
+    else p.stroke(curve(a.pts[0], a.pts[1], a.pts[2]), 5.2 * u, armCol);
     const [hx, hy] = a.pts[2];
     p.dot(hx, hy, 5.5 * u);
     if (a.finger) { const dx = a.pts[2][0] - a.pts[1][0], dy = a.pts[2][1] - a.pts[1][1], l = Math.hypot(dx, dy); p.stroke([[hx, hy], [hx + dx / l * 14 * u, hy + dy / l * 14 * u]], 2.6 * u); }
@@ -679,9 +682,9 @@ export const romanFront = (p, key, opts = {}) => {
     const a = arms.find((x) => x.swirl), [hx, hy] = a.pts[2], ph = opts.swirl || 0, pts = [];
     for (let i = 0; i < 40; i++) { const t = i / 40 * Math.PI * 4 + ph, r = (4 + i * 0.7) * u; pts.push([hx + Math.cos(t) * r, hy - 40 * u + Math.sin(t) * r]); }
     p.stroke(pts, 3 * u, "#ffffff"); p.stroke(pts, 1.4 * u, INK);
-  }  if (O.band) { const hp = ellPts(cx, hc - 0.38 * H.b, 0.98 * H.a, 0.16 * H.b, 180, 360, 0, 16); p.band(hp, O.band, 0.12 * H.b, 1.6 * u); }
+  }  if (O.band) { const hp = ellPts(cx - (opts.bandUp ? 0.12 * H.a * facing : 0), hc - (opts.bandUp ? 0.6 : 0.38) * H.b, (opts.bandUp ? 0.76 : 0.98) * H.a, 0.16 * H.b, 180, 360, 0, 16); p.band(hp, O.band, 0.12 * H.b, 1.6 * u); }
   if (opts.ball) { const br = 25 * u; let bx = tcx, by = chin + 0.42 * HH;
-    if (opts.ball === "catch") by = chin + 0.18 * HH; else if (opts.ball === "up") { bx = cx + 3 * u * facing; by = hc - H.b - 30 * u; }
+    if (opts.ball === "catch") by = chin + 0.18 * HH; else if (opts.ball === "up") { bx = cx + 3 * u * facing; by = hc - H.b - 30 * u; } else if (opts.ball === "rise") { const k = opts.rk || 0; bx = tcx + (cx + 3 * u * facing - tcx) * k; by = chin + 0.42 * HH + (hc - H.b - 30 * u - chin - 0.42 * HH) * k; }
     else if (opts.ball === "dribble") { const hx = tcx + (T.a * 1.1 + 26 * u), hy = chin + 0.12 * HH + 0.62 * HH; bx = hx + 4 * u; by = hy + br + (sole - br - (hy + br)) * (opts.bounce || 0); }
     drawBall(p, bx, by, br, u, opts.spin || 0);
     if (opts.ball !== "dribble") for (const a_ of arms) { const [hx, hy] = a_.pts[2]; if (Math.hypot(hx - bx, hy - by) < br * 1.8) p.dot(hx, hy, 5.5 * u); } }

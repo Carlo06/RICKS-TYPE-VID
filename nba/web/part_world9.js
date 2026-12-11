@@ -147,7 +147,8 @@ for (const m of G9.rows) { const rep = m.material.map.repeat.x, off = m.material
   m.userData.T = CT; m.material.map = CT[0]; }
 const drawSB = (g, A) => { g.fillStyle = '#050509'; g.fillRect(0, 0, 1024, 576); g.textAlign = 'center'; g.textBaseline = 'middle';
   g.fillStyle = '#1a1a2a'; g.fillRect(16, 16, 992, 120); g.font = '900 78px "Arial Black", Arial, sans-serif';
-  g.fillStyle = '#f2c230'; g.fillText('GOLD', 190, 80); g.fillStyle = '#b48aff'; g.fillText('VIOLET', 790, 80); g.fillStyle = '#ffffff'; g.font = '900 60px "Arial Black", Arial, sans-serif'; g.fillText('GAME 7', 512, 80);
+  g.fillStyle = '#f2c230'; g.fillText('GOLD', 190, 80); g.fillStyle = '#b48aff'; g.fillText('VIOLET', 790, 80); g.fillStyle = '#07070c'; g.fillRect(372, 34, 280, 92); g.strokeStyle = '#3a3a50'; g.lineWidth = 3; g.strokeRect(372, 34, 280, 92);   // solid dark plate behind GAME 7
+  g.fillStyle = '#cfcfd8'; g.font = '900 60px "Arial Black", Arial, sans-serif'; g.fillText('GAME 7', 512, 80);
   g.font = '900 104px "Courier New", monospace'; g.fillStyle = '#ffd040'; g.fillText(String(A.home ?? 98), 130, 250); g.fillStyle = '#c8a8ff'; g.fillText(String(A.away ?? 99), 894, 250);
   g.fillStyle = A.clockCol || '#ff3a2a'; g.font = '900 170px "Courier New", monospace'; g.fillText(A.clock || '0:10', 512, 270);
   g.fillStyle = A.msgCol || '#ffffff'; g.font = '900 76px "Arial Black", Arial, sans-serif'; g.fillText(A.msg || '4TH  QTR', 512, 470); };
