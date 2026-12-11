@@ -1,0 +1,9 @@
+<!doctype html><html><body style="margin:0;background:#4a3a2a"><canvas id="c" width="1800" height="1000"></canvas>
+<script type="module">
+import * as T from './toon.js';
+const c=document.getElementById('c'),g=c.getContext('2d');
+const L=[['capman',{expr:'horror',L:'hold',R:'hold',ball:'chest'}],['capman',{expr:'focused',L:'shoot',R:'shoot',ball:'up'}],['capman',{expr:'grimace',L:'hang',R:'dribble',ball:'dribble',bounce:0.5,crouch:0.2}],['capman',{expr:'desperate',L:'wave',R:'wave',wv:1}],['capman',{expr:'startled',L:'catch',R:'catch',ball:'catch'}],['opp',{expr:'glare',L:'defend',R:'defend',crouch:0.35}],
+['opp',{expr:'angry',L:'block',R:'hang'}],['mate',{expr:'focused',L:'hang',R:'dribble',ball:'dribble',bounce:0.2}],['coach',{expr:'yell',L:'grab',R:'point'}],['ref',{expr:'stern',L:'hold',R:'hold',ball:'chest'}],['mate2',{expr:'yell',L:'up',R:'up'}],['opp2',{expr:'stern',L:'hang',R:'hang'}]];
+L.forEach(([k,o],i)=>{const cv=document.createElement('canvas');cv.width=600;cv.height=1000;const p=new T.Pen(cv.getContext('2d'));T.romanFront(p,k,{seed:3,...o});g.drawImage(cv,(i%6)*300,Math.floor(i/6)*500,300,500);});
+window.ready=true;
+</script></body></html>
