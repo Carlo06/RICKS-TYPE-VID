@@ -13,6 +13,7 @@ const HERO = 'milo';
 
 // [id, a, b, light]
 const T = [
+  ['z1', 5000, 5059, 'spot'], ['z2', 5060, 5113, 'spot'],   // v3 intro "What if..." (rendered as frames 5000+, spliced before frame 0)
   ['a1', 0, 39, 'tense'], ['a2', 40, 64, 'arena'], ['a2b', 65, 83, 'warm'], ['a3', 84, 129, 'warm'],
   ['b1', 130, 150, 'arena'], ['b2', 151, 183, 'cool'],
   ['c1', 184, 221, 'warm'], ['c2', 222, 268, 'warm'],
@@ -42,6 +43,7 @@ export const LIGHTS = {
   warm: { ...ARENA, az: 120, sun: '#ffe6c4', hemi: 1.0, gain: '#fff0dc', sat: 1.2, bloom: 1.8 },
   cool: { ...ARENA, az: 250, sun: '#eef2ff', hemi: 1.1, sky: '#cfd8f4', gain: '#f2f6ff', sat: 1.1 },
   hot: { ...ARENA, az: 300, el: 70, sun: '#fff0d0', sunI: 2.8, hemi: 1.0, gain: '#fff4e4', sat: 1.22, bloom: 2.1, vig: 0.42 },
+  spot: { ...ARENA, az: 160, el: 84, sun: '#fff6e8', sunI: 3.0, hemi: 0.8, gain: '#fff6ee', sat: 1.15, vig: 0.52, bloom: 2.5 },
   tense: { ...ARENA, az: 200, el: 66, sun: '#ffeedd', sunI: 2.2, hemi: 0.82, gain: '#fff2ea', sat: 1.12, vig: 0.5, bloom: 1.9 },
 };
 const lerpHex = (a, b, t) => { const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); const A = p(a), B = p(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
@@ -52,7 +54,7 @@ const TINT = { tense: '#fff4ee', cool: '#f4f6ff' };
 
 // ---------- game clock ----------
 const CK = [[361, 10], [462, 9], [592, 7], [746, 6], [843, 4], [974, 3], [1092, 2], [1218, 1], [1325, 0]];
-const remAt = (f) => { if (f < 361) return 10; if (f >= 1325) return 0; for (let i = 0; i < CK.length - 1; i++) { const [a, ra] = CK[i], [b, rb] = CK[i + 1]; if (f >= a && f < b) return ra + (rb - ra) * (f - a) / (b - a); } return 0; };
+const remAt = (f) => { if (f < 361 || f >= 5000) return 10; if (f >= 1325) return 0; for (let i = 0; i < CK.length - 1; i++) { const [a, ra] = CK[i], [b, rb] = CK[i + 1]; if (f >= a && f < b) return ra + (rb - ra) * (f - a) / (b - a); } return 0; };
 const clockTxt = (f) => '0:' + String(Math.ceil(remAt(f) - 1e-6)).padStart(2, '0');
 
 // ---------- places (local to ARN; court centre = origin, x along the length, +z = near sideline) ----------
@@ -83,6 +85,7 @@ const K = (f, pos, look, fov = 50, ease) => ({ f, pos, look, fov, ...(ease ? { e
 const HS = 0.85, PS = 1.0, DS = 1.04;          // hero / players / the defender card scales
 const a1cam = (t) => ({ pos: al(MX2 - 0.02 - 0.0015 * t, 1.16, MZ + 1.7 - 0.004 * t), look: al(MX2 + 0.07, 1.1, MZ), fov: 40 - 0.03 * t });
 const C = {
+  z2: [K(5060, al(7.2, 0.9, 1.2), al(12.0, 2.45, 9.0), 66), K(5113, al(7.6, 0.95, 1.8), al(12.0, 2.35, 9.0), 62, 'linear')],
   a2: [K(40, al(-11.6, 1.6, 1.4), al(-5.55, 11.6, 0), 40), K(64, al(-11.4, 1.6, 1.3), al(-5.55, 11.4, 0), 37, 'linear')],
   a2b: [K(65, al(0.2, 1.5, -1.6), al(-5.6, 4.0, -14), 58), K(83, al(0.0, 1.45, -2.0), al(-5.6, 3.7, -14), 55, 'linear')],
   a3: [K(84, al(-5.05, 1.05, -5.3), al(-5.22, 0.85, -9.3), 56), K(129, al(-5.1, 1.1, -5.5), al(-5.2, 1.0, -9.2), 54, 'linear')],
@@ -109,13 +112,15 @@ const C = {
   q1: [K(1153, al(9.4, 2.7, 6.8), al(11.4, 2.6, 6.8), 46), K(1217, al(9.6, 2.8, 6.75), al(11.5, 3.2, 6.6), 44, 'linear')],
   r1: [K(1218, al(13.8, 2.9, -0.7), al(11.6, 3.3, 5.2), 57), K(1287, al(13.75, 2.95, -0.6), al(11.7, 3.65, 4.8), 54, 'linear')],
 };
-const KICKS = [{ f: 0, a: 0.02 }, { f: 362, a: 0.02 }, { f: 822, a: 0.035 }, { f: 1325, a: 0.03 }];
+const KICKS = [{ f: 5000, a: 0.03 }, { f: 0, a: 0.02 }, { f: 362, a: 0.02 }, { f: 822, a: 0.035 }, { f: 1325, a: 0.03 }];
 const WHIPS = [{ f: 389, s: 1 }, { f: 462, s: -1 }, { f: 843, s: 1 }, { f: 1218, s: -1 }];
 const yawAbout = (pos, look, a) => { const dx = look[0] - pos[0], dz = look[2] - pos[2], cs = Math.cos(a), sn = Math.sin(a); return [pos[0] + dx * cs - dz * sn, look[1], pos[2] + dx * sn + dz * cs]; };
-const SHAKE = { a1: 0.45, s1: 0.45, d1: 0.25, g1: 0.5, j2: 0.4, l1: 0.3, o1: 0.35, p1: 0.3, f1: 0.25 };
+const SHAKE = { z1: 0.6, z2: 0.25, a1: 0.45, s1: 0.45, d1: 0.25, g1: 0.5, j2: 0.4, l1: 0.3, o1: 0.35, p1: 0.3, f1: 0.25 };
 export const camAt = (f) => { const S = shotAt(f), id = S.id; let cm;
   if (typeof window !== 'undefined' && window.__cam) return { flash: 0, whip: 0, roll: 0, ...window.__cam };
-  if (id === 'a1') cm = a1cam(f);
+  if (id === 'z1') { const t = E.smooth(ramp(f, 5000, 5059)), d = 1.5 - 0.2 * t, U = [0.851, 0, 0.526];   // low ECU, looking up past his face to the scoreboard
+    cm = { pos: al(MX2 + U[0] * d, 0.62, MZ + U[2] * d), look: al(MX2 - U[0] * 1.5, 2.38 + 0.08 * t, MZ - U[2] * 1.5), fov: 62 - 2 * t }; }
+  else if (id === 'a1') cm = a1cam(f);
   else if (id === 's1') cm = a1cam(f - TOTAL);
   else if (id === 'd1') { const z = DZ(f), cz = -7.7 + 1.35 * ramp(f, 269, 306); cm = { pos: al(-3.0, 0.55, cz + 4.4), look: al(-3.05, 1.35, (cz + z) / 2), fov: 56 }; }
   else if (id === 'g1') { const [x, z] = runP(f); const P = [x, 0, z]; cm = { pos: al(...va(va(P, vm(RN, 4.6)), [-0.4 * RD[0], 1.3, -0.4 * RD[2]])), look: al(...va(va(P, vm(RD, 0.5)), [0, 1.05, 0])), fov: 52 }; }
@@ -159,9 +164,14 @@ const armFX = (S, P, ppm, HD) => (p) => { const g = p.g, c = (v) => [650 + (v[0]
     g.strokeStyle = INK; g.lineWidth = 0.03 * m; g.beginPath(); g.moveTo(h[0], h[1]); g.lineTo(fx_, fy); g.stroke(); g.strokeStyle = '#fbf7f2'; g.lineWidth = 0.018 * m; g.stroke(); }
   g.fillStyle = '#fbf7f2'; g.strokeStyle = INK; g.lineWidth = 0.008 * m; g.beginPath(); g.ellipse(h[0], h[1], 0.04 * m, 0.035 * m, 0, 0, 7); g.fill(); g.stroke();
   g.restore(); };
+// blinding stadium spotlight glare (soft radial bloom card)
+const glareFX = (k) => (p) => { const g = p.g, r = g.createRadialGradient(650, 500, 0, 650, 500, 480); r.addColorStop(0, 'rgba(255,255,250,1)'); r.addColorStop(0.12, 'rgba(255,250,230,0.95)'); r.addColorStop(0.35, 'rgba(255,236,200,0.35)'); r.addColorStop(1, 'rgba(255,230,190,0)');
+  g.save(); g.globalAlpha = k; g.fillStyle = r; g.fillRect(0, 0, 1300, 1000); g.strokeStyle = 'rgba(255,250,235,0.35)'; g.lineWidth = 10; g.lineCap = 'round';
+  for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + 0.2; g.beginPath(); g.moveTo(650 + Math.cos(a) * 90, 500 + Math.sin(a) * 90); g.lineTo(650 + Math.cos(a) * 420, 500 + Math.sin(a) * 420); g.stroke(); } g.restore(); };
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 export const dofAt = (f) => { const S = shotAt(f), Cm = camAt(f), fo = (p, k = 3) => ({ focus: dist(Cm.pos, p), cinf: k });
   switch (S.id) {
+    case 'z1': return fo(al(MX2, 1.15, MZ), 5); case 'z2': return { focus: 14, cinf: 0 };
     case 'a1': case 's1': return fo(al(MX2, 1.12, MZ), 4.5);
     case 'a2': return { focus: 12, cinf: 0 }; case 'a2b': return fo(al(-3.0, 3.5, -13), 1);
     case 'a3': return fo(al(-5.22, 1.0, -9.2), 2.5); case 'b1': return fo(al(-4.2, 1.2, -8.3), 2); case 'b2': return { focus: 9, cinf: 1 };
@@ -183,13 +193,14 @@ const HIDE = new Proxy({}, { get: () => ({ hide: true }) });
 export const worldAt = (f) => { const S = shotAt(f), id = S.id; const W = { hypo: false, fence: 0, wind: 0.02, windDir: [0.6, 0, 0.8], windSpd: 1, debris: 0, cloudSpd: 0.0, cloudCol: '#f6e4d0', earths: [0, 0], rays: [0, 0], ir: [0, 0], heat: 0, flare: 0 };
   W.temp = 30; W.door = 0; W.curt = 0; W.curtGlow = 0; W.power = true; W.acAir = false; W.acTxt = ''; W.cfanAng = 0; W.sfanAng = 0; W.sfanOsc = 0; W.inTemp = 24; W.clock = 0; W.fdoor = 0; W.doorGlow = 0; W.glass = false;
   W.jng = { on: false };
+  const intro = f >= 5000;
   const frozen = id === 'r1' || id === 's1' || id === 'a1' || id === 'q1';
   const CR = frozen ? { pose: 1 } : f < 361 ? { cheer: true } : { hop: 0.14 };
   W.crowd = new Proxy({}, { get: (t, k) => (k === 'arena' ? CR : { hide: true }) });
   let ball = null, glow = 0;
   if (f >= 770 && f < 822 && (id === 'j1' || id === 'j2' || id === 'k1')) { ball = passPos(f); glow = id === 'j2' ? 0.5 : 0.3; }
   if (shotU(f) >= 0 && id !== 's1') { ball = id === 'r1' ? shotPosR(f) : shotPos(shotU(f)); glow = id === 'r1' ? 0.35 : 0.2; }
-  W.arena = { on: true, clock: clockTxt(f), home: 98, away: 99, msg: f < 361 ? 'DOWN BY 1' : 'GAME 7', msgCol: f < 361 ? '#ff5a4a' : '#ffffff', buzz: f >= 1325, flashes: f >= 361, beams: id === 'a1' || id === 's1' ? 0.04 : 0.025,
+  W.arena = { on: true, clock: clockTxt(f), home: 98, away: 99, msg: f < 361 || intro ? 'DOWN BY 1' : 'GAME 7', msgCol: f < 361 || intro ? '#ff5a4a' : '#ffffff', buzz: f >= 1325 && !intro, flashes: f >= 361, beams: id === 'z1' ? 0.09 : intro ? 0.05 : id === 'a1' || id === 's1' ? 0.04 : 0.025,
     ball: ball ? ball : null, ballGlow: glow };
   return W; };
 
@@ -247,6 +258,12 @@ export const actorsAt = (f, Tn) => { const S = shotAt(f), out = [], id = S.id, t
   const fx = (k, d, pos, s, ex = {}) => out.push(FX(k, d, pos, s, ex));
   const ecu = (o) => man({ expr: 'horror', sweat: true, drip: ph(0.06), flush: 0.4, lines: q(f * 0.6, 0), L: 'hang', R: 'hang', facing: 0.05, look: 0.1, headTilt: 2, ...o }, al(MX2, 0, MZ));
   switch (id) {
+    case 'z1': ecu({ expr: f < 5030 ? 'terror' : 'horror', wet: 0.35, flush: 0.5 });
+      for (const [sx, sy, h, k] of [[-0.55, 0.8, 0.5, 1], [0.45, 0.93, 0.42, 0.85]]) { const a = q(0.82 + 0.12 * Math.sin(f * 0.7 + sx * 5), 2); out.push(OV('gl' + k + a, glareFX(k), cm, sx, sy, h, { wide: true, order: 3, alpha: a })); }
+      break;
+    case 'z2': man({ expr: 'horror', sweat: true, drip: ph(0.08), flush: 0.5, lines: q(f * 0.6, 0), L: 'hang', R: 'hang', facing: -0.2, look: -0.3 }, al(MX2, 0, MZ));   // alone against the whole arena
+      for (const [sx, sy, h, k] of [[-0.6, 0.92, 0.3, 0.8], [0.55, 0.85, 0.26, 0.7]]) { const a = q(0.7 + 0.1 * Math.sin(f * 0.6 + sx * 4), 2); out.push(OV('gl' + k + a, glareFX(k), cm, sx, sy, h, { wide: true, order: 3, alpha: a })); }
+      break;
     case 'a1': ecu({ expr: f < 14 ? 'horror' : 'terror' }); break;
     case 's1': ecu({ expr: f < 1300 ? 'desperate' : f < 1330 ? 'dread' : 'horror', wet: 0.4 }); break;
     case 'a2b': { // the far side: gold bench + standing crowd
@@ -333,7 +350,7 @@ export const actorsAt = (f, Tn) => { const S = shotAt(f), out = [], id = S.id, t
       D({ expr: 'horror', L: 'hang', R: 'hang' }, al(MX2 - 0.6, DJUMP(f), 6.1)); break;
   }
   // score bug in the top corner during scenes 1-2 (frames 0-183)
-  if (f < 184) out.push(OV('bug' + clockTxt(f), bugFX(clockTxt(f)), cm, 0.5, 0.875, 0.2, { wide: true, order: 9 }));
+  if (f < 184 || f >= 5000) out.push(OV('bug' + clockTxt(f), bugFX(clockTxt(f)), cm, 0.5, 0.875, 0.2, { wide: true, order: 9 }));
   // LED countdown pops on each spoken count
   for (const [f0, t] of COUNTS) if (f >= f0 && f < f0 + 34) { const k = pop(f, f0, 5), a = q(1 - ramp(f, f0 + 28, f0 + 34), 2); out.push(OV('tm' + t + k + a, timerFX(t, k), cm, 0, id === 'r1' ? 0.74 : 0.6, 0.2, { wide: true, order: 9, alpha: a })); }
   return out; };

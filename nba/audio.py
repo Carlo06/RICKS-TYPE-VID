@@ -2,7 +2,8 @@
 import numpy as np, subprocess, wave, json
 
 SR = 48000
-DUR = 1349 / 30   # v2: trimmed to the end of the voice
+NI = 114          # v3: "What if..." intro (3.8 s) before the original frame 0
+DUR = (NI + 1349) / 30
 N = int(DUR * SR)
 rng = np.random.default_rng(7)
 t_all = np.arange(N) / SR
@@ -49,7 +50,7 @@ def seq(t0, t1, bpm, notes, gain=0.3, dec=0.25, div=2, octave=0):
         n = notes[k % len(notes)]
         if n is not None: place(music, pluck(n + octave, 0.6, dec), t, gain)
         t += b; k += 1
-F = lambda fr: fr / 30
+F = lambda fr: (fr + NI) / 30
 def mbox(m, d=1.4):  # music-box tine
     t = tt(d); s = np.sin(2 * np.pi * midi(m) * t) + 0.3 * np.sin(2 * np.pi * midi(m) * 4.02 * t) * np.exp(-t / 0.08)
     return (s * np.minimum(1, t / 0.002) * np.exp(-t / 0.5)).astype(np.float32)
@@ -118,7 +119,7 @@ def swish():
 def ding():
     t = tt(1.4); return (np.sin(2 * np.pi * 1568 * t) + 0.4 * np.sin(2 * np.pi * 3136 * t)) * np.exp(-t * 3) * 0.4
 
-F = lambda fr: fr / 30
+F = lambda fr: (fr + NI) / 30
 def creak(d=0.8):
     t = tt(d); f = 180 + 120 * np.sin(2 * np.pi * 1.3 * t); ph = 2 * np.pi * np.cumsum(f) / SR
     return filt((np.sign(np.sin(ph)) * (rng.random(len(t)) > 0.5) * np.sin(np.pi * t / d) * 0.25).astype(np.float32), lo=200, hi=2500)
@@ -324,7 +325,9 @@ def squeak(): # soft sneaker squeak
     t = tt(0.12); f = 900 + 300 * t / 0.12; return filt((np.sin(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * t / 0.12)).astype(np.float32), hi=1600) * 0.35
 def bounce(g=1.0):    # basketball on hardwood
     x = thump() * 0.9; st = step(); x[:len(st)] += st * 0.6; return x * g
-place(sfx, boom(1.2, 60), 0, 0.85); place(sfx, drum(0.8, 50), 0, 1.0)            # hook hit
+place(sfx, boom(1.2, 60), 0, 0.85); place(sfx, drum(0.8, 50), 0, 1.0)            # hook hit (intro)
+place(sfx, whoosh(0.5), F(-60) - 0.1, 0.3); place(sfx, cheer(1.2, 0.9), F(-60), 0.22)   # crane out to the arena wide
+place(sfx, drum(0.8, 50), F(0), 0.8); place(sfx, swish(), F(0) - 0.08, 0.15)        # cut to "Ten seconds left"
 crowd(0, F(1218), 0.14); crowd(F(1218), F(1325), 0.05)                              # roar, then the arena holds its breath
 place(sfx, cheer(1.6, 0.9), F(40), 0.25)                                            # arena waiting
 place(sfx, whoosh(0.5), F(82), 0.35); place(sfx, land(0.5), F(108), 0.4)           # rises from the bench
@@ -334,7 +337,7 @@ place(sfx, whoosh(0.4), F(186), 0.35); place(sfx, land(0.4), F(192), 0.35)      
 place(sfx, drum(0.4, 70), F(222), 0.4); place(sfx, drum(0.4, 70), F(238), 0.4)      # GET OPEN / TAKE THE SHOT
 for k_ in range(6): place(sfx, step(), F(272 + 6 * k_), 0.4)                         # onto the court
 place(sfx, bounce(0.6), F(334), 1.0)                                               # ball handed over
-place(sfx, whistle(), 10.0, 0.55); place(sfx, cheer(1.4, 0.9), F(364), 0.25)      # play starts
+place(sfx, whistle(), F(300), 0.55); place(sfx, cheer(1.4, 0.9), F(364), 0.25)      # play starts
 place(sfx, drum(0.5, 50), F(395), 0.5); place(sfx, squeak(), F(400), 0.5)           # defender drops into a stance
 for k_ in range(16): place(sfx, step(), F(466 + 3 * k_), 0.45)                       # sprint
 place(sfx, squeak(), F(512), 0.6)
@@ -357,7 +360,8 @@ place(sfx, buzzer(), F(1325), 0.8); place(sfx, buzzer(), F(1325) + 0.45, 0.8)   
 for fc in [40, 84, 130, 151, 184, 222, 269, 307, 361, 389, 431, 462, 529, 592, 640, 705, 746, 777, 820, 843, 911, 942, 974, 1047, 1092, 1153, 1218, 1288]:
     place(sfx, swish(), F(fc) - 0.08, 0.15)
 # ---------------- voice-first mix ----------------
-voice = load("work/voice_t.wav")
+voice = load("work/voice_t.wav"); voice = np.concatenate([np.zeros(int(round(NI / 30 * SR)), np.float32), voice])[:N]
+vi = load("work/intro_t.wav"); voice[:int(NI / 30 * SR)] += vi[:int(NI / 30 * SR)]
 def gated_rms(x, thr_db=-40):
     n = int(0.4 * SR); blocks = [x[i:i + n] for i in range(0, len(x) - n, n // 2)]
     r = np.array([np.sqrt(np.mean(b ** 2)) for b in blocks]); ab = r[r > 10 ** (thr_db / 20)]; return np.sqrt(np.mean(ab ** 2))
