@@ -1,0 +1,9 @@
+<!doctype html><html><body style="margin:0;background:#888"><canvas id="c"></canvas>
+<script type="module">
+import * as C from './new-character.js'; import * as P from './new-character-poses.js'; window.C = C; window.P = P;
+window.draw = (W, H, bg, items) => { const c = document.getElementById('c'); c.width = W; c.height = H; const g = c.getContext('2d'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  for (const it of items) { if (it.rect) { g.fillStyle = it.rect[4]; g.fillRect(...it.rect.slice(0, 4)); continue; } if (it.text) { g.fillStyle = it.col || '#fff'; g.font = it.font || '700 26px Arial'; g.textAlign = 'center'; g.fillText(it.text, it.x, it.y); continue; }
+    const o = it.o || {}; if (typeof o.pose === 'string') { const a = o.pose.split(':'); o.pose = P.POSE[a[0]] ? P.POSE[a[0]] : P.CYC[a[0]](+a[1]); } if (it.shadow !== 0) { g.fillStyle = 'rgba(0,0,0,.28)'; g.beginPath(); g.ellipse(it.x, it.y, 34 * it.k, 7 * it.k, 0, 0, 7); g.fill(); }
+    C.drawChar(g, o, C.ortho(it.psi || 0, it.el ?? 6, it.x, it.y, it.k)); } return c.toDataURL('image/jpeg', 0.95); };
+window.ready = 1;
+</script></body></html>

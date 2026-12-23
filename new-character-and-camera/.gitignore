@@ -1,0 +1,3 @@
+# copies made by demo/build.sh
+demo/web/new-*.js
+demo/web/scene-engine.js

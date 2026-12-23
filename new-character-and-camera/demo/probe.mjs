@@ -1,0 +1,5 @@
+// node probe.mjs : where the head and feet of each actor land on screen (0..1), every few frames
+import * as THREE from './web/lib/three.module.js'; import { frame, TOTAL } from './web/story.js';
+const cam = new THREE.PerspectiveCamera(40, 1080 / 1920, 0.05, 2000), st = +(process.argv[2] || 6), a = +(process.argv[3] || 0), b = +(process.argv[4] || TOTAL - 1);
+for (let f = a; f <= b; f += st) { const S = frame(f), c = S.cam; cam.fov = c.fov; cam.position.set(...c.pos); cam.up.set(0, 1, 0); cam.lookAt(...c.look); if (c.roll) cam.rotateZ(-c.roll * Math.PI / 180); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+  const P = (x, y, z) => { const v = new THREE.Vector3(x, y, z).project(cam); return [(v.x + 1) / 2, (1 - v.y) / 2, v.z]; }; const out = S.actors.map((q) => { const y0 = (q.y || 0) + ((q.pose.dy || 0) - (q.pose.crouch || 0)) / 311 * 1.85, h = P(q.x, y0 + 1.5, q.z), t = P(q.x, y0 + 1.85, q.z), g = P(q.x, (q.y || 0), q.z); return `${q.outfit ? 'FARM' : 'HERO'} head ${h[0].toFixed(2)},${h[1].toFixed(2)} top ${t[1].toFixed(2)} feet ${g[0].toFixed(2)},${g[1].toFixed(2)}`; }); console.log(String(f).padStart(3), out.join(' | ')); }
