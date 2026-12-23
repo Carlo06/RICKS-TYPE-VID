@@ -4,6 +4,8 @@ The new 2.5D red-cap guy and the new camera moves for the Shorts.
 
 ![The new character from the front, the left, the back and the right](new-character-views.jpg)
 
+**Demo video:** [`demo-video.mp4`](demo-video.mp4), 18 seconds. If GitHub does not play it on the page, use the download button there.
+
 He is a flat ink drawing standing in a real 3D set. When the camera goes around him, you see his front, his left, his right and his back.
 
 ## Which file is which
@@ -16,6 +18,7 @@ He is a flat ink drawing standing in a real 3D set. When the camera goes around 
 | `new-character-movement.js` | His timing: head turns with a blink, quick pops, breathing, blinking, lip-sync. |
 | `new-character-in-scene.js` | Places him in the 3D set with the right size, depth and shadow. |
 | `scene-engine.js` | Sky, sunlight, glow, focus blur and colour. |
+| `demo-video.mp4` | The finished 18-second demo, a giant hay bale chase. |
 | `demo/` | Everything that makes the demo: the set, the story, the sound and the render scripts. Copy this folder to start a new Short. |
 
 ## Make the demo yourself
@@ -61,4 +64,4 @@ W = the width of his head.
 ## Rules
 
 - Never recolour him. Nobody else wears a red cap, yellow shirt and blue shorts together.
-- Rendered frames, voiceovers and finished Shorts are not stored here.
+- Rendered frames, voiceovers and finished Shorts are not stored here. The demo video is the one exception.
