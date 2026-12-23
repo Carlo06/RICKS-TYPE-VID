@@ -10,3 +10,6 @@ node_modules
 *.jpg
 *.png
 START_*
+# the demo video and the picture of the new character are the exception
+!new-character-and-camera/demo-video.mp4
+!new-character-and-camera/new-character-views.jpg

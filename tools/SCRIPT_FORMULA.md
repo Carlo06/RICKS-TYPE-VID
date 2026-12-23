@@ -11,7 +11,7 @@ STORYBOARD / VISUAL PROMPTS (20 scenes)
 1. Rapid escalation: every scene is a NEW physical action, escalation or reaction. No repeated actions; no pointless leaving/re-entering a room.
 2. Scene 1 = urgent close-up of active pain, shock or danger (never a calm wide walk).
 3. One action per prompt: under 35 words, ONE camera angle, ONE physical action.
-4. Style lock, repeated in every prompt: "flat 2D cartoon man with a white oval head, thick black outline, expressive eyebrows, yellow shirt, blue shorts, red cap" inside a "cinematic 3D low-poly environment, 9:16 vertical aspect ratio."
+4. Style lock, repeated in every prompt: "flat 2.5D ink-drawn cartoon man with a white round head, thick black outline, thick expressive eyebrows, red cap, yellow V-neck shirt, blue shorts, black stick arms and legs" inside a "cinematic 3D low-poly environment, 9:16 vertical aspect ratio."
 
 OUTPUT FORMAT (all 20 scenes, nothing else)
 SCENE [1-20]
