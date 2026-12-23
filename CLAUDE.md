@@ -24,7 +24,7 @@ The newest rule wins. Newest first:
 - CAMERA (user, 2026-12-23): use the moves in `new-character-and-camera/new-camera.js`. Start every new Short by copying `new-character-and-camera/demo/`.
 - Look: cinematic 3D environments with the flat 2.5D ink characters (smooth lit materials, no world outlines, no toy geometry). True stories stay factual: no supernatural figures. Evidence shots show exactly what the narration names. See the v3-review rules at the end of tools/REF_STYLE.md.
 - Hook (every video): voice and motion start on frame 0, the most gripping factual image, the first cut by 2 s, a sound hit at frame 0, and a first-3-s QA sheet. Full checklist in tools/REF_STYLE.md.
-- Scripts: for every "WHAT IF" topic, write the script + storyboard with tools/SCRIPT_FORMULA.md (max 45 s, EXACTLY 20 scenes, pain-first close-up hook, one character, exact output format).
+- Scripts: for every "WHAT IF" topic, write the script + storyboard with tools/SCRIPT_FORMULA.md (max 45 s, NO fixed scene count (user, 2026-12-24: "forget the 20 scenes, that's from the old videos"; use as many as the story needs), pain-first close-up hook, one character, exact output format).
 - VIDEO LENGTH (user, 2026-12-11): every final video is MAX 45 s. Target 40-45 s, about 150 words at 1.2x.
 - NICHE (user, 2026-12-16): WHAT IF Shorts are Science & Educational Entertainment (Speculative Science). The science is the star: diagrams, scale comparisons, real numbers. The red-cap guy is the "you" viewpoint character, never a hero.
 - FULL-BODY ACTION (user, 2026-12-16): characters act with their whole body (run, shove, fall, climb, throw), at least 3-4 action beats per Short, each with a sound.
