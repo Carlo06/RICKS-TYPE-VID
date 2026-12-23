@@ -47,7 +47,7 @@ export function makeEngine25(canvas, { W = 1080, H = 1920, shadow = 2048 } = {})
       hemi.color.set(L.sky); hemi.groundColor.set(L.ground); hemi.intensity = L.hemi; sun.color.set(L.sun); sun.intensity = L.sunI; scene.fog.color.set(L.fog); scene.fog.near = L.fogNear; scene.fog.far = L.fogFar;
       skyU.top.value.set(L.skyTop); skyU.mid.value.set(L.skyMid); skyU.hor.value.set(L.skyHor); skyU.sd.value.copy(sdir);
       camera.position.set(...C.pos); camera.up.set(0, 1, 0); camera.lookAt(...C.look); camera.rotateZ(rx(C.roll || 0)); camera.fov = C.fov; camera.near = C.near || 0.08; camera.updateProjectionMatrix(); camera.updateMatrixWorld();
-      foc.set(...(S.shadowAt || C.look)); sun.position.copy(foc).addScaledVector(sdir, 80); sun.target.position.copy(foc); const e = L.shadowExt, sc = sun.shadow.camera; sc.left = -e; sc.right = e; sc.top = e; sc.bottom = -e; sc.near = 1; sc.far = 200; sc.updateProjectionMatrix(); sky.position.copy(camera.position);
+      foc.set(...(S.shadowAt || C.look)); sun.position.copy(foc).addScaledVector(sdir, 80); sun.target.position.copy(foc); const e = L.shadowExt, sc = sun.shadow.camera; sc.left = -e; sc.right = e; sc.top = e; sc.bottom = -e; sc.near = L.shadowNear || 1; sc.far = 200; sc.updateProjectionMatrix(); sky.position.copy(camera.position);
       if (S.world) S.world(f); E.joints = stage.draw(S.actors || [], sdir, f);
       renderer.setRenderTarget(rtC); renderer.setClearColor(0, 1); renderer.clear(); renderer.render(scene, camera);
       const fog = scene.fog; scene.fog = null; renderer.shadowMap.autoUpdate = false; swap(true); renderer.setRenderTarget(rtN); renderer.setClearColor(0, 0); renderer.clear(); renderer.render(scene, camera); swap(false); scene.fog = fog; renderer.shadowMap.autoUpdate = true;

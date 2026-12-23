@@ -56,7 +56,7 @@ This is the oldest rules file. The newer files listed in `CLAUDE.md` win where t
   - dusk and morning: golden against deep blue
   - night: blue or violet with warm windows (never black)
   - interiors: amber lamps; attic/moonlight: blue with a lift
-- **Expressions:** change on every beat. All 58 faces are in `FACE25` in `new-character-and-camera/new-character.js`. Effects: `sweat`, `lines` (shock lines), `steam`, `joy`, `zzz`, plus `blush`.
+- **Expressions:** change on every beat. All 59 faces are in `FACE25` in `new-character-and-camera/new-character.js`. Effects: `sweat`, `lines` (shock lines), `steam`, `joy`, `zzz`, plus `blush`.
 - **Cameras:**
   - a new setup about every 1.8–2.2 s (two keys on consecutive frames make a hard cut)
   - every camera key defaults to `easeOut`, so moves burst in and settle

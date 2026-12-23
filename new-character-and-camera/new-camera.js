@@ -22,4 +22,4 @@ export function place(c, aspect = 9 / 16) {
   const ox = -c.sx * th * aspect * c.d, oy = -c.sy * th * c.d, T = [c.x, c.y, c.z].map((v, i) => v + right[i] * ox + up[i] * oy), pos = T.map((v, i) => v - fwd[i] * c.d); return { pos, look: T, roll: c.roll, fov: c.fov };
 }
 /** Impact kick: 7-frame decaying shake on top of any camera. */
-export const kick = (c, f, hits) => { for (const [a, k] of hits) { const n = f - a; if (n >= 0 && n < 8) { const s = (n % 2 ? -1 : 1) * k * (1 - n / 8); c.y += s * 0.05 * c.d / 4; c.x += s * 0.03 * c.d / 4; c.roll += s * 1.4; } } return c; };
+export const kick = (c, f, hits) => { for (const [a, k] of hits) { const n = f - a; if (n >= 0 && n < 8) { const s = (Math.floor(n) % 2 ? -1 : 1) * k * (1 - n / 8); c.y += s * 0.05 * c.d / 4; c.x += s * 0.03 * c.d / 4; c.roll += s * 1.4; } } return c; };

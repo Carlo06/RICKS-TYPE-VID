@@ -14,12 +14,13 @@ The newest rule wins. Newest first:
 ## Standing rules
 - Standing style for ALL videos: follow tools/REF_STYLE.md (studied from the user's 7 reference shorts):
   - clean, moderately saturated cinematic grade with bloom on light sources
-  - expressive faces that change per beat (sweat, shock lines, steam, blush). Use the full range: all 58 faces are in `FACE25` in `new-character-and-camera/new-character.js`.
+  - expressive faces that change per beat (sweat, shock lines, steam, blush). Use the full range: all 59 faces are in `FACE25` in `new-character-and-camera/new-character.js`.
   - dense sets with readable text props
   - close, low and wide camera angles with constant motion
   - a new setup every about 2 s, alternating huge wides and chest-up close-ups; faces change every 2 s; prop gags; whip-pans and crash-ins on shocked faces; a diagram/cutaway beat
   - captions from tools/make_subs_word.py: one bold pure-white word at a time, thick black outline, no highlight, LOCKED at \pos(468,1185) inside the safe box, never jumping per shot; frame shots so bodies sit clear of that line where possible
 - MAIN CHARACTER (user, 2026-12-23, replaces every earlier look): the new 2.5D red-cap guy in `new-character-and-camera/`, for every video. White head, thick pure-black outline, thick eyebrows, red cap with a brim, yellow shirt with a V-neck, blue shorts, black stick arms and legs. Never recoloured or restyled. Other people use the same body in their own clothes; nobody else wears his outfit.
+- BLENDER FOR ALL FUTURE VIDEOS (user, 2026-12-24: "in the future videos use blender 5.3.1 but as a python package called bpy"): starting with the video after "What If Oxygen Vanished for 5 Seconds", build and render the 3D sets with Blender 5.3.1 as the Python package `bpy`: `python3.13 -m venv blenv && blenv/bin/pip install bpy==5.3.1` (428 MB, Linux, Python 3.13 only, from PyPI; download.blender.org is blocked here). The red-cap guy and the camera moves stay the 2.5D kit: draw him over the Blender sets with the same camera numbers. Test the render time of a few frames first and give the user a real finish time.
 - CAMERA (user, 2026-12-23): use the moves in `new-character-and-camera/new-camera.js`. Start every new Short by copying `new-character-and-camera/demo/`.
 - Look: cinematic 3D environments with the flat 2.5D ink characters (smooth lit materials, no world outlines, no toy geometry). True stories stay factual: no supernatural figures. Evidence shots show exactly what the narration names. See the v3-review rules at the end of tools/REF_STYLE.md.
 - Hook (every video): voice and motion start on frame 0, the most gripping factual image, the first cut by 2 s, a sound hit at frame 0, and a first-3-s QA sheet. Full checklist in tools/REF_STYLE.md.

@@ -12,7 +12,7 @@ He is a flat ink drawing standing in a real 3D set. When the camera goes around 
 
 | File | What it is |
 |---|---|
-| **`new-character.js`** | **The new character.** Draws him from any angle, with his 58 faces, cap, shirt, shorts and hands. Other people use the same body in their own clothes. |
+| **`new-character.js`** | **The new character.** Draws him from any angle, with his 59 faces, cap, shirt, shorts and hands. Other people use the same body in their own clothes. |
 | **`new-camera.js`** | **The new camera.** Push-ins, crash-ins, orbits, crane moves, and the slow drift between them. |
 | `new-character-poses.js` | His 31 poses, plus moving cycles such as walk, run, laugh and climb. |
 | `new-character-movement.js` | His timing: head turns with a blink, quick pops, breathing, blinking, lip-sync. |

@@ -88,3 +88,7 @@ export function frame(f) {
 ## Limits
 - Measurements are by eye from 576x1024 frames. Only three head turns were measured frame by frame.
 - Not tested in a finished Short yet: held props, lying down, lip-sync.
+
+## Checks learned on the oxygen Short
+- Arms never cross the face. Hands on the head: `he` [47, 34, 2] with the elbow out [1, -0.1, -0.2]. Running side-on with the head covered: `he` [40, 34, -30]. Pointing up: `sh` [92, 50, -22]. Look at a zoomed crop of the face in every arms-up shot before the full render.
+- Falling deep in a pit: pass `light: { shadowNear: 69 }` so the ground far above casts no striped shadows, and put a plain soil shell behind the pit walls so no sky shows through the corners.

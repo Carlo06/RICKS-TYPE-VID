@@ -63,6 +63,7 @@ export function makeStage25(THREE, { scene, camera, W = 1080, H = 1920, shadowRe
         // shadow: the same pose seen from the sun, on a plane that faces the sun
         if (a.shadow !== false) { const az = Math.atan2(sunDir.x, sunDir.z), k = shadowRes / SPAN * M_PER_UNIT; h.cast.visible = true; h.cast.position.set(a.x, a.y, a.z); h.cast.rotation.set(0, az, 0); h.cast.scale.setScalar(s); const q = h.sg; q.setTransform(1, 0, 0, 1, 0, 0); q.clearRect(0, 0, shadowRes, shadowRes); drawChar(q, { ...c, fx: [], behind: null, mid: null, front: null, expr: 'neutral' }, ortho(a.yaw - az / D, 0, shadowRes / 2, shadowRes - 0.5 * shadowRes / SPAN, k)); h.st.needsUpdate = true; }
         // contact shadows under each foot and the body
+        h.blobs.forEach((b) => { b.visible = false; });
         if (a.blob !== false) { const gy = (a.ground ?? a.y) + 0.014, fy = (w) => clamp(1 - (w[1] - gy) / (0.42 * s)); [[S.Lan, S.Ltoe], [S.Ran, S.Rtoe]].forEach(([p, t], j) => { const b = h.blobs[j], o = fy(p.w); b.visible = o > 0.02; b.position.set((p.w[0] + t.w[0]) / 2, gy, (p.w[2] + t.w[2]) / 2); b.scale.set(0.34 * s, 0.24 * s, 1); b.material.opacity = 0.75 * o * o; });
           const b = h.blobs[2], o = clamp(1 - (S.piv.w[1] - gy - 0.7 * s) / (1.6 * s)); b.visible = o > 0.02; b.position.set(S.piv.w[0], gy - 0.002, S.piv.w[2]); b.scale.set(1.15 * s, 0.8 * s, 1); b.material.opacity = 0.34 * o; }
         if (a.after) a.after(S, a);

@@ -98,6 +98,7 @@ export const FACE25 = {
   startled: { eye: 'O', brow: [-9, -8], mouth: 'gasp' }, yawn: { eye: 'closed', brow: [-4, 2], mouth: 'O' }, hot: { eye: 'closed', brow: [-4, 3], mouth: 'pant', fx: 'sweat' }, annoyed: { eye: 'slitV', brow: [6, -3], mouth: 'frown' },
   regret: { eye: 'lidA', brow: [-7, 5], mouth: 'wave' }, sleep: { eye: 'closed', brow: [0, 0], mouth: 'smile', fx: 'zzz' }, rage: { eye: 'lidV', brow: [10, -5], mouth: 'yell', skin: '#a93fd6', fx: 'steam' }, cool: { eye: 'shades', brow: [-3, -3], mouth: 'smirkTeeth' },
   doubt: { eye: ['lid', 'lid'], brow: [[3, 1], [-7, -5]], mouth: 'dash' }, tears_laugh: { eye: 'happy', brow: [-5, -4], mouth: 'laugh', fx: 'joy' },
+  puffed: { eye: 'O', brow: [-9, -7], mouth: 'pucker', cheeks: 1 },  // holding his breath
   // comedy face-snap rules (tools/COMEDY_FACE_RULES.md)
   unbothered: { eye: 'lid', brow: [0, 0], mouth: 'dash' }, sarcastic: { eye: ['O', 'O'], brow: [[2, -1], [-8, -6]], mouth: 'smirk' }, smuglaugh: { eye: 'happy', brow: [[-3, -1], [-7, -5]], mouth: 'laugh' }, panicgrit: { eye: 'pin', brow: [-9, 5], mouth: 'gridBig', fx: 'sweat3' },
 };
@@ -150,6 +151,7 @@ function mouth(g, type, y, o) { const k = o.ink; g.strokeStyle = g.fillStyle = k
     case 'yell': shape(() => { g.moveTo(-11, y - 7); g.quadraticCurveTo(0, y - 10, 11, y - 7); g.quadraticCurveTo(17, y + 4, 14, y + 12); g.quadraticCurveTo(0, y + 8.5, -14, y + 12); g.quadraticCurveTo(-17, y + 4, -11, y - 7); }, [0, y + 11, 9, 5], [-17, y - 11, 34, 6.5]); break;
     case 'cry': shape(() => { g.moveTo(-10, y + 9); g.bezierCurveTo(-13, y - 9, 13, y - 9, 10, y + 9); g.bezierCurveTo(6, y + 5, 3, y + 11, 0, y + 7.5); g.bezierCurveTo(-3, y + 11, -6, y + 5, -10, y + 9); }, [0, y + 8, 6, 4.4]); break;
     case 'wave': g.beginPath(); g.moveTo(-10, y + 1); for (let i = 1; i <= 20; i++) g.lineTo(-10 + i, y + 1 + Math.sin(i * 0.66 + (o.tremble ? o.t * 1.4 : 0)) * 2.5); g.stroke(); break;
+    case 'pucker': g.lineWidth = 2.4; g.fillStyle = '#c8384a'; ell(g, 0, y + 1.6, 4.6, 3.6); g.fill(); g.stroke(); g.fillStyle = k; line(g, -2.4, y + 1.6, 2.4, y + 1.6, 2); break;
     case 'pout': g.beginPath(); g.moveTo(-6, y + 2); g.quadraticCurveTo(0, y - 5, 6, y + 2); g.stroke(); line(g, -2.4, y + 5.6, 2.4, y + 5.6, 2); break;
     case 'pant': shape(() => { g.moveTo(-9, y - 4); g.quadraticCurveTo(0, y - 7, 9, y - 4); g.bezierCurveTo(10, y + 8, -10, y + 8, -9, y - 4); }); g.fillStyle = '#e0697a'; g.beginPath(); g.moveTo(-5, y + 2); g.lineTo(-5, y + 9 + Math.sin(o.t * 0.7) * 1.6); g.quadraticCurveTo(0, y + 16 + Math.sin(o.t * 0.7) * 1.6, 5, y + 9 + Math.sin(o.t * 0.7) * 1.6); g.lineTo(5, y + 2); g.closePath(); g.fill(); g.lineWidth = 2; g.stroke(); break;
     case 'lick': g.beginPath(); g.moveTo(-8, y - 2); g.quadraticCurveTo(0, y + 5, 8, y - 2); g.stroke(); g.fillStyle = '#e0697a'; g.beginPath(); g.ellipse(6, y + 3, 4, 5, -0.4, 0, 7); g.fill(); g.lineWidth = 1.8; g.stroke(); break;
@@ -174,6 +176,7 @@ function drawFace(g, c, v, s, eyeY) {
   if (E[0] === 'shades') { g.fillStyle = ink; for (const q of [-1, 1]) { g.beginPath(); g.moveTo(q * 2, eyeY - 6); g.lineTo(q * 25, eyeY - 7); g.quadraticCurveTo(q * 25, eyeY + 9, q * 13, eyeY + 9); g.quadraticCurveTo(q * 4, eyeY + 8, q * 2, eyeY - 6); g.fill(); } line(g, -40, eyeY - 6, 40, eyeY - 6, 3); g.strokeStyle = 'rgba(255,255,255,.8)'; line(g, -18, eyeY + 3, -11, eyeY - 4, 2); line(g, 8, eyeY + 3, 15, eyeY - 4, 2); }
   if (c.outfit.glasses) { g.strokeStyle = ink; for (const q of [-1, 1]) { ell(g, q * sp, eyeY + 1.5, 11.5, 11.5); g.lineWidth = 2; g.stroke(); } line(g, -2.5, eyeY, 2.5, eyeY, 2); }
   let m = F.mouth; if (c.talk) m = (/angry|yell|rage|glare|stern/.test(c.expr) ? TALK.mad : TALK.neutral)[clamp(Math.round(c.talk), 0, 5)]; if (c.mouth) m = c.mouth;
+  if (F.cheeks) { const n = 1 - 0.3 * Math.abs(s), r = 13.5 + 0.8 * Math.sin((c.t || 0) * 0.9); for (const q of [-1, 1]) { const X = q * 28 * n, Y = eyeY + 24; g.fillStyle = '#ffffff'; ell(g, X, Y, r, r * 0.92); g.fill(); g.fillStyle = `rgba(255,92,92,${0.3 + 0.3 * (c.blush || 0)})`; ell(g, X, Y + 1, r * 0.78, r * 0.62); g.fill(); g.strokeStyle = ink; g.lineWidth = 2.3; g.beginPath(); q > 0 ? g.arc(X, Y, r, -2.5, 1.9) : g.arc(X, Y, r, Math.PI - 1.9, Math.PI + 2.5); g.stroke(); } }
   g.save(); g.translate(-s * 2.5, -v.up * 2); mouth(g, m, MOUTH_Y, o);
   if (c.outfit.moustache) { g.fillStyle = c.outfit.hairCol; g.strokeStyle = ink; g.lineWidth = 1.6; const y = MOUTH_Y - 5; g.beginPath(); g.moveTo(0, y - 3.5); g.bezierCurveTo(9, y - 7.5, 16, y - 2, 19, y + 5); g.bezierCurveTo(12, y + 3.4, 6, y + 5, 0, y + 1.6); g.bezierCurveTo(-6, y + 5, -12, y + 3.4, -19, y + 5); g.bezierCurveTo(-16, y - 2, -9, y - 7.5, 0, y - 3.5); g.fill(); g.stroke(); }
   g.restore(); g.restore();

@@ -7,10 +7,10 @@ export const pop = (n, over = 0.45) => (n <= 0 ? 0 : n < 3 ? (1 + over) * sin(PI
 /** Body move: 3 frames of wind-up the other way (16 %), 8 frames to the target, tiny settle (R1 f739-789). */
 export const move = (n, { a = 3, m = 8, wind = 0.16, over = 0.05 } = {}) => { if (n <= 0) return 0; if (n < a) return -wind * sin(PI / 2 * n / a); const t = (n - a) / m; if (t < 1) { const e = 1 - Math.pow(1 - t, 2.4); return lerp(-wind, 1 + over, e); } return 1 + over * Math.exp(-(n - a - m) / 4) * cos(2 * PI * (n - a - m) / 11); };
 /** Snap (faces, props, stops): 2 frames, no in-between mush. */
-export const snap = (n) => (n <= 0 ? 0 : n === 1 ? 0.7 : 1);
+export const snap = (n) => (n <= 0 ? 0 : n < 2 ? 0.7 : 1);
 const TURN = [0.06, 0.22, 1.26, 1.07, 1];
 /** Head or body turn hidden by a blink: 2 closed frames, 1 frame past the target, back in 2 (R2 f1420-1424). Returns { yaw, blink }. */
-export const turn = (n, y0, y1) => ({ yaw: n <= 0 ? y0 : lerp(y0, y1, n > 5 ? 1 : TURN[Math.min(4, Math.floor(n) - 1)]), blink: n >= 1 && n <= 2 ? 1 : 0 });
+export const turn = (n, y0, y1) => ({ yaw: n < 1 ? y0 : lerp(y0, y1, n > 5 ? 1 : TURN[Math.min(4, Math.floor(n) - 1)]), blink: n >= 1 && n < 3 ? 1 : 0 });
 /** Several turns in a row: keys [[frame, yaw], ...]. */
 export const turns = (K, f) => { let y = K[0][1], b = 0; for (let i = 1; i < K.length; i++) { const n = f - K[i][0]; if (n <= 0) break; const r = turn(n, y, K[i][1]); y = r.yaw; b = r.blink; if (i < K.length - 1 && f >= K[i + 1][0]) y = K[i][1]; } return { yaw: y, blink: b }; };
 /** Blink every 16-45 frames, 2 closed frames (plus a double now and then). */
@@ -18,7 +18,7 @@ export const blinkAt = (f, seed = 1) => { let t = 9 + (seed * 13) % 17, i = 0; w
 /** Never frozen: breathing, slow head tilt, tiny sway. Add on top of any held pose. */
 export const alive = (f, seed = 1, k = 1) => ({ crouch: k * 0.9 * sin(f * 0.13 + seed), hRoll: k * 1.3 * sin(f * 0.052 + seed * 2.1), hy: k * 0.9 * sin(f * 0.13 + seed + 0.8), side: k * 0.7 * sin(f * 0.041 + seed), hYaw: k * 1.6 * sin(f * 0.033 + seed * 1.7) });
 /** 1-frame accent pops (about 3 degrees) on stressed words. */
-export const accent = (f, frames, deg = 3) => { for (const [i, a] of frames.entries()) { const n = f - a; if (n >= 0 && n < 6) return (i % 2 ? -1 : 1) * deg * [1, 0.9, 0.55, 0.3, 0.12, 0][n]; } return 0; };
+export const accent = (f, frames, deg = 3) => { for (const [i, a] of frames.entries()) { const n = f - a; if (n >= 0 && n < 6) return (i % 2 ? -1 : 1) * deg * [1, 0.9, 0.55, 0.3, 0.12, 0][Math.floor(n)]; } return 0; };
 /** Lip-sync without audio: a new mouth every 2-4 frames. With audio pass level 0..1. */
 export const talkAt = (f, seed = 1, level = 1) => { if (level <= 0.06) return 0; let t = 0, i = 0; while (true) { const d = 2 + ((seed * 7 + i * 5 + ((i * i) % 7)) % 3); if (t + d > f) break; t += d; i++; } const S = [3, 2, 4, 1, 3, 5, 2, 0, 3, 4, 1, 2]; const v = S[(i * 5 + seed) % S.length]; return level < 0.35 ? Math.min(v, 2) : v; };
 /** Ground speed in units per frame for the cycles, so feet never slide. ph += 1/per. */
