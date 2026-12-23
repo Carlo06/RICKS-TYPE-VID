@@ -1,5 +1,5 @@
 # WHAT IF script + storyboard formula (user standing rule, 2026-12-10, v2: 20 scenes)
-When the user gives a "WHAT IF" topic: write a 45-60 s high-retention script (about 160-215 words; the 194-word Amazon script came out at 55 s after the 1.2x voice speed-up) split into EXACTLY 20 fast scenes.
+When the user gives a "WHAT IF" topic: write a high-retention script of 45 s at most (about 150 words at the 1.2x voice speed) split into EXACTLY 20 fast scenes.
 
 SCRIPT
 1. Zero intro/filler: frame 1 = visceral physical danger or pain. Banned: generic hooks, questions, transition words ("imagine", "suddenly", "however", "at first", "but this is only the beginning").

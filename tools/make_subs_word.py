@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """ONE WORD AT A TIME ASS subtitles (v4 benchmark style, the default): a single bold pure-white
-word, thick black outline, no colour highlight, centred in the lower-third safe zone (y=1460).
+word, thick black outline, no colour highlight, centred at 468,1185 inside the safe box.
 Every spoken word gets its own event (no grouping). Older styles: make_subs_chunk.py (2-3 word
 chunks, gold active word), make_subs_pop.py (big yellow pop).
 usage: make_subs.py words.json voice.mp3 out.ass "hot,words,..."
@@ -54,7 +54,7 @@ for n, c in enumerate(chunks):
     e_ = nxt if nxt - W[i1]['e'] < 0.45 else W[i1]['e'] + 0.2
     text = ' '.join(x[1] for x in c)
     size = 96 if len(text) <= 11 else int(96 * 11 / len(text))
-    ev.append(f"Dialogue: 0,{t(s)},{t(e_)},W,,0,0,0,,{{\\pos(540,1460)\\fs{size}}}{text}\n")
+    ev.append(f"Dialogue: 0,{t(s)},{t(e_)},W,,0,0,0,,{{\\pos(468,1185)\\fs{size}}}{text}\n")
 open(out, 'w').write(hdr + ''.join(ev))
 shift = np.array(starts) - np.array([w['s'] for w in W])
 print(len(ev), 'words; onset refinement ms: mean', round(float(np.mean(shift)) * 1000), 'max', round(float(np.max(np.abs(shift))) * 1000))

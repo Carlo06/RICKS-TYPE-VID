@@ -1,21 +1,38 @@
 # Shorts pipeline notes
+
+## Which rule wins
+The newest rule wins. Newest first:
+1. `new-character-and-camera/SPEC.md`: the character, his movement and the camera (2026-12-23).
+2. `tools/COMEDY_FACE_RULES.md`: deadpan red-cap guy against an escalating mocker (2026-12-19).
+3. `tools/SHORTS_3D_RENDER_RULES_V2.md`: outlines, posing, 22-26 shots, no dissolves, no banners or badges, clean hard-cut ending (2026-12-18).
+4. `tools/SHORTS_RENDER_RULES.md`: water, light, physics, signs (2026-12-17).
+5. `tools/SHORTS_BUILD_SPEC.md`: safe box x 48-888, y 288-1248, caption position, sound levels (2026-12-17).
+6. `tools/QA_7PASS.md` with `tools/qa7.py`: the checks before every delivery (2026-12-17).
+7. `tools/HOOK_LOOP_RULES.md`: open on the biggest moment (2026-12-16).
+8. `tools/SCRIPT_FORMULA.md` and `tools/REF_STYLE.md`: script format and style study.
+
+## Standing rules
 - Standing style for ALL videos: follow tools/REF_STYLE.md (studied from the user's 7 reference shorts):
   - clean, moderately saturated cinematic grade with bloom on light sources
   - expressive faces that change per beat (sweat, shock lines, steam, blush). Use the full range: all 58 faces are in `FACE25` in `new-character-and-camera/new-character.js`.
   - dense sets with readable text props
   - close, low and wide camera angles with constant motion
-  - a new setup every about 2 s, alternating huge wides and chest-up close-ups; faces change every 2 s; prop gags; whip-pans and crash-ins on shocked faces; a diagram/cutaway beat; loop back to the opening frame (see Benchmark rules)
-  - captions from tools/make_subs_word.py: one bold pure-white word at a time, thick black outline, no highlight, LOCKED to one fixed lower-third y for every word (y=1382, ~28% from the bottom; user request), never jumping per shot; frame shots so bodies sit clear of that line where possible
+  - a new setup every about 2 s, alternating huge wides and chest-up close-ups; faces change every 2 s; prop gags; whip-pans and crash-ins on shocked faces; a diagram/cutaway beat
+  - captions from tools/make_subs_word.py: one bold pure-white word at a time, thick black outline, no highlight, LOCKED at \pos(468,1185) inside the safe box, never jumping per shot; frame shots so bodies sit clear of that line where possible
 - MAIN CHARACTER (user, 2026-12-23, replaces every earlier look): the new 2.5D red-cap guy in `new-character-and-camera/`, for every video. White head, thick pure-black outline, thick eyebrows, red cap with a brim, yellow shirt with a V-neck, blue shorts, black stick arms and legs. Never recoloured or restyled. Other people use the same body in their own clothes; nobody else wears his outfit.
 - CAMERA (user, 2026-12-23): use the moves in `new-character-and-camera/new-camera.js`. Start every new Short by copying `new-character-and-camera/demo/`.
 - Look: cinematic 3D environments with the flat 2.5D ink characters (smooth lit materials, no world outlines, no toy geometry). True stories stay factual: no supernatural figures. Evidence shots show exactly what the narration names. See the v3-review rules at the end of tools/REF_STYLE.md.
-- Hook (every video): voice and motion start on frame 0, the most gripping factual image, a hook text of 6 words or fewer for 0–2.5 s, the first cut by 2 s, a sound hit at frame 0, and a first-3-s QA sheet. Full checklist in tools/REF_STYLE.md.
-- Scripts: for every "WHAT IF" topic, write the script + storyboard with tools/SCRIPT_FORMULA.md (45-60 s, EXACTLY 20 scenes, pain-first close-up hook, one character, mid-thought loop ending, exact output format).
-- VIDEO LENGTH (user, 2026-12-10): every video is 45-60 s long. Size scripts, cuts and pacing to land the final video in that range.
+- Hook (every video): voice and motion start on frame 0, the most gripping factual image, the first cut by 2 s, a sound hit at frame 0, and a first-3-s QA sheet. Full checklist in tools/REF_STYLE.md.
+- Scripts: for every "WHAT IF" topic, write the script + storyboard with tools/SCRIPT_FORMULA.md (max 45 s, EXACTLY 20 scenes, pain-first close-up hook, one character, exact output format).
+- VIDEO LENGTH (user, 2026-12-11): every final video is MAX 45 s. Target 40-45 s, about 150 words at 1.2x.
+- NICHE (user, 2026-12-16): WHAT IF Shorts are Science & Educational Entertainment (Speculative Science). The science is the star: diagrams, scale comparisons, real numbers. The red-cap guy is the "you" viewpoint character, never a hero.
+- FULL-BODY ACTION (user, 2026-12-16): characters act with their whole body (run, shove, fall, climb, throw), at least 3-4 action beats per Short, each with a sound.
+- SCRIPT PRE-CHECK (user, 2026-12-11): when the user sends a script, rate it before any build: GO / FIX / SKIP, score out of 10, hook strength, length, niche fit, risk flags, title idea and line fixes. Do not build until the voiceover arrives.
 - Standing rules:
   - Voice at 1.2x (atempo); music about -22 dB under the voice with ducking; SFX peaks no more than 0.5x the voice peak. No screechy/piercing sounds (user, 2026-12-11): no screech(), no glitch(), birds/crickets soft and low-passed, rustle/swish band-limited, low-pass the SFX bus at ~4.5 kHz and music at ~5 kHz (see `new-character-and-camera/demo/audio.py`).
   - The music cuts before the twist and a sting plays. Music also drops to silence for 0.3 s right before each pivot line ("But here's...", "Then comes...").
-  - Loop: the final frame must match frame 0's camera distance and framing (no close-up end into a wide start); no stray voice tails at splices. Vary the lighting between scenes. Master to -14 LUFS.
+  - Loop (only when a video is planned as a loop; otherwise a clean hard cut after the last line): the final frame must match frame 0's camera distance and framing (no close-up end into a wide start); no stray voice tails at splices. Vary the lighting between scenes. Master to -14 LUFS.
   - Run QA. Progress updates: send the user ONLY ONE image per update (one combined contact sheet), never several files (user: it uses up their weekly limit). Keep sends to a minimum. No render progress updates: give one estimated finish time (in Philippine time, PHT = UTC+8, plus minutes left), then stay silent until the video is delivered (saves the user's limits).
   - Deliver ONLY the subtitled version (user: "do not add anymore the NO Subtitle, I only use the w/ subtitle one"). No clean version.
+  - Deliver with a short timestamped PASS/FAIL report of the checks.
   - Report the exact time from receipt to delivery.

@@ -1,5 +1,7 @@
 # Reference style study (7 reference shorts, studied frame by frame)
 
+This is the oldest rules file. The newer files listed in `CLAUDE.md` win where they disagree (captions, length, dissolves, hook text).
+
 ## Characters & facial expressions
 - Bean-head characters with a white face and a thick black outline (about 1.5% of frame width). Bodies are capsule-shaped with stick limbs. Hats and costumes do the identifying: chef hat, bicorne, bowler, pith helmet, Pickelhaube, cowboy hat with goggles.
 - Faces are big in frame. Most shots are medium or close-up, and the face is often 25–45% of frame width. A character is often half-cropped at the frame edge.
@@ -110,5 +112,5 @@
 - **Snappy camera:** whip-pans (yaw plus horizontal motion blur over about 3 frames) into new locations, crash-ins onto shocked faces (a fast dolly over about 6 frames), ground-level tracking for races and walks. Each gets a sound (whoosh, hit, boing).
 - **No glitches:** no doubled features on animal cards, no cut-off sign text (frame the whole word or none of it), no props from another era or scene visible behind a set (hide them per scene).
 - **Loop ending:** the last shot cuts back toward the opening frame so the replay is seamless.
-- **Captions:** one bold pure-white word at a time, thick black outline, no colour highlight, in the lower-third safe zone (y≈1460). Use tools/make_subs_word.py.
+- **Captions:** one bold pure-white word at a time, thick black outline, no colour highlight, in the lower-third safe zone (centred at 468,1185 inside the safe box). Use tools/make_subs_word.py.
 - **Script formula (for scripts not yet recorded):** open in media res on the strangest image, bridge with a "You see…" line into the context, and end on the payoff or loop, with no moral wrap-up.

@@ -14,9 +14,13 @@ Vertical cartoon Shorts, 1080×1920 at 30 fps: a flat 2.5D ink character in a re
 
 ## Everything else
 
-- `CLAUDE.md`: standing rules for every video.
-- `tools/SCRIPT_FORMULA.md`: the script and storyboard formula.
-- `tools/REF_STYLE.md`: the style study and retention rules.
+- `CLAUDE.md`: standing rules for every video, and which rule wins.
+- `new-character-and-camera/SPEC.md`: exact measurements for the character, movement and camera.
+- `tools/COMEDY_FACE_RULES.md`: the comedy face rules.
+- `tools/SHORTS_3D_RENDER_RULES_V2.md`, `tools/SHORTS_RENDER_RULES.md`, `tools/SHORTS_BUILD_SPEC.md`: the look, camera, captions and sound.
+- `tools/HOOK_LOOP_RULES.md`, `tools/SCRIPT_FORMULA.md`: hooks and scripts.
+- `tools/QA_7PASS.md`, `tools/qa7.py`: the checks before every delivery.
+- `tools/REF_STYLE.md`: the older style study.
 - `tools/make_subs_word.py`: the current captions, one bold white word at a time (`make_subs.py`, `make_subs_chunk.py` and `make_subs_pop.py` are older styles).
 
 Rendered frames, voiceovers and finished Shorts are not stored here. The demo video is the one exception.
