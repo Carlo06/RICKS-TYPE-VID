@@ -329,7 +329,7 @@ export function drawChar(g, c0, view) {
   const Q = ['L', 'R'].sort((a, b) => az(a) - az(b)), G_ = ['L', 'R'].sort((a, b) => lz(a) - lz(b)), side = Math.abs(lz('L') - lz('R')) > 7;
   if (c.behind) c.behind(g, S, c);
   for (const q of Q) if (layer(q) < 0) arm(q);
-  // far leg goes behind the body; from the front both legs start inside the shirt
+  // shorts: the far leg goes behind the near one; from the front both count as near
   const far = side ? [G_[0]] : [], near = side ? [G_[1]] : G_, fat = O.fat || 0, bw = BW(fat);
   if (short) {
     const ca = Math.cos(ang), sa = Math.sin(ang), toT = (p) => { const X = p.x - S.pel.x, Y = p.y - S.pel.y; return [(X * ca + Y * sa) / kt, (-X * sa + Y * ca) / ky]; }, sd = Math.abs(Math.sin(tPsi * D)), T = {};
@@ -344,15 +344,18 @@ export function drawChar(g, c0, view) {
       if (dark) { const G = g.createLinearGradient(0, 2, 0, 15); G.addColorStop(0, 'rgba(8,8,44,0)'); G.addColorStop(1, 'rgba(8,8,44,.34)'); g.fillStyle = G; g.fillRect(-120, 2, 240, 110); } g.restore(); });
     for (const q of [...far, ...near]) leg(q); for (const q of [...far, ...near]) line_(q); for (const q of [...far, ...near]) fill_(q, far.includes(q));
     inT(() => drawTorso(g, c, { psi: tPsi }, Lt, 'ink')); inT(() => drawTorso(g, c, { psi: tPsi, hx: (S.head.x - S.top.x) / kt * 0.7 }, Lt, 'fill'));
-    inT(() => { for (const q of ['L', 'R']) { if (T[q].up < 0.42) continue; g.save(); g.beginPath(); g.rect(-90, -28.5, 180, 32.4); g.clip(); g.translate(Lt.x * 1.45, Lt.y * 1.45); polyPath(g, T[q]); g.clip(); shadeFill(g, O.pants, Lt, bw, -60, 110, '#0a0a34', 0.46); g.restore(); } });
+    inT(() => { for (const q of ['L', 'R']) { if (T[q].up < 0.42 && sd < 0.72) continue; g.save(); g.beginPath(); g.rect(-90, -28.5, 180, 32.4); g.clip(); g.translate(Lt.x * 1.45, Lt.y * 1.45); polyPath(g, T[q]); g.clip(); shadeFill(g, O.pants, Lt, bw, -60, 110, '#0a0a34', 0.46); g.restore(); } });
     // seam between the two shorts legs (front and back), fades out as the legs swing or the body turns side on
     { const u = clamp((Math.min(T.L.up, T.R.up) - 0.55) / 0.3), z = Math.abs(Math.cos(tPsi * D)), w = u * clamp((z - 0.45) / 0.25) * (1 - sstep(0.3, 0.75, Math.abs(T.L.a - T.R.a))); if (w > 0.12) inT(() => { const sg = Math.cos(tPsi * D) > 0 ? 1 : -1, x = sg * Math.sin(tPsi * D) * bw * 0.5, hy = (T.L.hem + T.R.hem) / 2; g.fillStyle = INK; g.beginPath(); g.moveTo(x - 1.1 * w, -17 * w); g.quadraticCurveTo(x - 1.6 * w, -6, x - 2.6 * w, hy + 2.6); g.lineTo(x + 2.6 * w, hy + 2.6); g.quadraticCurveTo(x + 1.6 * w, -6, x + 1.1 * w, -17 * w); g.closePath(); g.fill(); }); }
     // raised near thigh seen from the front: in front of the body, merged into the shorts, only its hem keeps an ink line (side on it stays under the closed outline)
     for (const q of near) if (T[q].up < 0.42 && sd < 0.72) { leg(q); line_(q); fill_(q, false); inT(() => { g.save(); g.translate(Lt.x * 1.45, Lt.y * 1.45); torsoPath(g, TW(fat), bw); g.clip(); g.beginPath(); g.rect(-90, -31, 180, 60); g.clip(); polyPath(g, T[q]); g.fillStyle = g.strokeStyle = shadeGrad(g, O.pants, Lt, bw, '#0a0a34', 0.46); g.lineWidth = 8.4; g.lineJoin = 'round'; g.fill(); g.stroke(); g.restore(); g.strokeStyle = INK; g.lineCap = 'round'; const [[x0, y0], [x1, y1]] = T[q].ends; line(g, x0, y0, x1, y1, 3.6); });}
   } else {
-    for (const q of far) leg(q);
+    // the legs come out from under the body from every side; only a near thigh lifted level or higher (sitting) passes in front of it
+    const ax = [0, 1, 2].map((n) => J.top[n] - J.pel[n]), al = Math.hypot(...ax) || 1, lift = (q) => { const d = [0, 1, 2].map((n) => J[q + 'hip'][n] - J[q + 'kn'][n]); return (d[0] * ax[0] + d[1] * ax[1] + d[2] * ax[2]) / (al * (Math.hypot(...d) || 1)); };
+    const over = near.filter((q) => lift(q) < 0.15 && S[q + 'kn'].z > S[q + 'hip'].z - 4);
+    for (const q of [...far, ...near]) if (!over.includes(q)) leg(q);
     inT(() => drawTorso(g, c, { psi: tPsi }, Lt, 'ink')); inT(() => drawTorso(g, c, { psi: tPsi, hx: (S.head.x - S.top.x) / kt * 0.7 }, Lt, 'fill'));
-    for (const q of near) leg(q);
+    for (const q of over) leg(q);
   }
   if (c.mid) c.mid(g, S, c);
   for (const q of Q) if (layer(q) === 1) arm(q);
