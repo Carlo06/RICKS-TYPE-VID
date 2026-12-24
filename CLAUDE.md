@@ -2,14 +2,16 @@
 
 ## Which rule wins
 The newest rule wins. Newest first:
-1. `new-character-and-camera/SPEC.md`: the character, his movement and the camera (2026-12-23).
-2. `tools/COMEDY_FACE_RULES.md`: deadpan red-cap guy against an escalating mocker (2026-12-19).
-3. `tools/SHORTS_3D_RENDER_RULES_V2.md`: outlines, posing, 22-26 shots, no dissolves, no banners or badges, clean hard-cut ending (2026-12-18).
-4. `tools/SHORTS_RENDER_RULES.md`: water, light, physics, signs (2026-12-17).
-5. `tools/SHORTS_BUILD_SPEC.md`: safe box x 48-888, y 288-1248, caption position, sound levels (2026-12-17).
-6. `tools/QA_7PASS.md` with `tools/qa7.py`: the checks before every delivery (2026-12-17).
-7. `tools/HOOK_LOOP_RULES.md`: open on the biggest moment (2026-12-16).
-8. `tools/SCRIPT_FORMULA.md` and `tools/REF_STYLE.md`: script format and style study.
+1. `tools/VIEWER_TEST.md`: the 6 viewer checks for every idea, script and finished video, and at least 3 upgrades over the last video (2026-12-24).
+2. `tools/REF_STORY_FORMULA.md`: the 7-step story shape and the comedy points (2026-12-24).
+3. `new-character-and-camera/SPEC.md`: the character, his movement and the camera (2026-12-23).
+4. `tools/COMEDY_FACE_RULES.md`: deadpan red-cap guy against an escalating mocker (2026-12-19).
+5. `tools/SHORTS_3D_RENDER_RULES_V2.md`: outlines, posing, 22-26 shots, no dissolves, no banners or badges, clean hard-cut ending (2026-12-18).
+6. `tools/SHORTS_RENDER_RULES.md`: water, light, physics, signs (2026-12-17).
+7. `tools/SHORTS_BUILD_SPEC.md`: safe box x 48-888, y 288-1248, caption position, sound levels (2026-12-17).
+8. `tools/QA_7PASS.md` with `tools/qa7.py`: the checks before every delivery (2026-12-17).
+9. `tools/HOOK_LOOP_RULES.md`: open on the biggest moment (2026-12-16).
+10. `tools/SCRIPT_FORMULA.md` and `tools/REF_STYLE.md`: script format and style study.
 
 ## Standing rules
 - Standing style for ALL videos: follow tools/REF_STYLE.md (studied from the user's 7 reference shorts):
@@ -38,3 +40,4 @@ The newest rule wins. Newest first:
   - Deliver with a short timestamped PASS/FAIL report of the checks.
   - Report the exact time from receipt to delivery.
 - STORY TYPE + LENGTH FOR FUTURE VIDEOS (user, 2026-12-24: "after this video our future video that you suggest make sure same as the reference videos like same story but only 35-40 secs at x1.1 speed", "also by using our new character and camera movement"): starting with the video after "What If the Moon Crashed Into Earth?", every idea and script I suggest follows the same kind of story as the user's 7 reference Shorts (their topics, story shape and pacing, see tools/REF_STYLE.md), always with the new 2.5D character and the new camera movement, but with an original story: never their script, characters or shots. Final length 35-40 s with the voice at 1.1x = about 103-118 words (measured: 133 words = 45 s at 1.1x). This REPLACES the 45 s / 150 words / 1.2x numbers above.
+- VIEWER TEST + ALWAYS BETTER (user, 2026-12-24: "make sure in the future vids apply everything", "every video I want it to be upgraded than last one", "think thoroughly if you think that typical short viewers will watch it full", "make sure it all passed this before suggesting stories and scripts"): follow tools/VIEWER_TEST.md for EVERY video. The 6 checks (first second: stop scrolling? / first 3 s: curious? / every 2-3 s: something interesting? / middle: still building? / ending: worth it? / replay: watch again?) must ALL pass before I suggest any idea or script, and again on the finished video before delivery. "Partly" = fail = fix it first. Also all 7 steps of tools/REF_STORY_FORMULA.md. Every video needs at least 3 named upgrades over the last one.

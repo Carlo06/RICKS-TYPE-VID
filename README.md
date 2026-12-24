@@ -15,6 +15,8 @@ Vertical cartoon Shorts, 1080×1920 at 30 fps: a flat 2.5D ink character in a re
 ## Everything else
 
 - `CLAUDE.md`: standing rules for every video, and which rule wins.
+- `tools/VIEWER_TEST.md`: the 6 viewer checks every idea, script and video must pass, and the "better than the last one" log.
+- `tools/REF_STORY_FORMULA.md`: the story shape and comedy points.
 - `new-character-and-camera/SPEC.md`: exact measurements for the character, movement and camera.
 - `tools/COMEDY_FACE_RULES.md`: the comedy face rules.
 - `tools/SHORTS_3D_RENDER_RULES_V2.md`, `tools/SHORTS_RENDER_RULES.md`, `tools/SHORTS_BUILD_SPEC.md`: the look, camera, captions and sound.
