@@ -12,6 +12,15 @@ Vertical cartoon Shorts, 1080×1920 at 30 fps: a flat 2.5D ink character in a re
 | The new camera | [`new-camera.js`](new-character-and-camera/new-camera.js) |
 | The demo video, 18 seconds | [`demo-video.mp4`](new-character-and-camera/demo-video.mp4) |
 
+## Long-form videos
+
+**[`new-character-and-camera-for-long-form/`](new-character-and-camera-for-long-form)** has the main character and the camera for the long-form anime videos (widescreen, 1920×1080). It is separate from the Shorts folder above, and nothing in it is used for Shorts.
+
+| What | File |
+|---|---|
+| The new character for long form | [`new-character-long-form.js`](new-character-and-camera-for-long-form/new-character-long-form.js) |
+| The new camera for long form | [`new-camera-long-form.js`](new-character-and-camera-for-long-form/new-camera-long-form.js) |
+
 ## Everything else
 
 - `CLAUDE.md`: standing rules for every video, and which rule wins.

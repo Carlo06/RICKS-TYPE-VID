@@ -1,5 +1,10 @@
 # Shorts pipeline notes
 
+## Shorts or long form?
+- SHORTS (vertical, 35-40 s): the red-cap guy and the camera in `new-character-and-camera/`. All rules below are for Shorts.
+- LONG FORM (user, 2026-12-24): anime style, 8-10 minutes, normal voice speed (1.0x), 1920x1080, 16:9, 30 fps. Main character = the Shorts guy without the cap and the yellow shirt (bald, bare feet, blue shorts, nothing added). Character and camera are in `new-character-and-camera-for-long-form/`, numbers in its `SPEC.md`. The stories do not have to be real. Suggest original stories first and wait for the pick; example titles from the user are only examples.
+- Never mix the two folders and never change one for the other.
+
 ## Which rule wins
 The newest rule wins. Newest first:
 1. `tools/VIEWER_TEST.md`: the 6 viewer checks for every idea, script and finished video, and at least 3 upgrades over the last video (2026-12-24).

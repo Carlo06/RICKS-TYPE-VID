@@ -13,3 +13,8 @@ START_*
 # the demo video and the picture of the new character are the exception
 !new-character-and-camera/demo-video.mp4
 !new-character-and-camera/new-character-views.jpg
+# the same two files for the long-form character
+!new-character-and-camera-for-long-form/new-character-views.jpg
+!new-character-and-camera-for-long-form/demo-video.mp4
+pictures/
+__pycache__/
