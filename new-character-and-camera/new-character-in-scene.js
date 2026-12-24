@@ -50,15 +50,15 @@ export function makeStage25(THREE, { scene, camera, W = 1080, H = 1920, shadowRe
       const right = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0), up = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1);
       for (const a0 of list) {
         const a = { t: f, y: 0, ...a0 }, dx = camera.position.x - a.x, dz = camera.position.z - a.z, face = Math.atan2(dx, dz); if (a.yaw === undefined) a.yaw = face / D;
-        const V = perspView(a, camera, W, H); if (V.d0 < 0.35) { out.push(null); continue; }
+        const V = perspView(a, camera, W, H); if (V.d0 < 0.35 && !a.crowd) { out.push(null); continue; }
         const h = pool[i] || (pool[i] = make()); i++;
         // light on the drawing: side fixed per shot (a.light) or taken from the sun
         let light = a.light; if (!light) { const lx = sunDir.dot(right), ly = -sunDir.dot(up); light = [(lx >= 0 ? 1 : -1) * clamp(Math.abs(lx), 0.62, 0.85), clamp(ly, -0.75, -0.5)]; }
         const c = { outfit: a.outfit || CAPMAN, pose: a.pose || {}, expr: a.expr || 'neutral', look: a.look || [0, 0], blink: a.blink || 0, talk: a.talk || 0, t: a.t, light, hands: a.hands || {}, held: a.held || [], fx: a.fx || [], rim: a.rim, blush: a.blush, headScale: a.headScale, skinTint: a.skinTint, tintK: a.tintK, order: a.order25, behind: a.behind, mid: a.mid, front: a.front, mouth: a.mouth, browUp: a.browUp, gloom: a.gloom };
-        const g = h.g; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); const S = drawChar(g, c, V); out.push(S); h.tex.needsUpdate = true;
+        const g = h.g; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); const S = a.draw ? (a.draw(g, V, a) || {}) : drawChar(g, c, V); out.push(S); h.tex.needsUpdate = true;
         const s = a.s || 1, zo = a.zOff || 0, hd = Math.hypot(dx, dz) || 1, px = a.x + dx / hd * zo, pz = a.z + dz / hd * zo;
-        h.mesh.visible = true; h.mesh.position.set(px, a.y, pz); h.mesh.rotation.set(0, face, 0); h.mesh.scale.setScalar(s * (a.span || 1)); h.mesh.renderOrder = h.flap.renderOrder = a.order || 2;
-        h.flap.visible = a.flap !== false; h.flap.position.set(px, a.ground ?? a.y, pz); h.flap.rotation.set(0, face, 0); h.flap.scale.setScalar(s);
+        h.mesh.visible = true; h.mesh.position.set(px, a.y, pz); h.mesh.rotation.set(0, a.plane ?? face, 0); h.mesh.scale.setScalar(s * (a.span || 1)); h.mesh.renderOrder = h.flap.renderOrder = a.order || 2;
+        h.flap.visible = a.flap !== false; h.flap.position.set(px, a.ground ?? a.y, pz); h.flap.rotation.set(0, a.plane ?? face, 0); h.flap.scale.set(s * (a.span || 1), s, s);
         h.mat.color.set(a.tint || '#ffffff'); h.mat.opacity = a.alpha ?? 1; h.mat.fog = a.fog !== false; h.mat.depthTest = !a.over;
         // shadow: the same pose seen from the sun, on a plane that faces the sun
         if (a.shadow !== false) { const az = Math.atan2(sunDir.x, sunDir.z), k = shadowRes / SPAN * M_PER_UNIT; h.cast.visible = true; h.cast.position.set(a.x, a.y, a.z); h.cast.rotation.set(0, az, 0); h.cast.scale.setScalar(s); const q = h.sg; q.setTransform(1, 0, 0, 1, 0, 0); q.clearRect(0, 0, shadowRes, shadowRes); drawChar(q, { ...c, fx: [], behind: null, mid: null, front: null, expr: 'neutral' }, ortho(a.yaw - az / D, 0, shadowRes / 2, shadowRes - 0.5 * shadowRes / SPAN, k)); h.st.needsUpdate = true; }

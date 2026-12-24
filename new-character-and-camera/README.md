@@ -17,6 +17,7 @@ He is a flat ink drawing standing in a real 3D set. When the camera goes around 
 | `new-character-poses.js` | His 31 poses, plus moving cycles such as walk, run, laugh and climb. |
 | `new-character-movement.js` | His timing: head turns with a blink, quick pops, breathing, blinking, lip-sync. |
 | `new-character-in-scene.js` | Places him in the 3D set with the right size, depth and shadow. |
+| `new-character-crowd.js` | Draws many people on one plane, for example hundreds of workers under a floor. |
 | `scene-engine.js` | Sky, sunlight, glow, focus blur and colour. |
 | `demo-video.mp4` | The finished 18-second demo, a giant hay bale chase. |
 | `demo/` | Everything that makes the demo: the set, the story, the sound and the render scripts. Copy this folder to start a new Short. |
