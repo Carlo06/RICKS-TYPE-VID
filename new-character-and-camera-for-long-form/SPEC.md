@@ -15,6 +15,8 @@ Only the way the camera moves is copied. Never reuse the reference channel's cha
 
 "Push-in" counts every shot that gets closer, also the very slow ones. About 40 of 100 shots move so slowly that they feel still.
 
+**The camera zooms, it does not walk.** In 46 push-ins and pull-outs the background grew exactly as fast as the person (ratio 1.00): the whole picture scales as one. In 24 pans and tilts the near and the far parts slid at almost the same speed (0.89 to 0.96). So the new camera stands still, zooms with the lens and turns on the spot. Only when it follows a runner does it travel along. `walk: 1` and `slide: 1` switch to a travelling camera for a deeper 3D look, but that is not how the references move.
+
 | Accent | Numbers |
 |---|---|
 | Crash-in | 13 frames, zoom ×1.21 (strong ×1.64), starts about 11 frames after the cut, rolls 0.35° (strong 3.4°) |

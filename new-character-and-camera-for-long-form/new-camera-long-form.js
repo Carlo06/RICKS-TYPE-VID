@@ -1,14 +1,16 @@
 // new-camera-long-form.js: THE LONG-FORM CAMERA (1920x1080, 30 fps). Every speed, length and easing curve was measured on the three long-form reference videos
 // (background tracked frame by frame). Only the way the camera moves is copied, never a shot. Metres, y up. Everything is a function of the frame number.
+// The camera stands still and ZOOMS and TURNS, like in the references: there the background grows exactly as fast as the person (measured ratio 1.00), so the whole picture scales and slides as one.
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), lerp = (a, b, t) => a + (b - a) * t, D = Math.PI / 180, S = (t) => t * t * (3 - 2 * t), S5 = (t) => t * t * t * (t * (t * 6 - 15) + 10);
 
 /** What the references do (482 shots tracked). perSec: zoom (or picture widths) per second; strong: top 10 %; total: zoom over the whole shot; share: part of all shots. */
 export const REF = {
-  push: { share: 0.66, sec: 1.2, perSec: 0.084, strong: 0.26, total: 1.10, big: 1.41 },   // the main move: the camera walks slowly towards the subject
+  push: { share: 0.66, sec: 1.2, perSec: 0.084, strong: 0.26, total: 1.10, big: 1.41 },   // the main move: a slow zoom onto the subject
   pull: { share: 0.09, sec: 1.6, perSec: 0.132, strong: 0.42, total: 0.81, big: 0.36 },   // reveals only
   pan: { share: 0.09, sec: 1.5, perSec: 0.122, strong: 0.36 },
   tilt: { share: 0.08, sec: 1.1, perSec: 0.103, strong: 0.40 },
   hold: { share: 0.08, sec: 1.6, perSec: 0.006 },                                         // never frozen: a tiny push
+  flat: 1.00,                                                                             // speed of the background divided by speed of the person, in every zoom
   crash: { frames: 13, zoom: 1.21, big: 1.64, roll: 0.35, bigRoll: 3.4, wait: 11 },       // sudden zoom, about 11 frames after the cut
   snapOut: { frames: 16, zoom: 0.79, big: 0.53 },
   whip: { frames: 12, width: 0.17, big: 0.54 },
@@ -27,40 +29,41 @@ const pushZoom = (T) => Math.max(1.04, Math.exp(T < 1.8 ? 0.086 * T : 0.155 + 0.
 /** One shot. s: {
  *   n        length in frames
  *   at       [x,y,z] or (f) => [x,y,z]: what the camera looks at (with a function it follows, `lag` frames behind)
- *   az, el   camera direction in degrees: az 0 = in front (+z), 90 = from +x; el = height angle.   d = distance, fov = lens (vertical degrees), roll
+ *   aim      [x,y,z] or (f) => [x,y,z]: a point it turns to instead, without leaving its place
+ *   az, el   camera direction in degrees: az 0 = in front (+z), 90 = from +x; el = height angle.   elBy = how many degrees the camera rises during the shot.   d = distance, fov = the widest lens of the shot (vertical degrees): the start of a push, the end of a pull-out, roll
  *   sx, sy   where the subject sits in the picture, -1..1
  *   move     'push' | 'pull' | 'pan' | 'tilt' | 'hold' | 'arc'
  *   k        push / pull: total zoom of the shot (left out: the measured speed for this length)
  *   slip     push / pull: how much it also slips to the side (1 = like the references, -1 = the other way, 0 = straight)
  *   by       pan / tilt: picture widths in total (+ = to the right / up), arc: degrees around the subject
- *   slide    pan / tilt: 1 = the camera travels (near things pass faster), 0 = it turns on the spot
+ *   walk     0 = the lens zooms, the whole picture grows together (like the references), 1 = the camera walks instead (the background stays behind)
+ *   slide    pan / tilt: 0 = it turns on the spot, the whole picture slides together (like the references), 1 = the camera travels (near things pass faster)
  *   hits     [{ f, do: 'crash' | 'out' | 'whip' | 'shake', k, n, x, y, roll, px }]
  *   whipIn, whipOut   -1 | 1: the picture flies in or out sideways over 6 frames (use the same sign on both sides of a cut) }
  *  Returns { pos, look, roll, fov, d }. */
 export function shotCamera(s, f) {
-  const n = s.n, T = n / 30, t = (f + 0.5) / n, mv = s.move || 'push', slide = s.slide ?? (mv === 'pan' ? 1 : 0); let z = 0, x = 0, y = 0, tx = 0, ty = 0, az = s.az || 0, roll = s.roll || 0, lens = 0;
+  const n = s.n, T = n / 30, t = (f + 0.5) / n, mv = s.move || 'push', slide = s.slide || 0, walk = s.walk || 0; let z = 0, x = 0, y = 0, tx = 0, ty = 0, az = s.az || 0, roll = s.roll || 0, wide = 0;
   if (mv === 'push') z += Math.log(s.k ?? pushZoom(T)) * EASE[s.ease || 'push'](t);
-  else if (mv === 'pull') z += Math.log(s.k ?? pullZoom(T)) * EASE[s.ease || 'pull'](t);
+  else if (mv === 'pull') { wide = Math.log(s.k ?? pullZoom(T)); z += wide * EASE[s.ease || 'pull'](t); }
   else if (mv === 'hold') { z += 0.0075 * T * t; x += 0.0028 * T * (t - 0.5) * (s.by ?? 1); }
   else if (mv === 'arc') { az += (s.by ?? 14) * (EASE.push(t) - 0.5); z += Math.log(s.k ?? 1.04) * EASE.push(t); }
   else { const w = (s.by ?? 0.114 * T) * (EASE.pan(t) - (s.end ? 1 : s.start ? 0 : 0.5)); if (mv === 'pan') x += w; else y += w; z += Math.log(s.k ?? 1.02) * EASE.push(t); }
   if (mv === 'push' || mv === 'pull') { const e = (EASE.push(t) - 0.5) * (s.slip ?? 1); x += 0.012 * e; y += 0.007 * e; roll += 0.3 * e; }      // like a real operator: a push also slips a little to the side
-  if (s.rollBy) roll += s.rollBy * EASE.push(t);
+  if (s.rollBy) roll += s.rollBy * EASE.push(t); const lift = (s.elBy || 0) * EASE[mv === 'pull' ? 'pull' : 'push'](t);
   let sh = 0, sv = 0, sr = 0;
   for (const h of s.hits || []) {
     const q = f - h.f; if (q < 0) continue;
-    if (h.do === 'crash') { const e = EASE.crash((q + 1) / (h.n ?? 13)), g = Math.log(h.k ?? 1.21) * e; z += g; lens += g * (h.lens ?? 0.35); roll += (h.roll ?? 0.35) * e; }
+    if (h.do === 'crash') { const e = EASE.crash((q + 1) / (h.n ?? 13)); z += Math.log(h.k ?? 1.21) * e; roll += (h.roll ?? 0.35) * e; }
     else if (h.do === 'out') { const e = EASE.pull((q + 1) / (h.n ?? 16)); z += Math.log(h.k ?? 0.79) * e; roll += (h.roll || 0) * e; }
     else if (h.do === 'whip') { const e = EASE.pan((q + 1) / (h.n ?? 12)); tx += (h.x ?? 0.17) * e; ty += (h.y || 0) * e; }
     else if (h.do === 'shake') { const m = h.n ?? 11, p = (h.px ?? 28) / 1920; if (q < m) { const a = p * Math.pow(1 - q / m, 1.5), g = Math.floor(q / 2.2) % 2 ? -1 : 1; sv += g * a; sh += (Math.floor(q / 3) % 2 ? 1 : -1) * a * 0.45; sr += g * a * 26; } }
   }
   if (s.whipIn && f < 6) tx -= s.whipIn * 0.55 * Math.pow(1 - (f + 1) / 7, 2.2); if (s.whipOut && f >= n - 6) tx += s.whipOut * 0.55 * Math.pow((f - n + 7) / 7, 2.2);
   const at = typeof s.at === 'function' ? follow(s.at, f, s.lag ?? 3) : s.at || [0, 1.2, 0];
-  // zoom = the camera walks closer; `lens` is the part of a crash-in that comes from the lens instead
-  const fov0 = s.fov ?? 30, th = Math.tan(fov0 * D / 2) * Math.exp(-lens), d = (s.d ?? 5) * Math.exp(-(z - lens)), A = 16 / 9, W = 2 * th * A * d; if (slide) { } else { tx += x; ty += y; x = y = 0; }
-  const a = az * D, e = (s.el ?? 4) * D, fw = [-Math.sin(a) * Math.cos(e), -Math.sin(e), -Math.cos(a) * Math.cos(e)], ri = [Math.cos(a), 0, -Math.sin(a)], up = [-Math.sin(a) * Math.sin(e), Math.cos(e), -Math.cos(a) * Math.sin(e)];
-  const ox = x * W - (s.sx || 0) * th * A * d, oy = y * W - (s.sy || 0) * th * d, P = at.map((v, i) => v + ri[i] * ox + up[i] * oy), pos = P.map((v, i) => v - fw[i] * d); pos[1] = Math.max(s.floor ?? 0.05, pos[1]);
-  const kx = (tx + sh) * 2 * th * A, ky = (ty + sv) * 2 * th * A, look = P.map((v, i) => v + ri[i] * kx * d + up[i] * ky * d);     // turning on the spot
+  const th = Math.tan((s.fov ?? 30) * D / 2) * Math.exp((wide - z) * (1 - walk)), d = (s.d ?? 5) * Math.exp(-z * walk), A = 16 / 9, W = 2 * th * A * d; if (slide) { } else { tx += x; ty += y; x = y = 0; }
+  const a = az * D, e = ((s.el ?? 4) + lift) * D, fw = [-Math.sin(a) * Math.cos(e), -Math.sin(e), -Math.cos(a) * Math.cos(e)], ri = [Math.cos(a), 0, -Math.sin(a)], up = [-Math.sin(a) * Math.sin(e), Math.cos(e), -Math.cos(a) * Math.sin(e)];
+  const P = at.map((v, i) => v + ri[i] * x * W + up[i] * y * W), pos = P.map((v, i) => v - fw[i] * d); pos[1] = Math.max(s.floor ?? 0.05, pos[1]); const Q = s.aim ? (typeof s.aim === 'function' ? s.aim(f) : s.aim) : P;
+  const kx = (tx + sh - (s.sx || 0) / 2) * 2 * th * A, ky = (ty + sv - (s.sy || 0) / 2 / A) * 2 * th * A, look = Q.map((v, i) => v + ri[i] * kx * d + up[i] * ky * d);     // turning on the spot
   return { pos, look, roll: roll + sr, fov: 2 * Math.atan(th) / D, d };
 }
 /** Follow a moving subject a few frames late, like an operator would. */

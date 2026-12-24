@@ -20,6 +20,7 @@ Vertical cartoon Shorts, 1080×1920 at 30 fps: a flat 2.5D ink character in a re
 |---|---|
 | The new character for long form | [`new-character-long-form.js`](new-character-and-camera-for-long-form/new-character-long-form.js) |
 | The new camera for long form | [`new-camera-long-form.js`](new-character-and-camera-for-long-form/new-camera-long-form.js) |
+| The test clip, 12 seconds | [`demo-video.mp4`](new-character-and-camera-for-long-form/demo-video.mp4) |
 
 ## Everything else
 
@@ -34,4 +35,4 @@ Vertical cartoon Shorts, 1080×1920 at 30 fps: a flat 2.5D ink character in a re
 - `tools/REF_STYLE.md`: the older style study.
 - `tools/make_subs_word.py`: the current captions, one bold white word at a time (`make_subs.py`, `make_subs_chunk.py` and `make_subs_pop.py` are older styles).
 
-Rendered frames, voiceovers and finished Shorts are not stored here. The demo video is the one exception.
+Rendered frames, voiceovers and finished Shorts are not stored here. The two demo videos are the only exceptions.

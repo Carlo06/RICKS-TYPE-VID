@@ -37,7 +37,9 @@ def flat(P, N):
 box = ((-.66, -.012, -.17), (.66, 1.30, .22)); SK = '#fbf7f2'
 def chest_(P, N):
     """no shadow spot under the chest: the ink line already draws it"""
-    N = N.copy(); k = (1 - ss(.13, .17, np.abs(P[:, 0]))) * ss(.925, .950, P[:, 1]) * (1 - ss(1.01, 1.04, P[:, 1])) * ss(.02, .05, P[:, 2]); N[:, 1] = np.maximum(N[:, 1], .02 * k - (1 - k)); return N
+    N = N.copy(); k = (1 - ss(.13, .17, np.abs(P[:, 0]))) * ss(.925, .950, P[:, 1]) * (1 - ss(1.01, 1.04, P[:, 1])) * ss(.02, .05, P[:, 2]); N[:, 1] = np.maximum(N[:, 1], .02 * k - (1 - k))
+    # the back is shaded like one smooth barrel: no stray shadow spots under the shoulder blades (the ink lines draw the muscles)
+    q = (.80 * ss(.015, .045, -P[:, 2]) * ss(.70, .75, P[:, 1]) * (1 - ss(1.00, 1.07, P[:, 1])) * (1 - ss(.125, .165, np.abs(P[:, 0]))))[:, None]; B = np.stack([P[:, 0] / .15 ** 2, np.full(len(P), .25), P[:, 2] / .095 ** 2], 1); B /= np.linalg.norm(B, axis=1, keepdims=True); return N * (1 - q) + B * q
 C.part('body', fb, box, .0042, SK, WB, keep=.42, morph=thin, kind='skin', calm=.013, nfix=chest_, hide=lambda P: np.maximum(np.maximum(fs(P) - .006, .5065 - P[:, 1]), P[:, 1] - WY + .014 - .10 * P[:, 2]), thinfix=lambda P: ss(.075, .105, np.abs(P[:, 0])) * (1 - ss(.23, .27, np.abs(P[:, 0]))) * ss(.92, .97, P[:, 1]) * (1 - ss(1.09, 1.13, P[:, 1])))
 # ---------- head: the same outline as the 2.5D guy, turned into a real 3D ball (1 drawing unit = 5.7 mm) ----------
 U = .0057; HF = [(0, 47.5), (25.6, 47.5), (45.8, 26.5), (45.8, 0.5), (45.8, -22.5), (27.5, -44.5), (0, -44.5)]   # white oval, a little narrower at the chin
